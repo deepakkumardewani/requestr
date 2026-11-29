@@ -131,6 +131,25 @@ const chainRecord = {
   ),
 };
 
+const HEALTH_HISTORY_DURATIONS_MS = [
+  142, 118, 165, 131, 127, 209, 124, 138, 351, 121, 133, 129, 147, 119, 126,
+  412, 135, 122, 140, 130,
+];
+const HEALTH_HISTORY_FAILED_INDEX = 6;
+
+/** Twenty runs of "List products" (one 500) so the health dot clears the five-entry minimum. */
+const healthHistory = HEALTH_HISTORY_DURATIONS_MS.map((duration, index) => ({
+  id: `capture-history-${index}`,
+  method: "GET",
+  url: "{{baseUrl}}/products?limit=5",
+  status: index === HEALTH_HISTORY_FAILED_INDEX ? 500 : 200,
+  duration,
+  size: 2048,
+  timestamp: SEED_EPOCH_MS - index * 60_000,
+  request: {},
+  response: {},
+}));
+
 export const seedData = {
   environments: [
     {
@@ -168,6 +187,7 @@ export const seedData = {
   ],
   requests: requestRecords,
   chains: [chainRecord],
+  history: healthHistory,
 };
 
 /** Writes the seed into IndexedDB before the first navigation, once per context. */

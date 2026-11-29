@@ -3,35 +3,27 @@
 
   <h1>Requestr</h1>
 
-  <p><strong>A browser-native API workbench.</strong><br/>No install, no account. Open a tab and start testing.</p>
+  <p><strong>The API workbench that lives in a browser tab.</strong><br/>No install, no account. Open it and send your first request in seconds.</p>
 
   <p>
     <a href="https://relayrequest.dev/"><strong>Open the live app →</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/deepakkumardewani/requestr/blob/main/public/media/relay/relay-full.mp4">Watch the demo</a>
   </p>
 
-  <!-- demo:start -->
-  <!-- Manual step: after uploading the demo MP4 to GitHub, paste its user-attachments URL on its own line here (see scripts/capture/README.md). -->
   <a href="https://relayrequest.dev/">
-    <img src="docs/media/demo.gif" alt="Requestr demo: send a request, run a chain, let Relay build, share encrypted" width="820" />
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="public/screens/collections-envs-light.webp" />
+      <img src="public/screens/collections-envs-dark.webp" alt="Requestr: collections, environments and a response viewer in one workspace" width="820" />
+    </picture>
   </a>
-  <!-- demo:end -->
 
   <!-- badges:start -->
 
-![CI](https://github.com/deepakkumardewani/requestly/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/deepakkumardewani/requestr/actions/workflows/ci.yml/badge.svg)
 ![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen?style=flat)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-100-brightgreen?style=flat&logo=lighthouse&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
-
-![Next.js](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Biome](https://img.shields.io/badge/Biome-60a5fa?style=for-the-badge&logo=biome&logoColor=white)
-![Bun](https://img.shields.io/badge/Bun-%23000000.svg?style=for-the-badge&logo=bun&logoColor=white)
-![Vitest](https://img.shields.io/badge/-Vitest-252529?style=for-the-badge&logo=vitest&logoColor=FCC72B)
-![Playwright](https://img.shields.io/badge/-Playwright-%232EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)
 
   <!-- badges:end -->
 </div>
@@ -81,9 +73,13 @@ Relay is an AI agent that works inside the workbench. Describe what you want in 
 
 Share a request through a link whose payload is encrypted in your browser before it is stored. The key lives only in the URL fragment (`#...`), which is never sent to the server, so the backend holds ciphertext it cannot read. Links are rate limited and expire after 24 hours.
 
+![Encrypted share link dialog](public/screens/share-dark.webp)
+
 ### Endpoint health monitoring
 
 Track latency and success rates over time with p50 and p95 breakdowns, so a degrading endpoint stands out at a glance.
+
+![Request health popover with success rate, p50, p95 and a response time trend](public/screens/health-dark.webp)
 
 ### Toolbox
 
@@ -92,7 +88,9 @@ Track latency and success rates over time with p50 and p95 breakdowns, so a degr
 - **Transform Playground** to generate typed models from JSON
 - **Code generation** for cURL, fetch, Axios, Go, Java, C#, Python and Ruby
 
-![JSON Compare](public/screens/json-compare-dark.webp)
+| JSON Compare | JSON Visualize | Transform Playground |
+| :---: | :---: | :---: |
+| ![JSON Compare](public/screens/json-compare-dark.webp) | ![JSON Visualize](public/screens/json-visualize-dark.webp) | ![Transform Playground](public/screens/transform-dark.webp) |
 
 ### Import and export
 
@@ -102,29 +100,61 @@ Import from cURL, Postman v2.1, Insomnia, OpenAPI 3 and `.env` files. Export to 
 
 ## Quick start
 
-Use it online at [relayrequest.dev](https://relayrequest.dev/), or run it locally with [Bun](https://bun.sh):
+Use it online at [relayrequest.dev](https://relayrequest.dev/), or run it locally with [Bun](https://bun.sh) 1.3 or newer:
 
 ```bash
+git clone https://github.com/deepakkumardewani/requestr.git
+cd requestr
 bun install
+cp .env.example .env.local   # optional, see below
 bun run dev
 ```
 
-Then open the URL printed in the terminal. The roadmap is in [ROADMAP.md](ROADMAP.md) and developer docs, including the [architecture overview](docs/ARCHITECTURE.md), are in [`docs/`](docs/README.md).
+`bun run dev` serves the app through portless at a stable `*.localhost` URL printed in the terminal. Prefer a plain port? Run `bun run dev:plain` and open <http://localhost:3000>.
+
+Requests, collections, chains and the toolbox work with no configuration. Three features need server-side keys, all set in `.env.local`:
+
+| Feature | Variables |
+| --- | --- |
+| Relay (AI agent) | `RELAY_API_KEY` |
+| Encrypted share links | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
+| Analytics (off by default) | `NEXT_PUBLIC_ANALYTICS_ENABLED`, `POSTHOG_KEY` |
+
+Useful scripts: `bun run test` (Vitest), `bun run test:e2e` (Playwright), `bun run lint:check` and `bun run typecheck`.
+
+The roadmap is in [ROADMAP.md](ROADMAP.md) and developer docs, including the [architecture overview](docs/ARCHITECTURE.md), are in [`docs/`](docs/README.md).
 
 ## Privacy & analytics
 
-- Collections, requests, environments, history and settings stay in your browser. They are not uploaded to us.
-- Anonymous usage events (an event name plus coarse values) are sent to help improve the app. They never contain request or response content, URLs or names, and the app sets no cookies for them.
-- Your IP address is stripped before events are forwarded.
-- You can opt out with the analytics toggle in settings, or with the browser's Do Not Track or Global Privacy Control signals.
-- Feedback text and an email address are sent only if you enter them.
-- Requests you send go through the proxy, which does not store them. Share links are encrypted in your browser and deleted after 24 hours.
+**Your work stays in your browser.** Collections, requests, environments, history and settings are stored locally and never uploaded to us.
+
+Some features have to send data to work. Each one is opt-in by use:
+
+- **Request proxy.** Requests you send are relayed to avoid CORS. The proxy does not store them.
+- **Share links.** The payload is encrypted in your browser and the key never leaves the URL fragment. Ciphertext is deleted after 24 hours.
+- **Relay.** Your prompt and the context you attach are sent to the model provider, with secrets stripped in your browser first.
+- **Feedback.** Text and an email address are sent only if you type them in.
+
+**Analytics are anonymous and optional.** Events are just a name plus coarse values, never request or response content, URLs or names. The app sets no cookies, your IP address is stripped before forwarding, and Do Not Track and Global Privacy Control are respected. You can also switch analytics off in settings.
 
 The full details are on the in-app privacy page.
 
 ## Tech stack
 
-Next.js, React 19, TypeScript, Tailwind CSS, Zustand with IndexedDB for local data, Biome, Vitest and Playwright, deployed on Vercel.
+| Area | Built with |
+| --- | --- |
+| Framework | [Next.js](https://nextjs.org) (App Router), [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) |
+| UI | [Tailwind CSS](https://tailwindcss.com) v4, [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com), [Motion](https://motion.dev) |
+| State and storage | [Zustand](https://zustand.docs.pmnd.rs), IndexedDB via [idb](https://github.com/jakearchibald/idb) |
+| Editors and data | [CodeMirror 6](https://codemirror.net), [quicktype](https://quicktype.io), [JSON Crack](https://jsoncrack.com), [JSONPath Plus](https://github.com/JSONPath-Plus/JSONPath), [Ajv](https://ajv.js.org) |
+| Chains | [React Flow](https://reactflow.dev), [dagre](https://github.com/dagrejs/dagre) |
+| Realtime | [Socket.IO](https://socket.io) client and native WebSocket |
+| AI | [Vercel AI SDK](https://ai-sdk.dev) with DeepSeek |
+| Backend | Next.js route handlers, [Upstash Redis](https://upstash.com) for share links and rate limits |
+| Internationalisation | [next-intl](https://next-intl.dev) (English, French, Japanese) |
+| Analytics | [PostHog](https://posthog.com) through a first-party ingest route, [Vercel Analytics](https://vercel.com/analytics) |
+| Tooling | [Bun](https://bun.sh), [Biome](https://biomejs.dev), [Vitest](https://vitest.dev), [Playwright](https://playwright.dev), [Remotion](https://www.remotion.dev) for demo assets |
+| Hosting | [Vercel](https://vercel.com) |
 
 ## Contributing
 

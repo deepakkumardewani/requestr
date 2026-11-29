@@ -81,8 +81,8 @@ and encrypted share. First-run overlays are suppressed through the seed. It writ
 
 `bash scripts/capture/demo/render.sh` renders the Remotion composition `DemoVideo` (title card, captions,
 zoom-ins, speed ramps, end card) to `scripts/capture/demo/out/demo.mp4` (gitignored, at most 10 MB), plus
-`docs/media/demo-poster.jpg` (at most 300 KB) and `docs/media/demo.gif` (at most 5 MB). Only the poster and GIF
-are committed; the README hero shows the GIF as the fallback.
+`docs/media/demo-poster.jpg` (at most 300 KB) and `docs/media/demo.gif` (at most 5 MB). Neither is committed:
+the README hero is a static screenshot, because a 60 s GIF plays too slowly to read.
 
 ### Manual upload (the build never uploads)
 
