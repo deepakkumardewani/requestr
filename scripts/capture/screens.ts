@@ -269,6 +269,28 @@ const SHOTS: Record<string, { path: string; run: Shot }> = {
       await page.getByTestId("relay-suggestion").first().waitFor();
     },
   },
+  share: {
+    path: "/app",
+    run: async (page) => {
+      await openCollectionRequest(page);
+      await page
+        .getByRole("button")
+        .filter({ has: page.locator("svg.lucide-link") })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "Shareable Link" });
+      await dialog.waitFor();
+      await expect(dialog.locator("input").first()).toHaveValue(/#/);
+      await dialog.getByText("What's included").click();
+    },
+  },
+  health: {
+    path: "/app",
+    run: async (page) => {
+      await page.getByText(COLLECTION_NAME, { exact: true }).click();
+      await page.locator('button[aria-label*="success · p50"]').click();
+      await page.getByText("p95").first().waitFor();
+    },
+  },
 };
 
 /** Pins theme, active environment and a stable look before any app script runs. */
