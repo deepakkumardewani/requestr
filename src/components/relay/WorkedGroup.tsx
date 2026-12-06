@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { RELAY_COARSE_TOUCH_CLASS } from "@/lib/relay/constants";
 import { formatDuration } from "@/lib/relay/duration";
-import type { ReadSegment } from "@/lib/relay/stepSummary";
+import type { ChangeRunKey, ReadSegment } from "@/lib/relay/stepSummary";
 import type { TurnLabel, TurnLabelKind } from "@/lib/relay/timing";
 
 /** Steps shorter than this show no duration, except thinking (CONV-03). */
@@ -47,6 +47,30 @@ export function ReadsLine({
       className="my-1 flex items-center gap-1.5 text-xs text-muted-foreground"
     >
       <span>{capitalizeFirst(text)}</span>
+      <StepDuration seconds={seconds} />
+    </p>
+  );
+}
+
+/** One line for a run of same-op changes, e.g. "Deleted 17 chains"; the summary after the answer lists them. */
+export function ChangesRunLine({
+  run,
+  count,
+  seconds,
+}: {
+  run: ChangeRunKey;
+  count: number;
+  seconds?: number;
+}) {
+  const t = useTranslations("relay");
+  const items = t(`changes.summary.count.${run.kind}`, { count });
+  const text = t(`changes.summary.run.${run.op}`, { items });
+  return (
+    <p
+      data-testid="relay-changes-run-line"
+      className="my-1 flex items-center gap-1.5 text-xs text-muted-foreground"
+    >
+      <span className="tabular-nums">{capitalizeFirst(text)}</span>
       <StepDuration seconds={seconds} />
     </p>
   );

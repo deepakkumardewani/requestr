@@ -154,5 +154,9 @@
         "body": "Appuyez sur Ctrl/Cmd+K pour la palette de commandes, ou Ctrl/Cmd+/ pour voir tous les raccourcis."
       }
     }
+  },
+  "envVar": {
+    "missing": "{name} n'est pas défini dans l'environnement actif",
+    "empty": "{name} est défini mais sa valeur est vide"
   }
 }

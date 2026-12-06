@@ -1,12 +1,24 @@
+import type { ChangeOp, SummaryKind } from "./changesSummary";
 import { type ReadSegmentKey, readSegmentFor } from "./stepLabels";
 
-/** What the summary needs of a step: its id and, for tool steps, the tool. */
-export type SummarisableStep = { id: string; toolName?: string };
+/** The op and noun of a successful change, e.g. deleted + chain; runs fold when both match. */
+export type ChangeRunKey = { op: ChangeOp; kind: SummaryKind };
+
+/** A run shorter than this keeps its individual cards. */
+export const MIN_CHANGE_RUN = 3;
 
 export type ReadSegment = { key: ReadSegmentKey; count: number };
 
+/** A step that may fold into a run of same-op successful changes. */
+export type SummarisableStep = {
+  id: string;
+  toolName?: string;
+  change?: ChangeRunKey;
+};
+
 export type SummaryLine<Step extends SummarisableStep> =
   | { kind: "reads"; segments: ReadSegment[]; steps: Step[] }
+  | { kind: "changes"; run: ChangeRunKey; steps: Step[] }
   | { kind: "step"; step: Step };
 
 function addToSegments(
@@ -18,6 +30,40 @@ function addToSegments(
   return segments.map((segment) =>
     segment === existing ? { ...segment, count: segment.count + 1 } : segment,
   );
+}
+
+const sameRun = (a: ChangeRunKey, b: ChangeRunKey): boolean =>
+  a.op === b.op && a.kind === b.kind;
+
+/** Turns each run of MIN_CHANGE_RUN or more consecutive same-op changes into one line; shorter runs stay as steps. */
+function foldChangeRuns<Step extends SummarisableStep>(
+  lines: SummaryLine<Step>[],
+): SummaryLine<Step>[] {
+  const out: SummaryLine<Step>[] = [];
+  let run: Step[] = [];
+  const flush = () => {
+    const key = run[0]?.change;
+    if (key && run.length >= MIN_CHANGE_RUN) {
+      out.push({ kind: "changes", run: key, steps: run });
+    } else {
+      out.push(
+        ...run.map((step): SummaryLine<Step> => ({ kind: "step", step })),
+      );
+    }
+    run = [];
+  };
+  for (const line of lines) {
+    const key = line.kind === "step" ? line.step.change : undefined;
+    if (line.kind === "step" && key) {
+      if (run[0]?.change && !sameRun(run[0].change, key)) flush();
+      run.push(line.step);
+      continue;
+    }
+    flush();
+    out.push(line);
+  }
+  flush();
+  return out;
 }
 
 /**
@@ -45,5 +91,5 @@ export function summariseSteps<Step extends SummarisableStep>(
       lines.push({ kind: "step", step });
     }
   }
-  return lines;
+  return foldChangeRuns(lines);
 }

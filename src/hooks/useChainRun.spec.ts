@@ -1706,3 +1706,41 @@ describe("useChainRun", () => {
     useEnvironmentsStore.setState({ activeEnvId: null, environments: [] });
   });
 });
+
+describe("useChainRun with a run started outside the hook (Relay)", () => {
+  const startOutsideRun = () => {
+    const controller = new AbortController();
+    act(() => {
+      useChainRunStore.getState().startRun(CHAIN_ID, "full", {
+        abortController: controller,
+      });
+      useChainRunStore
+        .getState()
+        .setRunState(CHAIN_ID, { "req-1": { status: "running" } } as never);
+    });
+    return controller;
+  };
+
+  afterEach(() => {
+    cleanup();
+    useChainRunStore.setState({ activeRun: null, abortControllers: {}, runState: {} });
+  });
+
+  it("reports running and mirrors the node states", async () => {
+    const { result } = setup();
+    expect(result.current.isRunning).toBe(false);
+    startOutsideRun();
+    await waitFor(() => expect(result.current.isRunning).toBe(true));
+    await waitFor(() =>
+      expect(result.current.runState["req-1"]).toMatchObject({ status: "running" }),
+    );
+  });
+
+  it("stops the outside run through the store's controller", async () => {
+    const { result } = setup();
+    const controller = startOutsideRun();
+    await waitFor(() => expect(result.current.isRunning).toBe(true));
+    act(() => result.current.handleStop());
+    expect(controller.signal.aborted).toBe(true);
+  });
+});

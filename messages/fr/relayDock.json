@@ -520,8 +520,15 @@
         "collection": "{count, plural, one {# collection} other {# collections}}",
         "environment": "{count, plural, one {# environnement} other {# environnements}}",
         "item": "{count, plural, one {# élément} other {# éléments}}"
+      },
+      "rowVerb": {
+        "created": "Créé",
+        "updated": "Modifié",
+        "deleted": "Supprimé"
       }
-    }
+    },
+    "showMore": "Afficher {count} de plus",
+    "showLess": "Afficher moins"
   },
   "confirm": {
     "cardLabel": "Confirmation : {title}",

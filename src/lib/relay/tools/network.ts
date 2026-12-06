@@ -45,6 +45,7 @@ import { useUIStore } from "@/stores/useUIStore";
 import type { RequestModel, ResponseData } from "@/types";
 import type { ChainNodeState, ChainRunState } from "@/types/chain";
 import { createZustandWorkspaceWriter } from "../changeLog";
+import { focusRequestTab, showChainRun } from "../openEntity";
 import {
   buildRedactContext,
   type RedactContext,
@@ -234,7 +235,9 @@ const sendRequest: ToolImpl<"send_request"> = {
     const request = store.requests().find((item) => item.id === requestId);
     const missing = request ? unresolvedBeforeSend(request, store) : [];
     return missing.length > 0
-      ? `${UNRESOLVED_VARIABLES_PREFIX}${missing.join(", ")}${NOTHING_SENT_SUFFIX}`
+      ? `${UNRESOLVED_VARIABLES_PREFIX}${missing.join(
+          ", ",
+        )}${NOTHING_SENT_SUFFIX}`
       : null;
   },
   describe: ({ requestId }, store): ConfirmPreview => {
@@ -257,12 +260,16 @@ const sendRequest: ToolImpl<"send_request"> = {
       ...relayScriptDetail(request),
     };
   },
-  run: async ({ requestId }, { network, signal, redact, store }) => {
+  run: async (
+    { requestId },
+    { network, signal, redact, store, write, navigate },
+  ) => {
     if (!network) return fail(NETWORK_UNAVAILABLE);
     const saved = store.requests().find((item) => item.id === requestId);
     // An environment variable can turn a safe-looking template into file: or javascript:.
     const target = saved ? resolveSendTarget(saved, store) : null;
     if (target && !target.ok) return fail(target.error);
+    if (saved) focusRequestTab(write?.writer, saved, navigate);
     try {
       const { response, scripts } = await network.send(requestId, signal);
       return {
@@ -314,11 +321,15 @@ const runChainTool: ToolImpl<"run_chain"> = {
       ...(fromNodeId ? { fromNode: chainNodeName(store, fromNodeId) } : {}),
     };
   },
-  run: async ({ chainId, fromNodeId }, { store, network, signal, redact }) => {
+  run: async (
+    { chainId, fromNodeId },
+    { store, network, signal, redact, navigate },
+  ) => {
     if (!network) return fail(NETWORK_UNAVAILABLE);
     if (fromNodeId && !chainHasNode(store, chainId, fromNodeId)) {
       return fail(`node not found: ${fromNodeId}`);
     }
+    showChainRun(chainId, navigate);
     const controller = signal ?? new AbortController().signal;
     try {
       const report = await network.runChain({

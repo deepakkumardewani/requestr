@@ -154,5 +154,9 @@
         "body": "Press Ctrl/Cmd+K for the command palette, or Ctrl/Cmd+/ to see every shortcut."
       }
     }
+  },
+  "envVar": {
+    "missing": "{name} is not defined in the active environment",
+    "empty": "{name} is defined but its value is empty"
   }
 }

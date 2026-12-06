@@ -1,6 +1,7 @@
 import { sectionFromHash } from "@/app/settings/constants";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
 import { useSettingsSectionStore } from "@/stores/useSettingsSectionStore";
+import type { RequestModel } from "@/types";
 import type {
   ChangeSpec,
   CommitOutcome,
@@ -114,6 +115,46 @@ export function expandInTree(
 ): void {
   if (kind === "folder") expandFolderPath(store, id);
   else useFolderExpandStore.getState().openCollection(id);
+}
+
+/** Navigates to `route` unless the user is already on it or no navigator is wired up. */
+function navigateUnlessAt(
+  route: string,
+  navigate: ((href: string) => void) | undefined,
+): void {
+  if (!navigate) return;
+  if (typeof window !== "undefined" && window.location.pathname === route) {
+    return;
+  }
+  navigate(route);
+}
+
+/**
+ * Shows the request being sent: brings the user to the workspace (the request
+ * view) when they are on another page, and opens or focuses its tab unless it
+ * is already the active one.
+ */
+export function focusRequestTab(
+  writer: WorkspaceWriter | undefined,
+  request: RequestModel,
+  navigate?: (href: string) => void,
+): void {
+  navigateUnlessAt(WORKSPACE_HOME_ROUTE, navigate);
+  if (!writer) return;
+  const active = writer
+    .tabs()
+    .find((tab) => tab.tabId === writer.activeTabId());
+  if (active?.requestId === request.id) return;
+  writer.openRequest(request);
+}
+
+/** Takes the user to a chain Relay is about to run, unless they are already there. */
+export function showChainRun(
+  chainId: string,
+  navigate: ((href: string) => void) | undefined,
+): void {
+  const route = routeForTarget({ kind: "chain", id: chainId });
+  if (route) navigateUnlessAt(route, navigate);
 }
 
 /**

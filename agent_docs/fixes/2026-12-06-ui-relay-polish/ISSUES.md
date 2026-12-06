@@ -373,7 +373,7 @@
 **Screenshots:** none
 **Try in UI:** From /app ask Relay "run chain X" and approve ; the URL becomes /chain/<id> and steps animate ; ask Relay to send a saved request and its tab becomes active with the response ; deny a run and nothing navigates
 
-### F9.1 run_chain navigates to the chain before running ☐
+### ✅ F9.1 run_chain navigates to the chain before running
 - **Kind:** implementation
 - **Files:** `src/lib/relay/tools/network.ts` (edit), `src/lib/relay/openEntity.ts` (edit)
 - **Risk:** medium
@@ -387,7 +387,7 @@
   - `bun run test src/lib/relay/tools/network.spec.ts`
   - agent-browser: from /app ask Relay "run chain X", approve, URL becomes /chain/<id>
 
-### F9.2 send_request opens or focuses the request tab ☐
+### ✅ F9.2 send_request opens or focuses the request tab
 - **Kind:** implementation
 - **Files:** `src/lib/relay/tools/network.ts` (edit), `src/lib/relay/openEntity.ts` (edit)
 - **Risk:** medium
@@ -400,7 +400,7 @@
   - `bun run test src/lib/relay/tools/network.spec.ts`
   - agent-browser: ask Relay to send a saved request, tab active with response
 
-### F9.3 Unit: network tools navigation ☐
+### ✅ F9.3 Unit: network tools navigation
 - **Kind:** unit
 - **Spec:** `src/lib/relay/tools/networkNavigation.spec.ts`
 - **Files:** none
@@ -421,7 +421,7 @@
 **Screenshots:** shots/F10-1.png, shots/F10-2.png
 **Try in UI:** With 5+ chains ask Relay "delete all the chains" ; the expanded Worked trail shows one line, not N cards ; the summary shows a "Deleted N chains" headline and 5 rows with Show more ; Undo still works per row and for all
 
-### F10.1 Fold repeated change cards in the Worked trail ☐
+### ✅ F10.1 Fold repeated change cards in the Worked trail
 - **Kind:** implementation
 - **Files:** `src/components/relay/MessageParts.tsx` (edit), `src/components/relay/WorkedGroup.tsx` (edit), `src/lib/relay/stepSummary.ts` (edit), `messages/en/relay.json` (edit), `messages/fr/relay.json` (edit), `messages/ja/relay.json` (edit)
 - **Risk:** medium
@@ -435,7 +435,7 @@
   - `bun run test src/components/relay`
   - agent-browser: seed 5+ chains, ask Relay to delete all chains, expand the Worked group, screenshot
 
-### F10.2 Compact, de-duplicated summary card ☐
+### ✅ F10.2 Compact, de-duplicated summary card
 - **Kind:** implementation
 - **Files:** `src/components/relay/ChangesSummary.tsx` (edit), `src/components/relay/TurnChangeBar.tsx` (edit), `src/lib/relay/changesSummary.ts` (edit), `messages/en/relay.json` (edit), `messages/fr/relay.json` (edit), `messages/ja/relay.json` (edit)
 - **Risk:** medium
@@ -449,7 +449,7 @@
   - `bun run test src/components/relay`
   - agent-browser: screenshot the summary at 17 rows and at 2 rows
 
-### F10.3 Unit: change-run folding and summary row cap ☐
+### ✅ F10.3 Unit: change-run folding and summary row cap
 - **Kind:** unit
 - **Spec:** `src/lib/relay/stepSummary.spec.ts`
 - **Files:** none
@@ -472,7 +472,7 @@
 **Screenshots:** shots/F11-1.png
 **Try in UI:** Type {{ in a param value and pick a var ; the token is green ; use a var with an empty value and it is amber ; type {{nope}} and it is red ; hover a red or amber token to see why ; switch env and colors update
 
-### F11.1 Unit: tokenise text into env-var segments with state ☐
+### ✅ F11.1 Unit: tokenise text into env-var segments with state
 - **Kind:** unit
 - **Spec:** `src/lib/envHighlight.spec.ts`
 - **Files:** none
@@ -485,7 +485,7 @@
 - **Verify:**
   - `bun run test src/lib/envHighlight.spec.ts`
 
-### F11.2 Overlay highlight and tooltip in EnvAutocompleteInput ☐
+### ✅ F11.2 Overlay highlight and tooltip in EnvAutocompleteInput
 - **Kind:** implementation
 - **Files:** `src/components/common/EnvAutocompleteInput.tsx` (edit), `src/components/common/EnvAutocompleteInput.spec.tsx` (edit)
 - **Risk:** medium

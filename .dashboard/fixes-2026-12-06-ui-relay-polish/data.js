@@ -1,7 +1,7 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T10:11:16.088Z",
+ "generatedAt": "2026-12-06T15:39:33.161Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
@@ -24,72 +24,87 @@ window.DASHBOARD = {
   "items": 31,
   "byStatus": {
    "dropped": 0,
-   "committed": 8,
+   "committed": 11,
    "needs-you": 0,
-   "building": 0,
-   "reviewing": 0,
    "design-qa": 0,
    "verifying": 0,
+   "reviewing": 0,
+   "building": 0,
    "failed": 0,
+   "waiting": 0,
    "passed": 0,
-   "queued": 4,
+   "queued": 1,
    "todo": 0
   }
  },
- "costUsd": 27.3526,
+ "costUsd": 39.8335,
  "elapsedMs": 68697635,
  "costByRole": {
   "scout": 1.143,
   "issue-writer": 0.4823,
-  "ui-builder": 2.747,
-  "builder": 1.9868,
-  "reviewer-ux": 0.731,
+  "ui-builder": 4.2563,
+  "builder": 2.5929,
+  "unit": 0.639,
+  "reviewer-ux": 1.2081,
   "reviewer-security": 0.461,
-  "design-qa": 7.3821,
-  "reviewer-code": 1.1393,
+  "design-qa": 10.8194,
+  "reviewer-code": 1.6562,
   "unit-test-engineer": 0.1277,
-  "verifier": 6.7898,
-  "unit": 0.1687,
-  "phase-verifier": 3.9344,
+  "verifier": 9.9201,
+  "phase-verifier": 6.2678,
   "e2e": 0.2595
  },
  "current": {
-  "batch": "B3",
+  "batch": "B4",
   "issues": [
-   "F7",
-   "F5",
-   "F6"
+   "F9",
+   "F10",
+   "F11"
   ],
   "stage": "",
-  "since": "2026-12-06T04:33:57.077Z",
+  "headline": null,
+  "headlineSince": null,
+  "since": "2026-12-06T10:11:45.828Z",
   "tasks": [
    {
-    "id": "F7.1",
-    "status": "done"
+    "id": "F9.1",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F7.2",
-    "status": "done"
+    "id": "F9.2",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F7.3",
-    "status": "done"
+    "id": "F9.3",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F7.4",
-    "status": "done"
+    "id": "F10.1",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F5.1",
-    "status": "done"
+    "id": "F10.2",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F6.1",
-    "status": "done"
+    "id": "F10.3",
+    "status": "done",
+    "since": null
    },
    {
-    "id": "F6.2",
-    "status": "done"
+    "id": "F11.1",
+    "status": "done",
+    "since": null
+   },
+   {
+    "id": "F11.2",
+    "status": "done",
+    "since": null
    }
   ]
  },
@@ -121,7 +136,13 @@ window.DASHBOARD = {
    "costUsd": 4.4564,
    "elapsedMs": 10560687,
    "startedAt": "2026-12-06T03:13:19.954Z",
-   "endedAt": "2026-12-06T03:44:22.948Z"
+   "endedAt": "2026-12-06T03:44:22.948Z",
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 6,
+    "total": 6
+   }
   },
   {
    "id": "B2",
@@ -147,7 +168,13 @@ window.DASHBOARD = {
    "costUsd": 7.9249,
    "elapsedMs": 11929564,
    "startedAt": "2026-12-06T03:44:26.595Z",
-   "endedAt": "2026-12-06T04:33:52.970Z"
+   "endedAt": "2026-12-06T04:33:52.970Z",
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 6,
+    "total": 6
+   }
   },
   {
    "id": "B3",
@@ -156,13 +183,32 @@ window.DASHBOARD = {
     "F5",
     "F6"
    ],
-   "status": "active",
-   "stage": "",
-   "commit": null,
+   "status": "committed",
+   "stage": null,
+   "commit": {
+    "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
+    "short": "b1f5d97",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(response): flat response tabs, pretty console JSON and grouped sidebar search (F5, F6, F7)",
+    "at": "2026-12-06T10:11:36.181Z",
+    "issues": [
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "batch": "B3"
+   },
    "costUsd": 13.345899999999999,
    "elapsedMs": 81359436,
    "startedAt": "2026-12-06T04:33:57.077Z",
-   "endedAt": null
+   "endedAt": "2026-12-06T10:11:36.181Z",
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 7,
+    "total": 7
+   }
   },
   {
    "id": "B4",
@@ -171,13 +217,21 @@ window.DASHBOARD = {
     "F10",
     "F11"
    ],
-   "status": "queued",
-   "stage": null,
+   "status": "active",
+   "stage": "",
+   "headline": null,
+   "headlineSince": null,
    "commit": null,
-   "costUsd": null,
+   "costUsd": 12.4808,
    "elapsedMs": null,
-   "startedAt": null,
-   "endedAt": null
+   "startedAt": "2026-12-06T10:11:45.828Z",
+   "endedAt": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 8,
+    "total": 8
+   }
   },
   {
    "id": "B5",
@@ -190,7 +244,13 @@ window.DASHBOARD = {
    "costUsd": null,
    "elapsedMs": null,
    "startedAt": null,
-   "endedAt": null
+   "endedAt": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 0,
+    "total": 4
+   }
   }
  ],
  "issues": [
@@ -228,6 +288,7 @@ window.DASHBOARD = {
      "title": "Drop the environment-off note and its dead code",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -309,7 +370,13 @@ window.DASHBOARD = {
     "batch": "B1"
    },
    "costUsd": 0.6798,
-   "elapsedMs": 1832259
+   "elapsedMs": 1832259,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 1,
+    "total": 1
+   }
   },
   {
    "id": "F2",
@@ -341,6 +408,7 @@ window.DASHBOARD = {
      "title": "Give Group by method an icon aligned with sibling items",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -423,7 +491,13 @@ window.DASHBOARD = {
     "batch": "B1"
    },
    "costUsd": 0.6798,
-   "elapsedMs": 1832259
+   "elapsedMs": 1832259,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 1,
+    "total": 1
+   }
   },
   {
    "id": "F3",
@@ -475,6 +549,7 @@ window.DASHBOARD = {
      "title": "Point Ctrl+I and the command palette at the modal",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -547,6 +622,7 @@ window.DASHBOARD = {
      "title": "Add a paste-JSON tab to the Import modal",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -614,6 +690,7 @@ window.DASHBOARD = {
      "title": "Delete the /import route and move Restore backup to Settings > Data",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -723,7 +800,13 @@ window.DASHBOARD = {
     "batch": "B2"
    },
    "costUsd": 2.6361999999999997,
-   "elapsedMs": 4269589
+   "elapsedMs": 4269589,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 3,
+    "total": 3
+   }
   },
   {
    "id": "F4",
@@ -775,6 +858,7 @@ window.DASHBOARD = {
      "title": "Arrow-key navigation and active row",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "ui-builder",
@@ -866,6 +950,7 @@ window.DASHBOARD = {
      "title": "Enter runs the highlighted global shortcut",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 2,
      "model": null,
      "agent": "ui-builder",
@@ -961,6 +1046,7 @@ window.DASHBOARD = {
      "title": "E2E: keyboard-only shortcuts flow",
      "kind": "e2e",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "e2e-engineer",
@@ -1022,7 +1108,13 @@ window.DASHBOARD = {
     "batch": "B2"
    },
    "costUsd": 5.2887,
-   "elapsedMs": 7659975
+   "elapsedMs": 7659975,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 3,
+    "total": 3
+   }
   },
   {
    "id": "F5",
@@ -1065,6 +1157,7 @@ window.DASHBOARD = {
      "title": "Replace the More dropdown with direct tabs and a separator",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 2,
      "model": null,
      "agent": "ui-builder",
@@ -1208,9 +1301,28 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
+    "short": "b1f5d97",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(response): flat response tabs, pretty console JSON and grouped sidebar search (F5, F6, F7)",
+    "at": "2026-12-06T10:11:36.181Z",
+    "issues": [
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "batch": "B3"
+   },
    "costUsd": 3.4147,
-   "elapsedMs": 19778653
+   "elapsedMs": 19778653,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 1,
+    "total": 1
+   }
   },
   {
    "id": "F6",
@@ -1249,6 +1361,7 @@ window.DASHBOARD = {
      "title": "Unit: formatLogLine pure helper",
      "kind": "unit",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "unit-test-engineer",
@@ -1287,6 +1400,7 @@ window.DASHBOARD = {
      "title": "Render formatted, wrapped console entries",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "ui-builder",
@@ -1392,9 +1506,28 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
+    "short": "b1f5d97",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(response): flat response tabs, pretty console JSON and grouped sidebar search (F5, F6, F7)",
+    "at": "2026-12-06T10:11:36.181Z",
+    "issues": [
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "batch": "B3"
+   },
    "costUsd": 3.1443,
-   "elapsedMs": 21006938
+   "elapsedMs": 21006938,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 2,
+    "total": 2
+   }
   },
   {
    "id": "F7",
@@ -1442,6 +1575,7 @@ window.DASHBOARD = {
      "title": "Bound the search results region and fix the feedback overlap",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "ui-builder",
@@ -1532,6 +1666,7 @@ window.DASHBOARD = {
      "title": "Unit: group search results by collection",
      "kind": "unit",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "unit-test-engineer",
@@ -1574,6 +1709,7 @@ window.DASHBOARD = {
      "title": "Render grouped results with sticky collection headers",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "ui-builder",
@@ -1662,6 +1798,7 @@ window.DASHBOARD = {
      "title": "Make search filter the API Hub tab",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "ui-builder",
@@ -1742,9 +1879,28 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
+    "short": "b1f5d97",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(response): flat response tabs, pretty console JSON and grouped sidebar search (F5, F6, F7)",
+    "at": "2026-12-06T10:11:36.181Z",
+    "issues": [
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "batch": "B3"
+   },
    "costUsd": 6.7869,
-   "elapsedMs": 40573845
+   "elapsedMs": 40573845,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 4,
+    "total": 4
+   }
   },
   {
    "id": "F8",
@@ -1790,6 +1946,7 @@ window.DASHBOARD = {
      "title": "Relay prompt: open vs run, and use the created chain id",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -1838,6 +1995,7 @@ window.DASHBOARD = {
      "title": "Auto layout runs whenever a chain opens",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -1919,6 +2077,7 @@ window.DASHBOARD = {
      "title": "Setting to turn auto-layout-on-open off",
      "kind": "implementation",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "phase-builder",
@@ -1989,6 +2148,7 @@ window.DASHBOARD = {
      "title": "Unit: useAutoLayoutOnOpen",
      "kind": "unit",
      "status": "done",
+     "since": null,
      "attempts": 1,
      "model": null,
      "agent": "unit-test-engineer",
@@ -2033,7 +2193,13 @@ window.DASHBOARD = {
     "batch": "B1"
    },
    "costUsd": 3.0968,
-   "elapsedMs": 6896169
+   "elapsedMs": 6896169,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 4,
+    "total": 4
+   }
   },
   {
    "id": "F9",
@@ -2044,7 +2210,7 @@ window.DASHBOARD = {
    "area": "relay",
    "round": 1,
    "batch": "B4",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -2069,9 +2235,10 @@ window.DASHBOARD = {
      "id": "F9.1",
      "title": "run_chain navigates to the chain before running",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -2085,15 +2252,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Approving a Relay chain run lands on /chain/<id> with nodes lighting up",
-       "done": false
+       "done": true
       },
       {
        "text": "A denied run does not navigate; an already-open chain does not re-navigate",
-       "done": false
+       "done": true
       },
       {
        "text": "Leaving and returning mid-run keeps the run state",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2104,34 +2271,81 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a2.md"
      },
-     "evidence": null,
+     "evidence": "Live dev server, light and dark, Relay run_chain approved from /app with node A's proxy response held: URL becomes /chain/qa-e2e-relay-chain, node A aria \"run state running\" with a spinner, header shows Running and Stop (stop-chain-btn), the same as the native Run Chain reference run. Leaving (back) and returning (forward) mid-run keeps Running/Stop and node A running. Clicking canvas Stop aborts ",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F9/F9.1-1.png",
+       "caption": "Relay run approved: URL is /chain/<id> but node A not lit mid-run (Not yet run, Run Chain button) - BUG",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-2.png",
+       "caption": "Native Run Chain on same held request: node A lit + Stop + Running (expected)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-3.png",
+       "caption": "Relay run completes on /chain/<id>: both nodes green, 2 passed",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-4.png",
+       "caption": "Declined run stays on /app, no request sent",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-5.png",
+       "caption": "Relay-approved run landed on /chain/<id>: node A lit with spinner, header shows Running and Stop (light, 1440)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-6.png",
+       "caption": "Same Relay run in flight, dark theme: node A running, Running/Stop in header (dark, 1440)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-7.png",
+       "caption": "Stop on the canvas aborted the Relay run: node A aborted, B skipped, Run Chain back, only 1 request sent (light)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-8.png",
+       "caption": "Relay run completed: both nodes green, header Last run 2 passed (dark)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.1-9.png",
+       "caption": "Declined Relay run stays on /app, no request sent (light)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.4369,
      "elapsedMs": null
     },
     {
      "id": "F9.2",
      "title": "send_request opens or focuses the request tab",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -2145,11 +2359,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "A Relay-sent request becomes the active tab and shows its response",
-       "done": false
+       "done": true
       },
       {
        "text": "Repeat sends do not create duplicate tabs",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2160,42 +2374,74 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a2.md"
      },
-     "evidence": null,
+     "evidence": "Light and dark, Relay send_request (approvals off) after Relay moved to /settings and to /chain/<id>: lands on /app (history +1), exactly 1 \"QA E2E Relay - Sample request\" tab, url-input shows the request URL https://example.com/api/fast (the tab element has no data-active attribute, so this is the evidence that the tab is active), 200 response visible. A repeat send makes 0 new history entries an",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F9/F9.2-1.png",
+       "caption": "send_request from /app: request tab focused with 200 response",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.2-2.png",
+       "caption": "send_request from /settings: user stays on settings, no request tab shown - BUG",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.2-3.png",
+       "caption": "send_request from /chain/<id>: user stays on chain, no request tab shown - BUG",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.2-4.png",
+       "caption": "send_request from /settings landed on /app with the request tab active and its 200 response (dark)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.2-5.png",
+       "caption": "send_request from /chain/<id> landed on /app with the request tab and response (light)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F9/F9.2-6.png",
+       "caption": "From /app: one request tab after two sends, response shown, no extra navigation (light)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.4369,
      "elapsedMs": null
     },
     {
      "id": "F9.3",
      "title": "Unit: network tools navigation",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
-     "risk": "low",
+     "risk": "medium",
      "surfaces": [],
      "files": [],
      "acceptance": [
       {
        "text": "run_chain navigates once to /chain/<id>, not when denied, not when already there; send opens the tab once",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2204,20 +2450,26 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "`bun run test src/lib/relay/tools/networkNavigation.spec.ts src/hooks/useChainRun.spec.ts` 2 files, 68/68 passed; same with `--sequence.shuffle` (seed 1796554230164) 68/68. networkNavigation.spec.ts asserts: run_chain navigates exactly once with the chain route (toHaveBeenCalledTimes(1) + CalledWith); no navigate and no runChain when denied; no navigate when already on chain page (runChain still c",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
+     "costUsd": 0.4086,
      "elapsedMs": null
     }
    ],
    "designQa": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 3.2824,
+   "elapsedMs": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 3,
+    "total": 3
+   }
   },
   {
    "id": "F10",
@@ -2228,7 +2480,7 @@ window.DASHBOARD = {
    "area": "relay-changes",
    "round": 1,
    "batch": "B4",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -2264,9 +2516,10 @@ window.DASHBOARD = {
      "id": "F10.1",
      "title": "Fold repeated change cards in the Worked trail",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -2283,15 +2536,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The expanded Worked trail shows one line for 17 deletes, not 17 cards",
-       "done": false
+       "done": true
       },
       {
        "text": "Failed or blocked changes stay separate lines",
-       "done": false
+       "done": true
       },
       {
        "text": "fr/ja strings added",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2302,34 +2555,46 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-code-sonnet-a2.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-ux-sonnet-a2.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "live dev server, Relay delete_chain x7: Worked trail folds to one line \"Deleted 7 chains\" (shot F10/F10.1-2); failures-not-folded covered by stepSummary.spec.ts:81; fr/ja keys present (rowVerb, showMore, showLess)",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F10/F10.1-1.png",
+       "caption": "The Worked trail now shows one muted line \"Deleted 17 chains\" (top) instead of 17 cards; dark 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F10/F10.1-2.png",
+       "caption": "Bulk delete of 7 chains folds to one Worked trail row (dark)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.4404,
      "elapsedMs": null
     },
     {
      "id": "F10.2",
      "title": "Compact, de-duplicated summary card",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -2346,15 +2611,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "A 17-row list shows 5 rows plus a disclosure",
-       "done": false
+       "done": true
       },
       {
        "text": "No repeated \"Deleted chain\" text per row; mixed-op summaries still show per-row verbs",
-       "done": false
+       "done": true
       },
       {
        "text": "Keyboard and aria correct; light and dark OK",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2365,42 +2630,69 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-code-sonnet-a2.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-ux-sonnet-a2.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "summary shows 5 rows + \"Show 2 more\", expands to 7 + \"Show less\", per-row verbs not repeated, light and dark shots; aria-expanded/aria-controls asserted in ChangesSummary.spec.tsx:124-154; per-row Undo restored 1 chain (IDB 0->1), Undo all restored 7/7",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F10/F10.2-1.png",
+       "caption": "Summary at 17 rows: verb+count headline, 5 rows with Show 12 more, icon-only row actions; plus the 2-row and mixed-op cards; dark 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F10/F10.2-2.png",
+       "caption": "Same summary and folded trail line, light 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F10/F10.2-3.png",
+       "caption": "Summary cards at 375 light: rows truncate, disclosure and icon actions fit",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F10/F10.2-4.png",
+       "caption": "Summary capped at 5 rows with Show 2 more (light)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F10/F10.2-5.png",
+       "caption": "Expanded: all 7 rows + Show less; trail shows Deleted 7 chains",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.4404,
      "elapsedMs": null
     },
     {
      "id": "F10.3",
      "title": "Unit: change-run folding and summary row cap",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
-     "risk": "low",
+     "risk": "medium",
      "surfaces": [],
      "files": [],
      "acceptance": [
       {
        "text": "A run of 3+ same-op changes folds; failures are not folded; the cap is 5 with a toggle; mixed ops keep their verb",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2409,20 +2701,37 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "stepSummary.spec + changesSummary.spec + ChangesSummary.spec cover fold of 3+, failures unfolded, cap 5 with toggle, mixed-op verbs; all pass",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F10/F10.3-1.png",
+       "caption": "Per-row Undo restores one chain; headline Deleted 6 chains",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.4576,
      "elapsedMs": null
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "PASS",
+    "round": 1,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r1-20261206-162906.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 3.3384,
+   "elapsedMs": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 3,
+    "total": 3
+   }
   },
   {
    "id": "F11",
@@ -2433,7 +2742,7 @@ window.DASHBOARD = {
    "area": "env-variables",
    "round": 1,
    "batch": "B4",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -2474,9 +2783,10 @@ window.DASHBOARD = {
      "id": "F11.1",
      "title": "Unit: tokenise text into env-var segments with state",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
      "risk": "low",
      "surfaces": [
@@ -2486,11 +2796,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "`{{token}}` is valid with a non-empty value, empty when defined but blank, missing when absent",
-       "done": false
+       "done": true
       },
       {
        "text": "An unclosed `{{abc` stays plain; segments concatenate back to the exact input",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2499,22 +2809,34 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "envHighlight.spec.ts passes (valid/empty/missing, unclosed {{abc plain, segments round-trip); confirmed live: base_url valid, empty_token empty, nope missing",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F11/F11.1-1.png",
+       "caption": "URL bar: green valid, amber empty, red missing with tooltip (dark)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.1-2.png",
+       "caption": "URL bar tokens + empty tooltip (light)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.3204,
      "elapsedMs": null
     },
     {
      "id": "F11.2",
      "title": "Overlay highlight and tooltip in EnvAutocompleteInput",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "since": null,
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -2527,19 +2849,19 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "A defined var with a value is green, defined-but-empty is amber, missing is red; other text keeps its color",
-       "done": false
+       "done": true
       },
       {
        "text": "Hovering an amber or red token shows an explanatory tooltip",
-       "done": false
+       "done": true
       },
       {
        "text": "Caret, selection, long-text scrolling and the autocomplete popup behave as before and stay aligned",
-       "done": false
+       "done": true
       },
       {
        "text": "Colors update when the active env or its values change; works in light and dark in the URL bar and Params/Headers value cells",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -2550,32 +2872,124 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-code-sonnet-a4.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B4-review-ux-sonnet-a4.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B4-verifier-a4.md"
      },
-     "evidence": null,
+     "evidence": "specs `bun run test EnvAutocompleteInput.spec.tsx envHighlight.spec.ts KVTable.spec.tsx` 3 files 29/29 (incl. 5 new \"status tooltip\" cases), no skip/only/todo/fails markers; `bun run typecheck` clean; `bun run lint:check` exit 0 (5 pre-existing warnings, all src/app/globals.css, untouched). Browser (agent-browser, 1440x900, dark and light, env with baseUrl set + emptyToken \"\" active): computed sty",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
+     "proof": [
+      {
+       "href": "shots/F11/F11.2-1.png",
+       "caption": "URL bar tokens: base_url green, empty_token amber, nope red with tooltip, dark 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-2.png",
+       "caption": "Same tokens and hover tooltip, light 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-3.png",
+       "caption": "Params value cell tokens coloured with tooltip (light)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-4.png",
+       "caption": "Long URL scrolled to End: overlay stays aligned",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-5.png",
+       "caption": "Autocomplete popup aligned under caret",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-6.png",
+       "caption": "Headers value cell: amber empty + red missing tokens (light)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-7.png",
+       "caption": "Dark 1440: wavy red underline cue on unresolved tokens, tooltip open on hover",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-8.png",
+       "caption": "Dark 1440: after typing past the field edge the tooltip is closed",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-9.png",
+       "caption": "Light 1440: wavy red underline cue on unresolved tokens, tooltip open on hover",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-10.png",
+       "caption": "Light 1440: after typing past the field edge the tooltip is closed",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-11.png",
+       "caption": "Dark 1440: {{baseUrl}} green, {{emptyToken}} amber with dotted underline, {{regon}} red with wavy underline, in URL bar and Params values",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-12.png",
+       "caption": "Light 1440: hovering amber {{emptyToken}} shows \"emptyToken is defined but its value is empty\"",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-13.png",
+       "caption": "Dark 1440: hovering red {{regon}} shows \"regon is not defined in the active environment\"",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-14.png",
+       "caption": "Dark 1440: after hovering {{regon}} then typing 45 chars (scrollLeft 111) the tooltip is closed and the tokens stay inside the field, aligned with the caret",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-15.png",
+       "caption": "Dark 1440: {{ popup open under the URL bar; pointer over red {{regon}} shows no tooltip",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F11/F11.2-16.png",
+       "caption": "Light 1440: Headers value cell shows amber, green and red tokens; hovering {{nope}} shows the missing tooltip",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 5.5396,
      "elapsedMs": null
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "waived",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-164455.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 5.86,
+   "elapsedMs": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 2,
+    "total": 2
+   }
   },
   {
    "id": "F12",
@@ -2627,6 +3041,7 @@ window.DASHBOARD = {
      "title": "Fix modal and table overflow and the action row",
      "kind": "implementation",
      "status": "todo",
+     "since": null,
      "attempts": 0,
      "model": "sonnet",
      "agent": "ui-builder",
@@ -2687,6 +3102,7 @@ window.DASHBOARD = {
      "title": "Consistent secret column and reveal control",
      "kind": "implementation",
      "status": "todo",
+     "since": null,
      "attempts": 0,
      "model": "sonnet",
      "agent": "ui-builder",
@@ -2746,6 +3162,7 @@ window.DASHBOARD = {
      "title": "Per-environment actions: Rename, Duplicate, Export, Set active, Delete",
      "kind": "implementation",
      "status": "todo",
+     "since": null,
      "attempts": 0,
      "model": "sonnet",
      "agent": "ui-builder",
@@ -2819,6 +3236,7 @@ window.DASHBOARD = {
      "title": "Unit: duplicateEnv and export serializer",
      "kind": "unit",
      "status": "todo",
+     "since": null,
      "attempts": 0,
      "model": "sonnet",
      "agent": "unit-test-engineer",
@@ -2850,12 +3268,32 @@ window.DASHBOARD = {
    "designQa": null,
    "commit": null,
    "costUsd": null,
-   "elapsedMs": null
+   "elapsedMs": null,
+   "summary": {
+    "parts": [],
+    "whole": false,
+    "verified": 0,
+    "total": 4
+   }
   }
  ],
  "questions": [],
  "stuck": [],
  "commits": [
+  {
+   "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
+   "short": "b1f5d97",
+   "branch": "feature/ai-agent",
+   "pushed": "yes",
+   "subject": "fix(response): flat response tabs, pretty console JSON and grouped sidebar search (F5, F6, F7)",
+   "at": "2026-12-06T10:11:36.181Z",
+   "issues": [
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "batch": "B3"
+  },
   {
    "sha": "1da4cf5fec52104e8448966a4b2650261182b1df",
    "short": "1da4cf5",
@@ -2885,6 +3323,42 @@ window.DASHBOARD = {
   }
  ],
  "advisories": [
+  {
+   "at": "2026-12-06T15:39:25.267Z",
+   "task": "F11.2",
+   "text": "Env var overlay clips at input border box, not content box: long URLs with {{var}} touch the border (no 10px padding gap)",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T11:11:34.990Z",
+   "task": "F11.2",
+   "text": "EnvAutocompleteInput.tsx:328 overlay clips at the input border box (inset-0), so a scrolled URL paints text into the left/right padding (flush at x=420) where native input text clips at the content box; inset the clip by border+padding",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T10:36:33.180Z",
+   "task": "F11.2",
+   "text": "lint:check 5 warnings are pre-existing globals.css warnings outside the B4 diff",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T10:36:33.102Z",
+   "task": "F10.2",
+   "text": "Summary headline count drops as rows are undone (Deleted 7 -> Deleted 6 chains); confirm intended",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T10:36:33.004Z",
+   "task": "F11.2",
+   "text": "Env token tooltip is hover-only and colour is the only cue; no keyboard/screen-reader exposure of token state",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T10:21:43.275Z",
+   "task": "F11.2",
+   "text": "Env var state tooltip hover-only and state conveyed by colour alone",
+   "category": null
+  },
   {
    "at": "2026-12-06T10:11:06.165Z",
    "task": "F5.1",
@@ -2984,491 +3458,480 @@ window.DASHBOARD = {
  ],
  "activity": [
   {
-   "at": "2026-12-06T10:11:16.045Z",
+   "at": "2026-12-06T15:39:28.875Z",
    "type": "deliverable",
    "tasks": [
-    "F5.1",
-    "F6.1",
-    "F6.2",
-    "F7.1",
-    "F7.2",
-    "F7.3",
-    "F7.4"
+    "F9.1",
+    "F9.2",
+    "F9.3",
+    "F10.1",
+    "F10.2",
+    "F10.3",
+    "F11.1",
+    "F11.2"
    ],
-   "text": "flat response tabs, pretty console JSON, grouped scrollable sidebar search and API Hub filter"
+   "text": "B4: Relay opens what it runs; bulk change cards folded/capped; env var colouring"
   },
   {
-   "at": "2026-12-06T10:11:06.165Z",
+   "at": "2026-12-06T15:39:25.267Z",
    "type": "advisory",
    "tasks": [
-    "F5.1"
+    "F11.2"
    ],
-   "text": "Light-mode active response tab label accent on white ~1.9:1; design-qa suggests data-active:text-foreground in light (waived by user)"
+   "text": "Env var overlay clips at input border box, not content box: long URLs with {{var}} touch the border (no 10px padding gap)"
   },
   {
-   "at": "2026-12-06T10:11:06.070Z",
+   "at": "2026-12-06T15:39:25.164Z",
    "type": "design_qa_waived",
    "tasks": [
-    "F5.1"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:10:15.680Z",
+   "at": "2026-12-06T11:17:20.045Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
-   "text": ""
+   "text": "[design] · src/components/common/EnvAutocompleteInput.tsx:70-71,328 (URL bar, 1440, dark and light; B4-r2/url-long-highlight-scrolled.png vs B4-r2/url-long-plain-scrolled.png, B4-r2/light-hover-missing.png, B4-r2/light-long-scrolled.png) · The overlay is `absolute inset-0 overflow-hidden` with the input's padding applied as overlay padding. So it clips at the input's border box (measured: x 419.8–"
   },
   {
-   "at": "2026-12-06T10:10:15.680Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F7.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:10:15.680Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:10:15.679Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "[design] · /app response tab bar, active tab, 1440 light (B3-r2/crop-07-tabs-light.png, 05-console-light.png; computed `color: rgb(52, 211, 153)` on `lab(100 0 0)`) · Not fixed from r1. Part of r1's F5.1 tab item asked for this, and it is not a new taste note. The active label (\"Console\", \"Tests\") is still `text-theme-accent` in light, which is about 1.9:1 on white for 12px text. That fails WCAG A"
-  },
-  {
-   "at": "2026-12-06T10:03:47.434Z",
+   "at": "2026-12-06T11:12:00.931Z",
    "type": "review_started",
    "tasks": [
-    "F5.1",
-    "F6.2",
-    "F7.1",
-    "F7.3",
-    "F7.4"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:03:47.266Z",
+   "at": "2026-12-06T11:11:58.442Z",
    "type": "verify_passed",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:03:47.266Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F7.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:03:47.266Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:03:47.265Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:03:33.446Z",
+   "at": "2026-12-06T11:11:34.990Z",
    "type": "advisory",
    "tasks": [
-    "F5.1"
+    "F11.2"
    ],
-   "text": "ResponsePanel.tsx:189 light-mode active tab label is text-theme-accent on white (~1.9:1); design-qa r1 suggested text-foreground in light, not addressed"
+   "text": "EnvAutocompleteInput.tsx:328 overlay clips at the input border box (inset-0), so a scrolled URL paints text into the left/right padding (flush at x=420) where native input text clips at the content box; inset the clip by border+padding"
   },
   {
-   "at": "2026-12-06T09:55:57.012Z",
+   "at": "2026-12-06T11:02:17.597Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:55:57.012Z",
+   "at": "2026-12-06T11:02:14.488Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.1"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:55:57.012Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:57.012Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:56.918Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F7.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:56.918Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F7.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:56.918Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:56.918Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:16.052Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F7.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:16.052Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F7.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:16.052Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:16.052Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:10.337Z",
+   "at": "2026-12-06T11:01:46.955Z",
    "type": "dirty_snapshot",
    "text": ""
   },
   {
-   "at": "2026-12-06T09:55:10.282Z",
+   "at": "2026-12-06T11:01:46.901Z",
    "type": "preflight_passed",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:55:10.282Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:55:10.282Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T09:54:17.076Z",
+   "at": "2026-12-06T11:01:44.840Z",
    "type": "task_built",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
-   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
+   "text": "tooltip closes on scroll/input/keydown/popup; dotted/wavy cue"
   },
   {
-   "at": "2026-12-06T09:54:16.854Z",
+   "at": "2026-12-06T11:01:35.094Z",
    "type": "task_built",
    "tasks": [
-    "F6.2"
+    "F11.2"
    ],
-   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
+   "text": "tooltip closes on scroll/input/keydown and while suggestions open; wavy/dotted cue for red/amber; 15 specs pass"
   },
   {
-   "at": "2026-12-06T09:54:16.628Z",
-   "type": "task_built",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
-  },
-  {
-   "at": "2026-12-06T09:52:54.862Z",
+   "at": "2026-12-06T10:59:57.102Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.4"
+    "F10.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:52:54.862Z",
+   "at": "2026-12-06T10:59:57.101Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.1"
+    "F10.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:52:54.862Z",
+   "at": "2026-12-06T10:59:57.100Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.3"
+    "F11.2"
    ],
-   "text": "[design] · Collections search \"account\", 1440 dark+light (B3/crop-22-scrollbar.png, B3/22, B3/24 vs History B3/26) · Two problems. First, the sticky collection headers (`HistoryDayHeader`: `sticky top-0 z-10 bg-sidebar`, full width) paint over the Radix ScrollArea scrollbar, so the thumb and track are cut into pieces at every header. History doesn't have this problem because it scrolls a native `o"
+   "text": "[design] · src/components/common/EnvAutocompleteInput.tsx:144,155-159,187-202 (URL bar, 1440, dark; B4/F11-dark-hover-before-typing.png → B4/F11-dark-typing-t150.png → B4/F11-dark-typing-tooltip.png) · The bug: `hoveredToken` only updates on mousemove. Reproduce it: hover the red `{{regon}}` (tooltip opens, x=465), leave the pointer still, then press End and type until the field scrolls. The toolt"
   },
   {
-   "at": "2026-12-06T09:52:54.862Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": "[design] · /app response › Console, script `console.log(rq.response.text())` on dummyjson /products/1, 1440 dark+light (B3/41, B3/50) · The response JSON the user asked to see has 60 lines, so it is collapsed to a bare \"› Show all 60 lines\" link with no content. The first console entry shows nothing about what was logged, and the user has to click to see the very thing this fix is for. · When coll"
-  },
-  {
-   "at": "2026-12-06T09:52:54.862Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "[design] · /app response tab bar, any request with logs + assertions, 1440 dark+light (B3/crop-45.png, crop-46.png) · The Console \"has logs\" dot (bg-theme-accent = rgb 52 211 153) and the Tests \"all passed\" dot (bg-emerald-500) are the same green, side by side, so \"has logs\" reads as \"passed\". The Console dot also stays green when the log contains `[error]` lines. Headers in the same bar uses a co"
-  },
-  {
-   "at": "2026-12-06T09:40:03.447Z",
+   "at": "2026-12-06T10:50:48.562Z",
    "type": "review_started",
    "tasks": [
-    "F5.1",
-    "F6.2",
-    "F7.1",
-    "F7.3",
-    "F7.4"
+    "F10.1",
+    "F10.2",
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:39:50.354Z",
+   "at": "2026-12-06T10:50:44.836Z",
    "type": "verify_passed",
    "tasks": [
-    "F5.1"
+    "F9.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:39:41.396Z",
-   "type": "advisory",
+   "at": "2026-12-06T10:50:15.844Z",
+   "type": "preflight_passed",
    "tasks": [
-    "F5.1"
+    "F9.3"
    ],
-   "text": "No spec asserts the active response trigger carries the accent underline (round-1 regression uncovered)"
+   "text": ""
   },
   {
-   "at": "2026-12-06T09:37:40.499Z",
-   "type": "advisory",
+   "at": "2026-12-06T10:50:07.370Z",
+   "type": "verify_passed",
    "tasks": [
-    "F5.1"
+    "F9.2"
    ],
-   "text": "Hovering the active response tab turns its text from accent to foreground"
+   "text": ""
   },
   {
-   "at": "2026-12-06T09:37:40.383Z",
-   "type": "advisory",
+   "at": "2026-12-06T10:50:07.369Z",
+   "type": "verify_passed",
    "tasks": [
-    "F5.1"
+    "F9.1"
    ],
-   "text": "Active response tab keeps primitive shadow-sm (group-variant selector outranks data-active:shadow-none); faint edge in light"
+   "text": ""
   },
   {
-   "at": "2026-12-06T09:34:40.418Z",
+   "at": "2026-12-06T10:40:13.435Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F5.1"
+    "F9.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:34:40.339Z",
+   "at": "2026-12-06T10:40:13.434Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F5.1"
+    "F9.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:33:30.451Z",
+   "at": "2026-12-06T10:40:06.730Z",
+   "type": "verify_inconclusive",
+   "tasks": [
+    "F9.2"
+   ],
+   "text": "unparseable-report"
+  },
+  {
+   "at": "2026-12-06T10:40:06.729Z",
+   "type": "verify_inconclusive",
+   "tasks": [
+    "F9.1"
+   ],
+   "text": "unparseable-report"
+  },
+  {
+   "at": "2026-12-06T10:39:56.323Z",
+   "type": "verify_inconclusive",
+   "tasks": [
+    "F9.2"
+   ],
+   "text": "unparseable-report"
+  },
+  {
+   "at": "2026-12-06T10:39:56.322Z",
+   "type": "verify_inconclusive",
+   "tasks": [
+    "F9.1"
+   ],
+   "text": "unparseable-report"
+  },
+  {
+   "at": "2026-12-06T10:39:53.300Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F9.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:39:53.299Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F9.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:39:11.032Z",
    "type": "dirty_snapshot",
    "text": ""
   },
   {
-   "at": "2026-12-06T09:33:30.409Z",
+   "at": "2026-12-06T10:39:10.978Z",
    "type": "preflight_passed",
    "tasks": [
-    "F5.1"
+    "F9.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T09:33:28.251Z",
+   "at": "2026-12-06T10:39:10.978Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F9.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:38:49.432Z",
    "type": "task_built",
    "tasks": [
-    "F5.1"
+    "F9.1",
+    "F9.2"
    ],
-   "text": "active tab uses data-active accent underline; pill overridden; p1-open-in-relay failure pre-existing (virtualized tree)"
+   "text": "Canvas mirrors outside (Relay) run via store; send_request navigates to /app; unit tests added"
   },
   {
-   "at": "2026-12-06T05:13:09.977Z",
-   "type": "task_started",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "",
-   "batch": "B3"
-  },
-  {
-   "at": "2026-12-06T05:10:58.389Z",
-   "type": "advisory",
-   "tasks": [
-    "F7.4"
-   ],
-   "text": "HubTab no-match empty-state copy hardcoded English"
-  },
-  {
-   "at": "2026-12-06T05:10:58.256Z",
-   "type": "advisory",
-   "tasks": [
-    "F6.2"
-   ],
-   "text": "Collapsed console JSON hides all lines (no preview); warn text-yellow-500 low contrast in light"
-  },
-  {
-   "at": "2026-12-06T05:10:58.120Z",
-   "type": "advisory",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "Console/Tests tab dots are colour-only, no accessible text"
-  },
-  {
-   "at": "2026-12-06T05:10:57.960Z",
-   "type": "advisory",
-   "tasks": [
-    "F5.1"
-   ],
-   "text": "p1-open-in-relay e2e: 17/17 fail at openSampleRequest (sample request not rendered in virtualized 75-item collection), unrelated to B3; retargeted clicks unproven"
-  },
-  {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F7.4"
+    "F11.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F7.3"
+    "F11.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F7.2"
+    "F10.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F7.1"
+    "F10.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F6.2"
+    "F10.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.533Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_passed",
    "tasks": [
-    "F6.1"
+    "F9.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T05:10:47.532Z",
+   "at": "2026-12-06T10:36:46.271Z",
    "type": "verify_failed",
    "tasks": [
-    "F5.1"
+    "F9.2"
    ],
-   "text": "[code-bug] · AC \"the active tab uses the accent underline in light and dark\" (src/components/response/ResponsePanel.tsx:188) · `ResponseTabTrigger` styles the active state with `data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent`, but the base-ui TabsTrigger sets `data-active` / `aria-selected`, never `data-state`. Measured on the active Console/Tests trigger: border-b"
+   "text": "[code-bug] · AC \"A Relay-sent request becomes the active tab and shows its response\" · From /settings and from /chain/<id>, Relay send_request sends (proxy hit) but the user stays on that page: no request tab, no response visible (URL unchanged after 1st and 2nd send). The tab store is updated: after clicking Home the request tab is active with a 200 response, so only navigation is missing. From /"
   },
   {
-   "at": "2026-12-06T04:52:02.809Z",
+   "at": "2026-12-06T10:36:46.270Z",
+   "type": "verify_failed",
+   "tasks": [
+    "F9.1"
+   ],
+   "text": "[code-bug] · AC \"Approving a Relay chain run lands on /chain/<id> with nodes lighting up\" · URL does become /chain/<id> (and denied stays on /app, already-there does 0 pushState, leave/return keeps run), but with node A's proxy request held mid-run the canvas shows \"Not yet run\", a Run Chain button (no Stop) and node A unlit; only the Run Log footer says Running. The native Run Chain button on the"
+  },
+  {
+   "at": "2026-12-06T10:36:33.180Z",
+   "type": "advisory",
+   "tasks": [
+    "F11.2"
+   ],
+   "text": "lint:check 5 warnings are pre-existing globals.css warnings outside the B4 diff"
+  },
+  {
+   "at": "2026-12-06T10:36:33.102Z",
+   "type": "advisory",
+   "tasks": [
+    "F10.2"
+   ],
+   "text": "Summary headline count drops as rows are undone (Deleted 7 -> Deleted 6 chains); confirm intended"
+  },
+  {
+   "at": "2026-12-06T10:36:33.004Z",
+   "type": "advisory",
+   "tasks": [
+    "F11.2"
+   ],
+   "text": "Env token tooltip is hover-only and colour is the only cue; no keyboard/screen-reader exposure of token state"
+  },
+  {
+   "at": "2026-12-06T10:22:32.381Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:32.321Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F11.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:32.321Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F10.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:32.321Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F9.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:13.438Z",
+   "type": "task_built",
+   "tasks": [
+    "F11.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:13.346Z",
+   "type": "task_built",
+   "tasks": [
+    "F10.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:22:13.245Z",
+   "type": "task_built",
+   "tasks": [
+    "F9.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:43.275Z",
+   "type": "advisory",
+   "tasks": [
+    "F11.2"
+   ],
+   "text": "Env var state tooltip hover-only and state conveyed by colour alone"
+  },
+  {
+   "at": "2026-12-06T10:21:43.173Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F7.4"
+    "F11.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:43.173Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F10.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:43.172Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F10.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:35.232Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F11.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:35.232Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F10.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:21:35.231Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F10.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:20:42.086Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:20:42.013Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F11.2"
    ],
    "text": ""
   }

@@ -109,6 +109,151 @@ describe("ChangesSummary", () => {
     expect(screen.queryByText(/show details/i)).toBeNull();
   });
 
+  describe("row cap and disclosure", () => {
+    const rowsOf = (count: number, overrides: Partial<SummaryRow> = {}) =>
+      Array.from({ length: count }, (_, index) =>
+        row({ changeId: `c${index}`, label: `Item ${index}`, ...overrides }),
+      );
+
+    it.each([1, 5])("shows no toggle for %i rows", (count) => {
+      render(<ChangesSummary summary={model(rowsOf(count))} onOpen={vi.fn()} />);
+      expect(screen.getAllByTestId("relay-changes-row")).toHaveLength(count);
+      expect(screen.queryByTestId("relay-changes-toggle")).toBeNull();
+    });
+
+    it("caps at 5 rows and offers Show N more with the hidden count", () => {
+      render(<ChangesSummary summary={model(rowsOf(8))} onOpen={vi.fn()} />);
+      expect(screen.getAllByTestId("relay-changes-row")).toHaveLength(5);
+      const toggle = screen.getByTestId("relay-changes-toggle");
+      expect(toggle).toHaveTextContent("Show 3 more");
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("shows a count of 1 for exactly six rows", () => {
+      render(<ChangesSummary summary={model(rowsOf(6))} onOpen={vi.fn()} />);
+      expect(screen.getByTestId("relay-changes-toggle")).toHaveTextContent("Show 1 more");
+    });
+
+    it("expands to every row and collapses back", () => {
+      render(<ChangesSummary summary={model(rowsOf(7))} onOpen={vi.fn()} />);
+      const toggle = screen.getByTestId("relay-changes-toggle");
+
+      fireEvent.click(toggle);
+      expect(screen.getAllByTestId("relay-changes-row")).toHaveLength(7);
+      expect(toggle).toHaveTextContent("Show less");
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+      fireEvent.click(toggle);
+      expect(screen.getAllByTestId("relay-changes-row")).toHaveLength(5);
+      expect(toggle).toHaveTextContent("Show 2 more");
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("keeps the toggle controlling the list it expands", () => {
+      render(<ChangesSummary summary={model(rowsOf(6))} onOpen={vi.fn()} />);
+      const listId = screen.getByTestId("relay-changes-toggle").getAttribute("aria-controls");
+      expect(listId).toBeTruthy();
+      expect(screen.getByRole("list")).toHaveAttribute("id", listId as string);
+    });
+  });
+
+  describe("verb prefix", () => {
+    const named = (changeId: string, op: SummaryRow["op"]) =>
+      row({ changeId, op, name: `Name ${changeId}`, label: `Label ${changeId}` });
+
+    it("omits the verb when every row shares the op", () => {
+      render(
+        <ChangesSummary
+          summary={model([named("a", "created"), named("b", "created")])}
+          onOpen={vi.fn()}
+        />,
+      );
+      expect(screen.queryByText("Created")).toBeNull();
+      expect(screen.getByText("Name a")).toBeInTheDocument();
+    });
+
+    it("prefixes each named row with its own verb when ops are mixed", () => {
+      render(
+        <ChangesSummary
+          summary={model([named("a", "created"), named("b", "deleted")])}
+          onOpen={vi.fn()}
+        />,
+      );
+      const [first, second] = screen.getAllByTestId("relay-changes-row");
+      expect(within(first as HTMLElement).getByText("Created")).toBeInTheDocument();
+      expect(within(second as HTMLElement).getByText("Deleted")).toBeInTheDocument();
+    });
+
+    it("shows no verb on a mixed-op row that has no name", () => {
+      render(
+        <ChangesSummary
+          summary={model([
+            row({ changeId: "a", op: "created", label: "Plain" }),
+            named("b", "updated"),
+          ])}
+          onOpen={vi.fn()}
+        />,
+      );
+      const [first] = screen.getAllByTestId("relay-changes-row");
+      expect(within(first as HTMLElement).queryByText("Created")).toBeNull();
+    });
+  });
+
+  describe("icon-only controls", () => {
+    it("names the Undo and Open buttons for assistive tech", () => {
+      render(
+        <ChangesSummary summary={model([row()])} onOpen={vi.fn()} onUndoRow={vi.fn()} />,
+      );
+      const item = screen.getByTestId("relay-changes-row");
+      expect(within(item).getByRole("button", { name: "Undo" })).toBeInTheDocument();
+      expect(within(item).getByRole("button", { name: "Open" })).toBeInTheDocument();
+    });
+
+    it("calls onUndoRow with the row's change id", () => {
+      const onUndoRow = vi.fn();
+      render(
+        <ChangesSummary
+          summary={model([row({ changeId: "x9" })])}
+          onOpen={vi.fn()}
+          onUndoRow={onUndoRow}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      expect(onUndoRow).toHaveBeenCalledExactlyOnceWith("x9");
+    });
+
+    it("disables the pending row's Undo and labels it Undoing", () => {
+      render(
+        <ChangesSummary
+          summary={model([row({ changeId: "x9" })])}
+          onOpen={vi.fn()}
+          onUndoRow={vi.fn()}
+          pendingChangeId="x9"
+        />,
+      );
+      expect(screen.getByRole("button", { name: "Undoing" })).toBeDisabled();
+    });
+
+    it.each([
+      ["undone", { undone: true }],
+      ["not undoable", { undoable: false }],
+    ])("hides Undo for a row that is %s", (_name, overrides) => {
+      render(
+        <ChangesSummary
+          summary={model([row(overrides)])}
+          onOpen={vi.fn()}
+          onUndoRow={vi.fn()}
+        />,
+      );
+      expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    });
+
+    it("hides Undo when no handler is given", () => {
+      render(<ChangesSummary summary={model([row()])} onOpen={vi.fn()} />);
+      expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    });
+  });
+
   it.each(["request", "chain", "collection", "environment", "item"] as const)(
     "renders a %s row with an icon",
     (kind) => {

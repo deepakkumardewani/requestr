@@ -120,8 +120,11 @@ export function useChainRun({
 }: UseChainRunParams): UseChainRunResult {
   const t = useTranslations("chain");
   const [runState, setRunState] = useState<ChainRunState>({});
-  const [isRunning, setIsRunning] = useState(false);
+  const [isLocalRunning, setIsRunning] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // Held until the run is persisted, so the store's still-active run is not
+  // mistaken for an outside one in the gap after `isLocalRunning` clears.
+  const localControllerRef = useRef<AbortController | null>(null);
   const stepStartTimes = useRef<Map<string, number>>(new Map());
   const envVars = useActiveEnvVars();
   const chainConcurrency = useUIStore((s) => s.chainConcurrency);
@@ -166,6 +169,15 @@ export function useChainRun({
   const loadRuns = useChainRunStore((s) => s.loadRuns);
   const chainRunsForChain = useChainRunStore((s) => s.runs[chainId]);
   const selectedRunId = useChainRunStore((s) => s.selectedRunId);
+  // A run this hook did not start (Relay's run_chain) still owns the canvas.
+  const outsideController = useChainRunStore((s) =>
+    s.activeRun?.chainId === chainId ? s.abortControllers[chainId] : undefined,
+  );
+  const outsideRunState = useChainRunStore((s) => s.runState[chainId]);
+  const isOutsideRun =
+    outsideController !== undefined &&
+    outsideController !== localControllerRef.current;
+  const isRunning = isLocalRunning || isOutsideRun;
   // Tracks the chainId this hook instance already "owns" live state for
   // (either restored history or a run started in this session), so the
   // history-restore effect below only seeds colors once per chain and
@@ -182,6 +194,11 @@ export function useChainRun({
   useEffect(() => {
     if (isRunning) ownedChainIdRef.current = chainId;
   }, [isRunning, chainId]);
+
+  // Mirror the outside run's node states so the canvas lights up as it runs.
+  useEffect(() => {
+    if (isOutsideRun && outsideRunState) setRunState(outsideRunState);
+  }, [isOutsideRun, outsideRunState]);
 
   // Restore node colors from the selected (or latest) persisted run so
   // navigating away and back to the chain shows the last run's outcome.
@@ -229,6 +246,7 @@ export function useChainRun({
       setIsRunning(true);
       const controller = new AbortController();
       abortRef.current = controller;
+      localControllerRef.current = controller;
       startRun(chainId, trigger, {
         abortController: controller,
         anchorNodeId,
@@ -282,6 +300,7 @@ export function useChainRun({
           }),
         );
         await finishRun(status);
+        localControllerRef.current = null;
       }
     },
     [
@@ -419,8 +438,10 @@ export function useChainRun({
   );
 
   const handleStop = useCallback(() => {
-    abortRef.current?.abort();
-  }, []);
+    const controller =
+      abortRef.current ?? useChainRunStore.getState().abortControllers[chainId];
+    controller?.abort();
+  }, [chainId]);
 
   const clearRunState = useCallback(() => setRunState({}), []);
 

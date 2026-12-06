@@ -6,6 +6,9 @@ import {
   buildChangesSummary,
   formatHeadline,
   type HeadlineGroup,
+  itemName,
+  sharedOp,
+  type SummaryRow,
 } from "./changesSummary";
 import { createFakeStoreAccess } from "./storeAccess";
 import {
@@ -300,5 +303,31 @@ describe("formatHeadline", () => {
 
   it("returns an empty string for no groups", () => {
     expect(formatHeadline([], t)).toBe("");
+  });
+});
+
+describe("itemName", () => {
+  it("returns the quoted name from a verb sentence", () => {
+    expect(itemName('Deleted chain "Nightly"')).toBe("Nightly");
+  });
+
+  it("returns the whole text when nothing is quoted", () => {
+    expect(itemName("Nightly")).toBe("Nightly");
+  });
+});
+
+describe("sharedOp", () => {
+  const row = (op: SummaryRow["op"]) => ({ op }) as SummaryRow;
+
+  it("returns the op every row shares", () => {
+    expect(sharedOp([row("deleted"), row("deleted")])).toBe("deleted");
+  });
+
+  it("returns null for mixed ops so each row keeps its verb", () => {
+    expect(sharedOp([row("deleted"), row("created")])).toBeNull();
+  });
+
+  it("returns null for no rows", () => {
+    expect(sharedOp([])).toBeNull();
   });
 });

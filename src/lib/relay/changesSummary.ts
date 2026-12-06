@@ -20,6 +20,10 @@ export type SummaryRow = {
   op: ChangeOp;
   kind: SummaryKind;
   label: string;
+  /** The bare item name when `label` is a verb sentence ("Deleted chain "X"") or a name already; unset when the label is free text. */
+  name?: string;
+  /** False for rows that stand for several changes (chain groups), which cannot be undone one by one. */
+  undoable?: boolean;
   /** The change was undone: the row stays for honesty but no longer counts. */
   undone: boolean;
   open: OpenState;
@@ -43,6 +47,20 @@ const KINDS: readonly SummaryKind[] = [
 
 /** A write that opens or focuses a tab leaves nothing to review or undo as a change. */
 const NAVIGATION_ENTITIES: ReadonlySet<string> = new Set(["tab"]);
+
+const QUOTED_NAME = /"(.+)"$/;
+
+/** The item name inside a summary like `Deleted chain "X"`; the whole text when nothing is quoted. */
+export function itemName(label: string): string {
+  return QUOTED_NAME.exec(label)?.[1] ?? label;
+}
+
+/** The op every row shares, or null for an empty or mixed list. */
+export function sharedOp(rows: readonly SummaryRow[]): ChangeOp | null {
+  const [first] = rows;
+  if (!first) return null;
+  return rows.every((row) => row.op === first.op) ? first.op : null;
+}
 
 function opOf(change: ChangeView): ChangeOp {
   if (change.action) return change.action;
@@ -169,6 +187,7 @@ export function buildChangesSummary(
           op,
           kind: entity.kind,
           label: entity.label,
+          name: entity.kind === "item" ? undefined : itemName(entity.label),
           undone: change.status === "undone",
           open: resolveOpen(change, op, entity.target, store),
         }),

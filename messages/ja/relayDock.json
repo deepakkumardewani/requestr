@@ -520,8 +520,15 @@
         "collection": "{count, plural, one {コレクション#件} other {コレクション#件}}",
         "environment": "{count, plural, one {環境#件} other {環境#件}}",
         "item": "{count, plural, one {項目#件} other {項目#件}}"
+      },
+      "rowVerb": {
+        "created": "作成",
+        "updated": "更新",
+        "deleted": "削除"
       }
-    }
+    },
+    "showMore": "さらに{count}件を表示",
+    "showLess": "表示を減らす"
   },
   "confirm": {
     "cardLabel": "確認: {title}",

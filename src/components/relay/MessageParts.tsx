@@ -9,8 +9,9 @@ import {
   changeIdsOfMessage,
   groupChanges,
 } from "@/lib/relay/changeGroups";
-import { getRelayChangeLog } from "@/lib/relay/changeLog";
-import { summariseSteps } from "@/lib/relay/stepSummary";
+import { type ChangeView, getRelayChangeLog } from "@/lib/relay/changeLog";
+import { buildChangesSummary } from "@/lib/relay/changesSummary";
+import { type ChangeRunKey, summariseSteps } from "@/lib/relay/stepSummary";
 import { createZustandStoreAccess } from "@/lib/relay/storeAccess";
 import {
   readTurnTiming,
@@ -41,6 +42,7 @@ import { ResponseBodiesProvider } from "./ResponseBodiesContext";
 import { isToolPart, ToolRow, type ToolRowPart } from "./ToolRow";
 import { TurnChangeBar } from "./TurnChangeBar";
 import {
+  ChangesRunLine,
   MIN_STEP_SECONDS_SHOWN,
   ReadsLine,
   ThoughtLine,
@@ -273,6 +275,38 @@ const shownSeconds = (seconds: number | undefined): number | undefined =>
 const isFailedCall = (part: ToolRowPart): boolean =>
   part.state === "output-error" || outputOf(part).ok === false;
 
+type ChangeRuns = Map<string, ChangeRunKey>;
+
+/**
+ * The op and noun of each change that may fold into a run in the Worked trail:
+ * single-entity, grouped-free changes. Batch edits and changes that still need
+ * a value keep their own card.
+ */
+function foldableChanges(
+  views: readonly ChangeView[],
+  slots: GroupSlots,
+): ChangeRuns {
+  const store = createZustandStoreAccess();
+  const runs: ChangeRuns = new Map();
+  for (const view of views) {
+    if (slots.has(view.id)) continue;
+    const rows = buildChangesSummary([view], store).rows;
+    if (rows.length !== 1) continue;
+    runs.set(view.id, { op: rows[0].op, kind: rows[0].kind });
+  }
+  return runs;
+}
+
+/** A successful change's run key, or undefined for failures, prompts and changes that need a value. */
+function changeRunOf(
+  part: ToolRowPart,
+  runs: ChangeRuns,
+): ChangeRunKey | undefined {
+  const change = readChangeOutput(part);
+  if (!change || change.needsValue.length > 0) return undefined;
+  return runs.get(change.changeId);
+}
+
 const CHANGES_ANCHOR_PREFIX = "relay-turn-changes-";
 
 type MessagePartsProps = {
@@ -299,6 +333,8 @@ type BlocksProps = {
   seconds: Map<string, number>;
   onResolve: ResolveTool;
   changesAnchor?: string;
+  /** Change runs the Worked trail may fold; only GroupBlocks reads it. */
+  runs?: ChangeRuns;
 };
 
 /** The blocks as the live stream shows them: each text, run of tool calls and card where its part is. */
@@ -343,6 +379,7 @@ function GroupBlocks({
   seconds,
   onResolve,
   changesAnchor,
+  runs,
 }: BlocksProps) {
   return blocks.map((block) => {
     if (block.kind === "text") {
@@ -360,6 +397,7 @@ function GroupBlocks({
         toolName: isFailedCall(entry.part)
           ? undefined
           : entry.part.type.slice(TOOL_PART_PREFIX.length),
+        change: runs ? changeRunOf(entry.part, runs) : undefined,
         entry,
       })),
     );
@@ -387,6 +425,16 @@ function GroupBlocks({
             (sum, step) => sum + (seconds.get(step.id) ?? 0),
             0,
           );
+          if (line.kind === "changes") {
+            return (
+              <ChangesRunLine
+                key={line.steps[0].id}
+                run={line.run}
+                count={line.steps.length}
+                seconds={shownSeconds(total)}
+              />
+            );
+          }
           return (
             <ReadsLine
               key={line.steps[0].id}
@@ -475,6 +523,7 @@ function MessagePartsContent({
           seconds={seconds}
           onResolve={onResolveTool}
           changesAnchor={changesAnchor}
+          runs={foldableChanges(changeViews, slots)}
         />
       </WorkedGroup>
       {answer ? <RelayMarkdown text={answer.text} /> : null}

@@ -57,7 +57,18 @@ function summarizeItems(
         ? null
         : (buildChangesSummary([newest], store).rows[0]?.open ?? null);
     const [row] = buildChangesSummary([item.changes[0]], store).rows;
-    return [{ ...row, label: groupLabel(item), undone: item.undone, open }];
+    const label = groupLabel(item);
+    // A group stands for several changes: it keeps its verb sentence and has no single undo.
+    return [
+      {
+        ...row,
+        label,
+        name: undefined,
+        undoable: false,
+        undone: item.undone,
+        open,
+      },
+    ];
   });
   return { rows, groups: buildChangesSummary(representatives, store).groups };
 }
@@ -81,6 +92,7 @@ export function TurnChangeBar({
   const openTarget = useOpenTarget();
   useSubscribeToEntityLists();
   const [pending, setPending] = useState(false);
+  const [pendingChangeId, setPendingChangeId] = useState<string | null>(null);
   const [partial, setPartial] = useState<PartialUndo>(null);
   // Re-renders when a change's status moves; the joined string is a stable snapshot, so the store read never loops.
   useSyncExternalStore(
@@ -122,6 +134,13 @@ export function TurnChangeBar({
     );
   }
 
+  async function handleUndoRow(changeId: string) {
+    setPendingChangeId(changeId);
+    const result = await activeLog.undo(changeId);
+    setPendingChangeId(null);
+    setPartial(result.ok ? null : { blocked: 1 });
+  }
+
   if (distinctChanges < MIN_CHANGES_FOR_SUMMARY) return null;
   const announcement = settled ? t("applied", { count: distinctChanges }) : "";
 
@@ -133,6 +152,8 @@ export function TurnChangeBar({
       <ChangesSummary
         summary={summary}
         onOpen={openTarget}
+        onUndoRow={(changeId) => void handleUndoRow(changeId)}
+        pendingChangeId={pendingChangeId}
         action={
           undoable > 0 ? (
             <Button
