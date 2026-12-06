@@ -12,6 +12,7 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { RequestModel } from "@/types";
 import { useChainStore } from "@/stores/useChainStore";
+import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useUIStore } from "@/stores/useUIStore";
 import type { Chain, ChainBlock, CollectBlock, LoopBlock } from "@/types/chain";
 import { ChainCanvas } from "./ChainCanvas";
@@ -240,6 +241,8 @@ const defaultCallbacks = {
 describe("ChainCanvas", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Open-layout has its own spec; here it would add calls to the layout/position assertions.
+    useSettingsStore.setState({ autoLayoutOnOpen: false });
   });
 
   afterEach(() => {

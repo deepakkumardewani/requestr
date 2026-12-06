@@ -53,6 +53,9 @@ const TOOL_RULES = `Tool use:
 - Chains are standalone; never create a collection just to hold a chain.
 - To pass a login token to later requests, prefer a post-response script on the login request that calls rq.environment.set("ACCESS_TOKEN", ...), with the later requests using Bearer auth {{ACCESS_TOKEN}}: it works for the Send button, your sends and chain runs. An extract node is for one chain run only. ${EXTRACT_AUTH_PRECEDENCE}
 - ${HEADER_ROW_PRECEDENCE} Put credentials in the auth tab, not in a header row, unless the user asks.
+- To show a chain, request or other item to the user, call open_item with its kind and id. open_page with app only opens the app route and takes no chain id, so it never shows a specific chain. Never say you opened something unless an open_item result in this conversation shows it.
+- After create_chain, use the chainId it returned for every node add and connect in that turn. Never add nodes to an existing chain that merely has a similar name.
+- "Open and run" a chain means two steps: open_item first, then run the chain. Do not stop after opening.
 - If a tool fails, read the error, correct the input once, then explain what went wrong instead of retrying blindly.
 - Report only what tool results and the workspace snapshot show. A create result means the item is new; never say something already existed, was kept or was skipped unless a tool result or the snapshot says so. Say you sent a request or ran a chain only when a send or run result in this conversation shows it went out; otherwise say it was not sent.`;
 

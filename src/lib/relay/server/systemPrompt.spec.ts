@@ -203,8 +203,8 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toMatch(/never use any other relay:\/\/ form/i);
   });
 
-  it("never tells the model to open or navigate to a chain (CONV-08)", () => {
-    expect(buildSystemPrompt()).not.toMatch(/\b(open|navigate to|go to|switch to)\b[^.\n]*\bchain\b/i);
+  it("never tells the model to navigate to a chain in prose; opening goes through open_item (CONV-08)", () => {
+    expect(buildSystemPrompt()).not.toMatch(/\b(navigate to|go to|switch to)\b[^.\n]*\bchain\b/i);
   });
 
   it("names no vendor or model", () => {
@@ -230,8 +230,8 @@ describe("buildSystemPrompt with context", () => {
     expect(prompt.split(CONTEXT_CLOSE)).toHaveLength(2);
   });
 
-  it("never tells the model to open or navigate to a chain (CONV-08)", () => {
-    expect(buildSystemPrompt()).not.toMatch(/\b(open|navigate to|go to|switch to)\b[^.\n]*\bchain\b/i);
+  it("never tells the model to navigate to a chain in prose; opening goes through open_item (CONV-08)", () => {
+    expect(buildSystemPrompt()).not.toMatch(/\b(navigate to|go to|switch to)\b[^.\n]*\bchain\b/i);
   });
 
   it("names no vendor or model", () => {

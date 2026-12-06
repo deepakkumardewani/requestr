@@ -33,6 +33,8 @@
     "chainExecution": "チェーンの実行",
     "chainExecutionDescription": "ランナーが並列に実行するチェーンノードの数。",
     "chainConcurrency": "同時実行数",
+    "autoLayoutOnOpen": "開いたときに自動レイアウト",
+    "autoLayoutOnOpenDescription": "チェーンを開くたびにノードを左から右へ整列します。",
     "tabs": "タブ",
     "confirmCloseUnsavedTabs": "未保存のタブを閉じる前に確認する",
     "confirmCloseUnsavedTabsDescription": "未保存の変更があるタブを閉じる前に確認を表示します。",
@@ -43,8 +45,7 @@
     "analytics": "匿名の利用データを共有",
     "analyticsDescription": "匿名の利用回数と、情報を除去したエラーレポートでRequestlyの改善に協力します。リクエスト、URL、データは送信しません。",
     "analyticsForcedDnt": "ブラウザがDo Not Trackを送信しているためオフです。",
-    "analyticsForcedGpc": "ブラウザがGlobal Privacy Controlを送信しているためオフです。",
-    "analyticsDisabledByEnvironment": "このビルドでは、この設定に関わらず何も送信されません。"
+    "analyticsForcedGpc": "ブラウザがGlobal Privacy Controlを送信しているためオフです。"
   },
   "proxy": {
     "title": "ネットワークとセキュリティ",

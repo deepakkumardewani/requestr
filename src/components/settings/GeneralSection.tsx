@@ -58,14 +58,6 @@ const FORCED_OFF_MESSAGE_KEYS = {
   gpc: "general.analyticsForcedGpc",
 } as const;
 
-/** Environment gates: analytics cannot send from this build whatever the toggle says. */
-const ENVIRONMENT_OFF_REASONS: ReadonlySet<ConsentReason> = new Set([
-  "env_off",
-  "development",
-  "test",
-  "webdriver",
-]);
-
 /** Browser signals are unavailable during SSR, so they are read after mount. */
 function useConsentReason(toggleEnabled: boolean): ConsentReason | null {
   const [reason, setReason] = useState<ConsentReason | null>(null);
@@ -84,11 +76,6 @@ function AnalyticsRow() {
     reason === "dnt" || reason === "gpc"
       ? FORCED_OFF_MESSAGE_KEYS[reason]
       : null;
-  const note =
-    forcedKey ??
-    (reason && ENVIRONMENT_OFF_REASONS.has(reason)
-      ? "general.analyticsDisabledByEnvironment"
-      : null);
 
   return (
     <div className="space-y-2">
@@ -99,12 +86,12 @@ function AnalyticsRow() {
         disabled={forcedKey !== null}
         onCheckedChange={setEnabled}
       />
-      {note && (
+      {forcedKey && (
         <p
           className="text-xs text-muted-foreground"
           data-testid="analytics-consent-note"
         >
-          {t(note)}
+          {t(forcedKey)}
         </p>
       )}
     </div>
@@ -144,6 +131,7 @@ export function GeneralSection({
   const t = useTranslations("settings");
   const replayTour = useReplayTour();
   const locale = useSettingsStore((s) => s.locale);
+  const autoLayoutOnOpen = useSettingsStore((s) => s.autoLayoutOnOpen);
   const confirmCloseUnsavedTabs = useSettingsStore(
     (s) => s.confirmCloseUnsavedTabs,
   );
@@ -234,6 +222,14 @@ export function GeneralSection({
               if (Number.isFinite(parsed)) onChainConcurrencyChange(parsed);
             }}
             className="w-20"
+          />
+        </div>
+        <div className="mt-3">
+          <FeatureRow
+            label={t("general.autoLayoutOnOpen")}
+            description={t("general.autoLayoutOnOpenDescription")}
+            checked={autoLayoutOnOpen}
+            onCheckedChange={(v) => setSetting("autoLayoutOnOpen", v)}
           />
         </div>
       </div>

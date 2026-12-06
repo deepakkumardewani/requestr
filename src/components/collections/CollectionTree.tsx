@@ -1,10 +1,12 @@
 "use client";
 
 import {
+  Check,
   Download,
   Folder,
   FolderOpen,
   FolderPlus,
+  Layers,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -30,7 +32,6 @@ import {
 } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -262,17 +263,25 @@ export function CollectionTree() {
                             <Download className="mr-2 h-3.5 w-3.5" />
                             Export as Postman
                           </DropdownMenuItem>
-                          <DropdownMenuCheckboxItem
-                            checked={groupedCollectionIds.includes(
+                          <DropdownMenuItem
+                            role="menuitemcheckbox"
+                            aria-checked={groupedCollectionIds.includes(
                               collection.id,
                             )}
-                            onCheckedChange={(checked) =>
-                              setGrouped(collection.id, checked)
+                            onClick={() =>
+                              setGrouped(
+                                collection.id,
+                                !groupedCollectionIds.includes(collection.id),
+                              )
                             }
                             data-testid="collection-group-by-method"
                           >
+                            <Layers className="mr-2 h-3.5 w-3.5" />
                             {t("groupByMethod")}
-                          </DropdownMenuCheckboxItem>
+                            {groupedCollectionIds.includes(collection.id) && (
+                              <Check className="ml-auto h-3.5 w-3.5" />
+                            )}
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"

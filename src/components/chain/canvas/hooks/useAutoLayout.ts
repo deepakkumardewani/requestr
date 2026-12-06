@@ -15,6 +15,8 @@ type UseAutoLayoutParams = {
   edges: Edge[];
   setNodes: Dispatch<SetStateAction<Node[]>>;
   onUpdateNodePosition: (nodeId: string, pos: { x: number; y: number }) => void;
+  /** Skips the success toast, for the automatic layout on chain open. */
+  silent?: boolean;
 };
 
 /** Returns a callback that re-lays out the canvas, persists positions and fits the view. Shared by the toolbar button and the `L` shortcut. */
@@ -24,6 +26,7 @@ export function useAutoLayout({
   edges,
   setNodes,
   onUpdateNodePosition,
+  silent = false,
 }: UseAutoLayoutParams) {
   const { fitView } = useReactFlow();
   const t = useTranslations("chain");
@@ -47,6 +50,15 @@ export function useAutoLayout({
     store.resumeHistory(chainId);
 
     requestAnimationFrame(() => fitView(FIT_VIEW_OPTIONS));
-    toast.success(t("autoLayoutApplied"));
-  }, [chainId, nodes, edges, setNodes, onUpdateNodePosition, fitView, t]);
+    if (!silent) toast.success(t("autoLayoutApplied"));
+  }, [
+    chainId,
+    nodes,
+    edges,
+    setNodes,
+    onUpdateNodePosition,
+    fitView,
+    t,
+    silent,
+  ]);
 }

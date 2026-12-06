@@ -13,7 +13,7 @@
 **Screenshots:** none
 **Try in UI:** Open Settings > General ; the privacy section no longer shows the sentence ; no empty gap under the analytics toggle
 
-### F1.1 Drop the environment-off note and its dead code ☐
+### ✅ F1.1 Drop the environment-off note and its dead code
 - **Kind:** implementation
 - **Files:** `src/components/settings/GeneralSection.tsx` (edit), `messages/en/settings.json` (edit), `messages/fr/settings.json` (edit), `messages/ja/settings.json` (edit), `src/components/settings/GeneralSection.spec.tsx` (edit)
 - **Risk:** low
@@ -38,7 +38,7 @@
 **Screenshots:** none
 **Try in UI:** Open a collection's menu in the sidebar ; Group by method shows an icon aligned with the other items ; toggle it and a trailing check shows when grouped
 
-### F2.1 Give Group by method an icon aligned with sibling items ☐
+### ✅ F2.1 Give Group by method an icon aligned with sibling items
 - **Kind:** implementation
 - **Files:** `src/components/collections/CollectionTree.tsx` (edit), `src/components/collections/CollectionTree.spec.tsx` (edit)
 - **Risk:** low
@@ -307,7 +307,7 @@
 **Screenshots:** none
 **Try in UI:** Ask Relay "create a chain X with 2 requests and open it" ; the URL is /chain/<id> and the new chain holds the nodes ; open a chain with scrambled nodes and it lays out left to right ; one undo reverts it ; turn the setting off and chains open untouched
 
-### F8.1 Relay prompt: open vs run, and use the created chain id ☐
+### ✅ F8.1 Relay prompt: open vs run, and use the created chain id
 - **Kind:** implementation
 - **Files:** `src/lib/relay/server/systemPrompt.ts` (edit)
 - **Risk:** low
@@ -320,7 +320,7 @@
   - `bun run test src/lib/relay/server`
   - agent-browser: ask Relay to create a chain with 2 requests and open it; the URL is /chain/<id> and the new chain, not an existing one, has the nodes
 
-### F8.2 Auto layout runs whenever a chain opens ☐
+### ✅ F8.2 Auto layout runs whenever a chain opens
 - **Kind:** implementation
 - **Files:** `src/components/chain/canvas/ChainCanvasFlow.tsx` (edit), `src/components/chain/canvas/hooks/useAutoLayout.ts` (edit), `src/components/chain/canvas/hooks/useAutoLayoutOnOpen.ts` (new)
 - **Risk:** medium
@@ -335,7 +335,7 @@
   - `bun run test src/components/chain/canvas/hooks`
   - agent-browser: open a chain with scrambled nodes, screenshot the aligned result
 
-### F8.3 Setting to turn auto-layout-on-open off ☐
+### ✅ F8.3 Setting to turn auto-layout-on-open off
 - **Kind:** implementation
 - **Files:** `src/stores/useSettingsStore.ts` (edit), `src/components/settings/GeneralSection.tsx` (edit), `messages/en/settings.json` (edit), `messages/fr/settings.json` (edit), `messages/ja/settings.json` (edit)
 - **Risk:** low
@@ -348,7 +348,7 @@
   - `bun run test src/stores/useSettingsStore.spec.ts src/components/settings`
   - agent-browser: turn the setting off, open a scrambled chain, nodes stay put
 
-### F8.4 Unit: useAutoLayoutOnOpen ☐
+### ✅ F8.4 Unit: useAutoLayoutOnOpen
 - **Kind:** unit
 - **Spec:** `src/components/chain/canvas/hooks/useAutoLayoutOnOpen.spec.ts`
 - **Files:** none

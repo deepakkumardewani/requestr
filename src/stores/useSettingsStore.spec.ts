@@ -29,6 +29,7 @@ const DEFAULTS: AppSettings = {
   chainMigrationV5: false,
   confirmCloseUnsavedTabs: true,
   reducedMotion: "system",
+  autoLayoutOnOpen: true,
 };
 
 describe("useSettingsStore", () => {

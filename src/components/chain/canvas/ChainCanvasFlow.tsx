@@ -30,6 +30,7 @@ import { ConnectionFeedback } from "./ConnectionFeedback";
 import { DeletableEdge } from "./DeletableEdge";
 import { GhostPlacementHandler } from "./GhostPlacementHandler";
 import { FIT_VIEW_OPTIONS } from "./hooks/useAutoLayout";
+import { useAutoLayoutOnOpen } from "./hooks/useAutoLayoutOnOpen";
 
 /**
  * Sets `data-rf-ready` on the canvas wrapper once React Flow has measured
@@ -43,6 +44,21 @@ function NodesInitializedSensor() {
     const wrapper = document.querySelector(".chain-canvas-react-flow");
     wrapper?.setAttribute("data-rf-ready", "true");
   }, [initialized]);
+  return null;
+}
+
+type AutoLayoutOnOpenBridgeProps = {
+  chainId: string;
+  nodes: Node[];
+  edges: Edge[];
+  isRunning: boolean;
+  setNodes: Dispatch<SetStateAction<Node[]>>;
+  onUpdateNodePosition: (nodeId: string, pos: { x: number; y: number }) => void;
+};
+
+/** Lives inside <ReactFlow> because the layout hook needs the React Flow instance. */
+function AutoLayoutOnOpenBridge(props: AutoLayoutOnOpenBridgeProps) {
+  useAutoLayoutOnOpen(props);
   return null;
 }
 
@@ -304,6 +320,14 @@ export function ChainCanvasFlow({
         />
       )}
 
+      <AutoLayoutOnOpenBridge
+        chainId={chainId}
+        nodes={nodes}
+        edges={edges}
+        isRunning={isRunning}
+        setNodes={setNodes}
+        onUpdateNodePosition={onUpdateNodePosition}
+      />
       <NodesInitializedSensor />
     </ReactFlow>
   );

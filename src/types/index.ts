@@ -234,6 +234,8 @@ export type AppSettings = {
   confirmCloseUnsavedTabs: boolean;
   /** `system` follows the OS preference; `on` always reduces motion; `off` never does. */
   reducedMotion: ReducedMotionSetting;
+  /** Run auto layout whenever a chain opens. Off leaves node positions untouched. */
+  autoLayoutOnOpen: boolean;
 };
 
 export type HealthMetrics = {

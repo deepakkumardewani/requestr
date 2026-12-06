@@ -36,6 +36,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   chainMigrationV5: false,
   confirmCloseUnsavedTabs: true,
   reducedMotion: "system",
+  autoLayoutOnOpen: true,
 };
 
 function toAppSettings(s: SettingsState): AppSettings {
@@ -56,6 +57,7 @@ function toAppSettings(s: SettingsState): AppSettings {
     chainMigrationV5: s.chainMigrationV5,
     confirmCloseUnsavedTabs: s.confirmCloseUnsavedTabs,
     reducedMotion: s.reducedMotion,
+    autoLayoutOnOpen: s.autoLayoutOnOpen,
   };
 }
 

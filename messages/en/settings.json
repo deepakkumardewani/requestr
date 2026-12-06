@@ -33,6 +33,8 @@
     "chainExecution": "Chain execution",
     "chainExecutionDescription": "Number of chain nodes the runner executes in parallel.",
     "chainConcurrency": "Concurrency",
+    "autoLayoutOnOpen": "Auto layout on open",
+    "autoLayoutOnOpenDescription": "Arrange nodes left to right whenever a chain opens.",
     "tabs": "Tabs",
     "confirmCloseUnsavedTabs": "Ask before closing unsaved tabs",
     "confirmCloseUnsavedTabsDescription": "Show a confirmation before closing a tab with unsaved changes.",
@@ -43,8 +45,7 @@
     "analytics": "Share anonymous usage data",
     "analyticsDescription": "Help improve Requestly with anonymous usage counts and scrubbed error reports. Never your requests, URLs or data.",
     "analyticsForcedDnt": "Off because your browser sends Do Not Track.",
-    "analyticsForcedGpc": "Off because your browser sends Global Privacy Control.",
-    "analyticsDisabledByEnvironment": "Nothing is sent from this build, whatever this setting says."
+    "analyticsForcedGpc": "Off because your browser sends Global Privacy Control."
   },
   "proxy": {
     "title": "Network and security",

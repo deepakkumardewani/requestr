@@ -1,13 +1,13 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T03:08:25.725Z",
+ "generatedAt": "2026-12-06T03:44:09.744Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
   "title": "2026-12-06-ui-relay-polish",
   "state": "open",
-  "runState": "idle",
+  "runState": "running",
   "rounds": [
    {
     "n": 1,
@@ -24,7 +24,7 @@ window.DASHBOARD = {
   "items": 31,
   "byStatus": {
    "dropped": 0,
-   "committed": 0,
+   "committed": 3,
    "needs-you": 0,
    "building": 0,
    "reviewing": 0,
@@ -32,19 +32,132 @@ window.DASHBOARD = {
    "verifying": 0,
    "failed": 0,
    "passed": 0,
-   "queued": 0,
-   "todo": 12
+   "queued": 9,
+   "todo": 0
   }
  },
- "costUsd": 1.6254,
- "elapsedMs": null,
+ "costUsd": 6.0816,
+ "elapsedMs": 5496777,
  "costByRole": {
   "scout": 1.143,
-  "issue-writer": 0.4823
+  "issue-writer": 0.4823,
+  "builder": 0.87,
+  "reviewer-ux": 0.1427,
+  "unit": 0.1687,
+  "verifier": 3.0431,
+  "reviewer-code": 0.2317
  },
- "current": null,
+ "current": {
+  "batch": "B1",
+  "issues": [
+   "F1",
+   "F8",
+   "F2"
+  ],
+  "stage": "",
+  "since": "2026-12-06T03:13:19.954Z",
+  "tasks": [
+   {
+    "id": "F1.1",
+    "status": "done"
+   },
+   {
+    "id": "F8.1",
+    "status": "done"
+   },
+   {
+    "id": "F8.2",
+    "status": "done"
+   },
+   {
+    "id": "F8.3",
+    "status": "done"
+   },
+   {
+    "id": "F8.4",
+    "status": "done"
+   },
+   {
+    "id": "F2.1",
+    "status": "done"
+   }
+  ]
+ },
  "nextCommand": "/build-fixes agent_docs/fixes/2026-12-06-ui-relay-polish/ISSUES.md",
- "batches": [],
+ "batches": [
+  {
+   "id": "B1",
+   "issues": [
+    "F1",
+    "F8",
+    "F2"
+   ],
+   "status": "active",
+   "stage": "",
+   "commit": null,
+   "costUsd": 4.4564,
+   "elapsedMs": 10560687,
+   "startedAt": "2026-12-06T03:13:19.954Z",
+   "endedAt": null
+  },
+  {
+   "id": "B2",
+   "issues": [
+    "F3",
+    "F4"
+   ],
+   "status": "queued",
+   "stage": null,
+   "commit": null,
+   "costUsd": null,
+   "elapsedMs": null,
+   "startedAt": null,
+   "endedAt": null
+  },
+  {
+   "id": "B3",
+   "issues": [
+    "F7",
+    "F5",
+    "F6"
+   ],
+   "status": "queued",
+   "stage": null,
+   "commit": null,
+   "costUsd": null,
+   "elapsedMs": null,
+   "startedAt": null,
+   "endedAt": null
+  },
+  {
+   "id": "B4",
+   "issues": [
+    "F9",
+    "F10",
+    "F11"
+   ],
+   "status": "queued",
+   "stage": null,
+   "commit": null,
+   "costUsd": null,
+   "elapsedMs": null,
+   "startedAt": null,
+   "endedAt": null
+  },
+  {
+   "id": "B5",
+   "issues": [
+    "F12"
+   ],
+   "status": "queued",
+   "stage": null,
+   "commit": null,
+   "costUsd": null,
+   "elapsedMs": null,
+   "startedAt": null,
+   "endedAt": null
+  }
+ ],
  "issues": [
   {
    "id": "F1",
@@ -54,8 +167,8 @@ window.DASHBOARD = {
    "tier": "normal",
    "area": "settings",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B1",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -79,9 +192,9 @@ window.DASHBOARD = {
      "id": "F1.1",
      "title": "Drop the environment-off note and its dead code",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "low",
      "surfaces": [
@@ -97,15 +210,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The sentence and its fr/ja translations appear nowhere in source",
-       "done": false
+       "done": true
       },
       {
        "text": "DNT/GPC notes still render and still disable the toggle",
-       "done": false
+       "done": true
       },
       {
        "text": "No empty gap under the toggle in dev/test builds",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -117,32 +230,38 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "grep for analyticsDisabledByEnvironment / \"Nothing is sent from this build\" / ENVIRONMENT_OFF_REASONS in src+messages: 0 hits (en/fr/ja keys removed); GeneralSection.spec 13/13; browser /settings (dev build): no analytics-consent-note, Privacy card toggle row bottom 797px vs card bottom 814px (padding only, no gap); DNT note + disabled toggle asserted in spec (evidence/B1/F1.1-privacy.png)",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F1/F1.1-1.png",
+       "caption": "Settings General at 1280px dark: Privacy shows only the analytics toggle, no \"Nothing is sent\" line, no gap.",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.6798,
+     "elapsedMs": 1832259
     }
    ],
    "designQa": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 0.6798,
+   "elapsedMs": 1832259
   },
   {
    "id": "F2",
@@ -152,8 +271,8 @@ window.DASHBOARD = {
    "tier": "normal",
    "area": "sidebar-collections",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B1",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -173,9 +292,9 @@ window.DASHBOARD = {
      "id": "F2.1",
      "title": "Give Group by method an icon aligned with sibling items",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "low",
      "surfaces": [
@@ -188,15 +307,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The item shows an icon left-aligned with the Rename/Export/Delete icons",
-       "done": false
+       "done": true
       },
       {
        "text": "Toggling still groups/ungroups and the grouped state is visibly indicated",
-       "done": false
+       "done": true
       },
       {
        "text": "`data-testid=\"collection-group-by-method\"` retained; light and dark OK",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -207,32 +326,43 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "CollectionTree.spec 30/30; browser: all 5 menu items icon x=157 / text x=187 (aligned), Group by method role=menuitemcheckbox aria-checked false->true, lucide-layers + trailing lucide-check when grouped, collection renders \"GET · 71\" group, toggling again ungroups; testid kept; light and dark OK (evidence/B1/F2.1-menu-*.png)",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F2/F2.1-1.png",
+       "caption": "Collection menu at 1280px dark: Group by method has a layers icon aligned with siblings and a trailing check when grouped.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F2/F2.1-2.png",
+       "caption": "Collection menu, light theme, ungrouped (1440px): Layers icon aligned with siblings, no trailing check.",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.6798,
+     "elapsedMs": 1832259
     }
    ],
    "designQa": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 0.6798,
+   "elapsedMs": 1832259
   },
   {
    "id": "F3",
@@ -242,8 +372,8 @@ window.DASHBOARD = {
    "tier": "normal",
    "area": "import",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B2",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -482,8 +612,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "shortcuts-modal",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B2",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -694,8 +824,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "response-tabs",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B3",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -806,8 +936,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "response-console",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B3",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -939,8 +1069,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "sidebar-search",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B3",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -1201,8 +1331,8 @@ window.DASHBOARD = {
    "tier": "normal",
    "area": "relay-chains",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B1",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -1236,9 +1366,9 @@ window.DASHBOARD = {
      "id": "F8.1",
      "title": "Relay prompt: open vs run, and use the created chain id",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "low",
      "surfaces": [
@@ -1250,11 +1380,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The prompt contains all four rules",
-       "done": false
+       "done": true
       },
       {
        "text": "Existing prompt specs still pass",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1265,28 +1395,28 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "four rules present in systemPrompt.ts TOOL_RULES (open_item not open_page app, never claim open without open_item result, use create_chain chainId, open-and-run = open then run); src/lib/relay/server 131/131 (5 files); live Relay \"create chain with 2 requests and open it\": URL /chain/fbf1ab91-..., h1 \"Verify B1 Two Step\", 2 request nodes + 1 edge in the new chain, tool log \"Updated chain Verify B1",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "costUsd": 0.6572,
+     "elapsedMs": 1832259
     },
     {
      "id": "F8.2",
      "title": "Auto layout runs whenever a chain opens",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -1301,19 +1431,19 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Opening a chain by sidebar, direct URL or Relay shows nodes laid out left to right with the view fitted",
-       "done": false
+       "done": true
       },
       {
        "text": "No toast on open; the toolbar button and `L` still toast",
-       "done": false
+       "done": true
       },
       {
        "text": "One undo reverts the open-layout",
-       "done": false
+       "done": true
       },
       {
        "text": "Navigating away and back re-runs once; adding a node later does not re-run",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1324,34 +1454,50 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a2.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a2.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "canvas/hooks 250/250 (23 files); browser: sidebar click and direct URL open qa-polish-layout from seeded (13,47)/(341,-29)/... to columns x=0/340/680, 0 toasts; one Undo restores exact seeded positions and disables Undo; back+forward re-runs once; adding a Delay node leaves other positions unchanged; toolbar button toasts \"Layout applied\"; L on focused canvas toasts \"Layout applied\"; Relay-opened ",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F8/F8.2-1.png",
+       "caption": "Direct URL /chain/qa-polish-layout (1440px, dark): seeded scrambled chain opens laid out in left-to-right columns, no toast shown.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F8/F8.2-2.png",
+       "caption": "Sidebar click on QA Polish - Layout (1440px, dark): nodes in left-to-right columns, Undo enabled, no toast.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F8/F8.2-3.png",
+       "caption": "After one Undo (1440px, dark): nodes back at their seeded scrambled positions; Undo now disabled, Redo enabled.",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.0839,
+     "elapsedMs": 1659215
     },
     {
      "id": "F8.3",
      "title": "Setting to turn auto-layout-on-open off",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "low",
      "surfaces": [
@@ -1368,11 +1514,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "A Settings toggle \"auto layout on open\" exists, default on, and persists across reload",
-       "done": false
+       "done": true
       },
       {
        "text": "When off, opening a chain does not move nodes; the toolbar button still works",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1383,42 +1529,53 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "useSettingsStore.spec + src/components/settings 154/154 (13 files); browser: \"Auto layout on open\" switch default checked, set off persists across reload (checked=false), with it off the chain opens at exact seeded positions; hydrate merges DEFAULT_SETTINGS so older saved settings default to true (evidence/B1/F8.3-off-untouched.png)",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F8/F8.3-1.png",
+       "caption": "Settings General at 1280px dark: new \"Auto layout on open\" switch, on by default, with help text.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F8/F8.3-2.png",
+       "caption": "Setting off, direct URL open (1440px, dark): nodes stay at their seeded scrambled positions.",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.6798,
+     "elapsedMs": 1832259
     },
     {
      "id": "F8.4",
      "title": "Unit: useAutoLayoutOnOpen",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
-     "risk": "low",
+     "risk": "medium",
      "surfaces": [],
      "files": [],
      "acceptance": [
       {
        "text": "Runs once per chainId, not while running, not on node-count change, silent, and not when the setting is off",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1427,20 +1584,20 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/fixes-2026-12-06-ui-relay-polish-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "unit 11/11, scoped coverage of useAutoLayoutOnOpen.ts 100% stmts (15/15) / 100% branches (9/9) / 100% funcs / 100% lines (coverage/F8.4); test-quality grep (test.fail|it.fails|.skip|.only|.fixme|waitForTimeout) 0 hits on all phase specs; covers once per chainId, isRunning, node-count change, silent:true, setting off, settings/chain hydration; no skip/only/fails markers; ChainCanvas.spec 33/33",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "costUsd": 0.6759,
+     "elapsedMs": 1572436
     }
    ],
    "designQa": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 3.0968,
+   "elapsedMs": 6896169
   },
   {
    "id": "F9",
@@ -1450,8 +1607,8 @@ window.DASHBOARD = {
    "tier": "normal",
    "area": "relay",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B4",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -1634,8 +1791,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "relay-changes",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B4",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -1839,8 +1996,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "env-variables",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B4",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -1992,8 +2149,8 @@ window.DASHBOARD = {
    "tier": "design",
    "area": "env-manager",
    "round": 1,
-   "batch": null,
-   "status": "todo",
+   "batch": "B5",
+   "status": "queued",
    "needsYou": false,
    "decisions": [
     {
@@ -2263,8 +2420,478 @@ window.DASHBOARD = {
  "questions": [],
  "stuck": [],
  "commits": [],
- "advisories": [],
+ "advisories": [
+  {
+   "at": "2026-12-06T03:41:15.932Z",
+   "task": "F1.1",
+   "text": "GeneralSection.spec covers the DNT note only; the GPC forced-off note has no test",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T03:41:15.864Z",
+   "task": "F8.1",
+   "text": "systemPrompt.spec has no assertion for the four new open_item/chainId/open-and-run rules; CONV-08 regex loosened (drops open) to allow the required open_item rule",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T03:41:15.796Z",
+   "task": "F8.2",
+   "text": "useAutoLayout pause/resumeHistory pushes a snapshot even when no node moves, so opening an already laid-out chain enables Undo with a no-op entry",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T03:41:15.632Z",
+   "task": "F8.2",
+   "text": "Headless browser: pressing L with the canvas focused toasts, then the page stops running timers within ~2s; reproduces with autoLayoutOnOpen off, so likely pre-existing in the shortcut path; investigate",
+   "category": null
+  }
+ ],
  "activity": [
+  {
+   "at": "2026-12-06T03:44:07.138Z",
+   "type": "deliverable",
+   "tasks": [
+    "F1.1",
+    "F2.1",
+    "F8.1",
+    "F8.2",
+    "F8.3",
+    "F8.4"
+   ],
+   "text": "B1 verified",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F8.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F8.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F8.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F2.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:44:02.472Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:41:15.932Z",
+   "type": "advisory",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": "GeneralSection.spec covers the DNT note only; the GPC forced-off note has no test"
+  },
+  {
+   "at": "2026-12-06T03:41:15.864Z",
+   "type": "advisory",
+   "tasks": [
+    "F8.1"
+   ],
+   "text": "systemPrompt.spec has no assertion for the four new open_item/chainId/open-and-run rules; CONV-08 regex loosened (drops open) to allow the required open_item rule"
+  },
+  {
+   "at": "2026-12-06T03:41:15.796Z",
+   "type": "advisory",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "useAutoLayout pause/resumeHistory pushes a snapshot even when no node moves, so opening an already laid-out chain enables Undo with a no-op entry"
+  },
+  {
+   "at": "2026-12-06T03:41:15.632Z",
+   "type": "advisory",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "Headless browser: pressing L with the canvas focused toasts, then the page stops running timers within ~2s; reproduces with autoLayoutOnOpen off, so likely pre-existing in the shortcut path; investigate"
+  },
+  {
+   "at": "2026-12-06T03:21:50.712Z",
+   "type": "verify_started",
+   "tasks": [
+    "F1.1",
+    "F2.1",
+    "F8.1",
+    "F8.2",
+    "F8.3",
+    "F8.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:21:50.609Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:21:47.490Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:21:30.077Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:21:30.077Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:21:25.629Z",
+   "type": "task_built",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "gate on settings hydrated; spec covers unhydrated case; 405 canvas tests pass, tsc clean"
+  },
+  {
+   "at": "2026-12-06T03:21:22.172Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:52.507Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:52.507Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:52.507Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F2.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:52.507Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:52.507Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "-"
+  },
+  {
+   "at": "2026-12-06T03:20:33.685Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:33.685Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:33.685Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F2.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:20:33.685Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.401Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F8.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F2.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:06.356Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:19:02.475Z",
+   "type": "task_built",
+   "tasks": [
+    "F8.4"
+   ],
+   "text": "10 tests, 100% lines/branches/funcs, shuffle clean"
+  },
+  {
+   "at": "2026-12-06T03:17:50.036Z",
+   "type": "task_started",
+   "tasks": [
+    "F8.4"
+   ],
+   "text": "",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:17:31.378Z",
+   "type": "task_built",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "useAutoLayoutOnOpen + silent option; canvas tests 394 pass"
+  },
+  {
+   "at": "2026-12-06T03:16:23.257Z",
+   "type": "task_started",
+   "tasks": [
+    "F8.2"
+   ],
+   "text": "",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:15:50.826Z",
+   "type": "task_built",
+   "tasks": [
+    "F8.1"
+   ],
+   "text": "Added open_item/chainId/open-and-run rules to prompt"
+  },
+  {
+   "at": "2026-12-06T03:15:50.756Z",
+   "type": "task_built",
+   "tasks": [
+    "F2.1"
+   ],
+   "text": "Group by method now menu item with Layers icon and trailing Check"
+  },
+  {
+   "at": "2026-12-06T03:15:50.687Z",
+   "type": "task_built",
+   "tasks": [
+    "F8.3"
+   ],
+   "text": "autoLayoutOnOpen setting (default true), Settings switch, en/fr/ja"
+  },
+  {
+   "at": "2026-12-06T03:15:50.620Z",
+   "type": "task_built",
+   "tasks": [
+    "F1.1"
+   ],
+   "text": "Removed env-off note, constant, i18n keys"
+  },
+  {
+   "at": "2026-12-06T03:13:30.213Z",
+   "type": "task_started",
+   "tasks": [
+    "F1.1",
+    "F8.3",
+    "F2.1",
+    "F8.1"
+   ],
+   "text": "",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:13:19.954Z",
+   "type": "run_started",
+   "tasks": [
+    "F1.1",
+    "F8.1",
+    "F8.2",
+    "F8.3",
+    "F8.4",
+    "F2.1"
+   ],
+   "text": "",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:13:17.631Z",
+   "type": "batch_planned",
+   "tasks": [
+    "F12.1",
+    "F12.2",
+    "F12.3",
+    "F12.4"
+   ],
+   "text": "",
+   "batch": "B5"
+  },
+  {
+   "at": "2026-12-06T03:13:17.631Z",
+   "type": "batch_planned",
+   "tasks": [
+    "F9.1",
+    "F9.2",
+    "F9.3",
+    "F10.1",
+    "F10.2",
+    "F10.3",
+    "F11.1",
+    "F11.2"
+   ],
+   "text": "",
+   "batch": "B4"
+  },
+  {
+   "at": "2026-12-06T03:13:17.631Z",
+   "type": "batch_planned",
+   "tasks": [
+    "F7.1",
+    "F7.2",
+    "F7.3",
+    "F7.4",
+    "F5.1",
+    "F6.1",
+    "F6.2"
+   ],
+   "text": "",
+   "batch": "B3"
+  },
+  {
+   "at": "2026-12-06T03:13:17.631Z",
+   "type": "batch_planned",
+   "tasks": [
+    "F3.1",
+    "F3.2",
+    "F3.3",
+    "F4.1",
+    "F4.2",
+    "F4.3"
+   ],
+   "text": "",
+   "batch": "B2"
+  },
+  {
+   "at": "2026-12-06T03:13:17.630Z",
+   "type": "batch_planned",
+   "tasks": [
+    "F1.1",
+    "F8.1",
+    "F8.2",
+    "F8.3",
+    "F8.4",
+    "F2.1"
+   ],
+   "text": "",
+   "batch": "B1"
+  },
+  {
+   "at": "2026-12-06T03:13:17.476Z",
+   "type": "run_started",
+   "text": "build-fixes"
+  },
   {
    "at": "2026-12-06T03:08:22.644Z",
    "type": "round_added",

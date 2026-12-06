@@ -33,6 +33,8 @@
     "chainExecution": "Exécution des chaînes",
     "chainExecutionDescription": "Nombre de nœuds de chaîne que l'exécuteur traite en parallèle.",
     "chainConcurrency": "Concurrence",
+    "autoLayoutOnOpen": "Disposition automatique à l'ouverture",
+    "autoLayoutOnOpenDescription": "Aligne les nœuds de gauche à droite à chaque ouverture d'une chaîne.",
     "tabs": "Onglets",
     "confirmCloseUnsavedTabs": "Demander avant de fermer des onglets non enregistrés",
     "confirmCloseUnsavedTabsDescription": "Affiche une confirmation avant de fermer un onglet contenant des modifications non enregistrées.",
@@ -43,8 +45,7 @@
     "analytics": "Partager des données d'usage anonymes",
     "analyticsDescription": "Aidez à améliorer Requestly avec des compteurs d'usage anonymes et des rapports d'erreurs épurés. Jamais vos requêtes, URL ou données.",
     "analyticsForcedDnt": "Désactivé car votre navigateur envoie Do Not Track.",
-    "analyticsForcedGpc": "Désactivé car votre navigateur envoie Global Privacy Control.",
-    "analyticsDisabledByEnvironment": "Rien n'est envoyé depuis cette version, quel que soit ce réglage."
+    "analyticsForcedGpc": "Désactivé car votre navigateur envoie Global Privacy Control."
   },
   "proxy": {
     "title": "Réseau et sécurité",
