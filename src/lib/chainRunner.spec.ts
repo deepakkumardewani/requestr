@@ -26,6 +26,8 @@ vi.mock("@/lib/chainEvalHost", () => ({
 
 import { runInWorker } from "@/lib/chainEvalHost";
 import { runRequest } from "@/lib/requestRunner";
+import type { ActiveEnvScriptInput } from "@/lib/scriptEnv";
+import { runScript } from "@/lib/scriptRunner";
 import {
   P214_EDGES,
   P214_REQUEST_IDS,
@@ -1234,6 +1236,103 @@ describe("runChain — Start block dispatch (real executor-map path)", () => {
       expect.objectContaining({ url: "https://api.test/input-token" }),
       expect.anything(),
     );
+  });
+});
+
+describe("runChain — saved request scripts", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  /** A live environment the injected runner writes to, standing in for the active-env store. */
+  function liveEnv() {
+    const env: Record<string, string> = {};
+    const runScriptOnEnv = (input: ActiveEnvScriptInput) => {
+      const result = runScript({ ...input, env: { ...env } });
+      for (const { key, value } of result.envWrites) env[key] = value;
+      return { ...result, envWritesDropped: false };
+    };
+    return {
+      getEnvVars: () => ({ ...env }),
+      resolveVariables: (text: string) =>
+        text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => env[key] ?? match),
+      runScript: runScriptOnEnv,
+    };
+  }
+
+  it("a post script's env write in node A is seen by node B's template and a later Evaluate", async () => {
+    vi.mocked(runRequest).mockResolvedValue({
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      body: '{"accessToken":"tok-1"}',
+      duration: 1,
+      size: 2,
+      url: "",
+      method: "GET",
+      timestamp: 0,
+    });
+    vi.mocked(runInWorker).mockResolvedValue({ output: "ok" });
+
+    const a = rq("a", {
+      postScript: 'rq.environment.set("TOKEN", rq.response.json().accessToken);',
+    });
+    const b = rq("b", {
+      url: "https://api.test/me?t={{TOKEN}}",
+      preScript: 'rq.request.headers.set("X-Seen", rq.environment.get("TOKEN"));',
+    });
+    const evaluateNode = {
+      id: "eval-1",
+      type: "evaluate" as const,
+      code: "return data.env.TOKEN",
+      outputAlias: "seen",
+    };
+    const edges: ChainEdge[] = [
+      { id: "e1", sourceRequestId: "a", targetRequestId: "b", injections: [] },
+      { id: "e2", sourceRequestId: "b", targetRequestId: "eval-1", injections: [] },
+    ];
+
+    await runChain({
+      requests: [a, b],
+      edges,
+      onUpdate: () => {},
+      signal: new AbortController().signal,
+      evaluateNodes: [evaluateNode],
+      envVars: {},
+      ...liveEnv(),
+    });
+
+    const second = vi.mocked(runRequest).mock.calls[1]?.[0];
+    expect(second?.url).toBe("https://api.test/me?t=tok-1");
+    expect(second?.headers).toEqual(
+      expect.arrayContaining([expect.objectContaining({ key: "X-Seen", value: "tok-1" })]),
+    );
+    expect(vi.mocked(runInWorker).mock.calls[0]?.[0]).toMatchObject({
+      env: { TOKEN: "tok-1" },
+    });
+  });
+
+  it("does not run scripts when no runner is injected", async () => {
+    vi.mocked(runRequest).mockResolvedValue({
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      body: "{}",
+      duration: 1,
+      size: 2,
+      url: "",
+      method: "GET",
+      timestamp: 0,
+    });
+    const env = liveEnv();
+    await runChain({
+      requests: [rq("a", { postScript: 'rq.environment.set("TOKEN", "x");' })],
+      edges: [],
+      onUpdate: () => {},
+      signal: new AbortController().signal,
+      getEnvVars: env.getEnvVars,
+    });
+    expect(env.getEnvVars()).toEqual({});
   });
 });
 

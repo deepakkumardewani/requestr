@@ -33,6 +33,7 @@ export function ShareButton({ tabId }: ShareButtonProps) {
               variant="ghost"
               size="icon-sm"
               disabled={disabled}
+              aria-label={t("shareRequestLink")}
               onClick={() => setOpen(true)}
             />
           }

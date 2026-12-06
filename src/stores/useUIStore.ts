@@ -41,6 +41,9 @@ const PICKER_TAB_STORAGE_KEY = "rq_chain_picker_tab";
 const SNAP_TO_GRID_STORAGE_KEY = "rq_chain_snap_to_grid";
 /** localStorage key for the canvas contextual-tips dismissal. */
 const HINTS_DISMISSED_STORAGE_KEY = "rq_chain_hints_dismissed";
+/** localStorage key for the response viewer's word-wrap toggle. */
+const RESPONSE_WORD_WRAP_STORAGE_KEY = "rq_response_word_wrap";
+const DEFAULT_RESPONSE_WORD_WRAP = true;
 const DEFAULT_SNAP_TO_GRID = false;
 const DEFAULT_HINTS_DISMISSED = false;
 
@@ -140,7 +143,6 @@ type UIState = {
   pendingCloseTabId: string | null;
   pendingBulkClose: BulkCloseAction | null;
   isCreatingCollection: boolean;
-  isCreatingEnv: boolean;
   isImportOpen: boolean;
   envManagerOpen: boolean;
   envManagerFocusEnvId: string | null;
@@ -165,6 +167,8 @@ type UIState = {
   snapToGrid: boolean;
   /** Whether the footer's contextual canvas tips are hidden, persisted across reloads. */
   hintsDismissed: boolean;
+  /** Whether the response Pretty/Raw viewers wrap long lines, persisted across reloads. */
+  responseWordWrap: boolean;
 };
 
 type UIActions = {
@@ -178,7 +182,6 @@ type UIActions = {
   setPendingCloseTabId: (id: string | null) => void;
   setPendingBulkClose: (action: BulkCloseAction | null) => void;
   setIsCreatingCollection: (value: boolean) => void;
-  setIsCreatingEnv: (value: boolean) => void;
   setIsImportOpen: (open: boolean) => void;
   setEnvManagerOpen: (open: boolean, focusEnvId?: string | null) => void;
   setKeyboardShortcutsOpen: (open: boolean) => void;
@@ -193,6 +196,9 @@ type UIActions = {
   setPickerTab: (tab: PickerTab) => void;
   setSnapToGrid: (snap: boolean) => void;
   setHintsDismissed: (dismissed: boolean) => void;
+  setResponseWordWrap: (wrap: boolean) => void;
+  /** Loads the persisted response-viewer preferences; call after mount (SSR-safe). */
+  hydrateResponsePreferences: () => void;
   /**
    * Loads the persisted chain preferences from localStorage. Called after
    * mount, never at store creation, so the first client render matches the
@@ -211,7 +217,6 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   pendingCloseTabId: null,
   pendingBulkClose: null,
   isCreatingCollection: false,
-  isCreatingEnv: false,
   isImportOpen: false,
   envManagerOpen: false,
   envManagerFocusEnvId: null,
@@ -226,6 +231,21 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   pickerTab: DEFAULT_PICKER_TAB,
   snapToGrid: DEFAULT_SNAP_TO_GRID,
   hintsDismissed: DEFAULT_HINTS_DISMISSED,
+  responseWordWrap: DEFAULT_RESPONSE_WORD_WRAP,
+
+  hydrateResponsePreferences() {
+    set({
+      responseWordWrap: readBooleanPreference(
+        RESPONSE_WORD_WRAP_STORAGE_KEY,
+        DEFAULT_RESPONSE_WORD_WRAP,
+      ),
+    });
+  },
+
+  setResponseWordWrap(wrap) {
+    writePreference(RESPONSE_WORD_WRAP_STORAGE_KEY, wrap);
+    set({ responseWordWrap: wrap });
+  },
 
   hydrateChainPreferences() {
     set({
@@ -299,10 +319,6 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
 
   setIsCreatingCollection(value) {
     set({ isCreatingCollection: value });
-  },
-
-  setIsCreatingEnv(value) {
-    set({ isCreatingEnv: value });
   },
 
   setIsImportOpen(open) {

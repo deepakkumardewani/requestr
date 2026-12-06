@@ -3,15 +3,12 @@
 import {
   act,
   cleanup,
-  fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
-import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useUIStore } from "@/stores/useUIStore";
@@ -42,15 +39,6 @@ function renderTab() {
   );
 }
 
-const ENV_A = {
-  id: "env-a",
-  name: "Staging",
-  variables: [],
-  createdAt: 1,
-  updatedAt: 1,
-};
-const ENV_B = { ...ENV_A, id: "env-b", name: "Prod" };
-
 function resetStores() {
   useCollectionsStore.setState({ collections: [], folders: [], requests: [] });
   useFolderExpandStore.setState({ collapsedFolderIds: [] });
@@ -63,15 +51,9 @@ function resetStores() {
     pendingCloseTabId: null,
     pendingBulkClose: null,
     isCreatingCollection: false,
-    isCreatingEnv: false,
     envManagerOpen: false,
     envManagerFocusEnvId: null,
     keyboardShortcutsOpen: false,
-  });
-  useEnvironmentsStore.setState({
-    environments: [],
-    activeEnvId: null,
-    hydrated: true,
   });
 }
 
@@ -86,7 +68,7 @@ describe("SidebarMainTab", () => {
     resetStores();
   });
 
-  it("renders Collections, Environments, and Chains section labels", () => {
+  it("renders Collections and Chains section labels, with no Environments section", () => {
     render(
       <SidebarMainTab
         isCreatingChain={false}
@@ -95,7 +77,7 @@ describe("SidebarMainTab", () => {
       />,
     );
     expect(screen.getByText("Collections")).toBeInTheDocument();
-    expect(screen.getByText("Environments")).toBeInTheDocument();
+    expect(screen.queryByText("Environments")).not.toBeInTheDocument();
     expect(screen.getByText("Chains")).toBeInTheDocument();
   });
 
@@ -145,19 +127,6 @@ describe("SidebarMainTab", () => {
     expect(useUIStore.getState().isCreatingCollection).toBe(true);
   });
 
-  it('clicking "Add environment" sets creating-env flag in UI store', async () => {
-    const user = userEvent.setup();
-    render(
-      <SidebarMainTab
-        isCreatingChain={false}
-        onCreatingChainDone={vi.fn()}
-        onNewChain={vi.fn()}
-      />,
-    );
-    await user.click(screen.getByRole("button", { name: /add environment/i }));
-    expect(useUIStore.getState().isCreatingEnv).toBe(true);
-  });
-
   it('clicking "New chain" calls onNewChain', async () => {
     const user = userEvent.setup();
     const onNewChain = vi.fn();
@@ -170,49 +139,6 @@ describe("SidebarMainTab", () => {
     );
     await user.click(screen.getByRole("button", { name: /new chain/i }));
     expect(onNewChain).toHaveBeenCalledTimes(1);
-  });
-
-  it("creates environment on Enter in new environment input", async () => {
-    const user = userEvent.setup();
-    useUIStore.setState({ isCreatingEnv: true });
-    render(
-      <SidebarMainTab
-        isCreatingChain={false}
-        onCreatingChainDone={vi.fn()}
-        onNewChain={vi.fn()}
-      />,
-    );
-    const input = screen.getByPlaceholderText("Environment name");
-    await user.type(input, "Staging{Enter}");
-    expect(
-      useEnvironmentsStore
-        .getState()
-        .environments.some((e) => e.name === "Staging"),
-    ).toBe(true);
-    expect(useUIStore.getState().isCreatingEnv).toBe(false);
-  });
-
-  it("shows empty environments state when none exist and not creating", () => {
-    render(
-      <SidebarMainTab
-        isCreatingChain={false}
-        onCreatingChainDone={vi.fn()}
-        onNewChain={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("No environments")).toBeInTheDocument();
-  });
-
-  it("shows new environment input when creating env is set before render", () => {
-    useUIStore.setState({ isCreatingEnv: true });
-    render(
-      <SidebarMainTab
-        isCreatingChain={false}
-        onCreatingChainDone={vi.fn()}
-        onNewChain={vi.fn()}
-      />,
-    );
-    expect(screen.getByPlaceholderText("Environment name")).toBeVisible();
   });
 
   describe("auto-expands a collapsed section when creation is triggered", () => {
@@ -248,13 +174,6 @@ describe("SidebarMainTab", () => {
       expect(storedSections()).toContain("collections");
     });
 
-    it("expands Environments when isCreatingEnv becomes true", () => {
-      renderTab();
-      act(() => useUIStore.setState({ isCreatingEnv: true }));
-      expect(screen.getByPlaceholderText("Environment name")).toBeVisible();
-      expect(storedSections()).toContain("environments");
-    });
-
     it("expands Chains when isCreatingChain becomes true", () => {
       const { rerender } = renderTab();
       expect(storedSections()).not.toContain("chains");
@@ -268,157 +187,6 @@ describe("SidebarMainTab", () => {
       expect(screen.getByTestId("chain-list-mock")).toBeVisible();
       expect(storedSections()).toContain("chains");
     });
-  });
-
-  describe("environment list", () => {
-    beforeEach(() => {
-      useEnvironmentsStore.setState({
-        environments: [ENV_A, ENV_B],
-        activeEnvId: "env-a",
-        hydrated: true,
-      });
-    });
-
-    it("marks the active environment and toggles it off when clicked again", async () => {
-      const user = userEvent.setup();
-      renderTab();
-      expect(screen.getByText("active")).toBeInTheDocument();
-
-      await user.click(screen.getByText("Staging"));
-
-      expect(useEnvironmentsStore.getState().activeEnvId).toBeNull();
-      expect(useUIStore.getState().envManagerOpen).toBe(true);
-      expect(useUIStore.getState().envManagerFocusEnvId).toBe("env-a");
-    });
-
-    it("activates a different environment when it is clicked", async () => {
-      const user = userEvent.setup();
-      renderTab();
-
-      await user.click(screen.getByText("Prod"));
-
-      expect(useEnvironmentsStore.getState().activeEnvId).toBe("env-b");
-      expect(useUIStore.getState().envManagerFocusEnvId).toBe("env-b");
-    });
-
-    it("opens the manager for an environment from its dropdown without activating it", async () => {
-      const user = userEvent.setup();
-      renderTab();
-      const row = screen.getByText("Prod").closest("div") as HTMLElement;
-
-      await user.click(row.querySelector("button") as HTMLElement);
-      await user.click(await screen.findByRole("menuitem", { name: "Rename" }));
-
-      expect(useUIStore.getState().envManagerFocusEnvId).toBe("env-b");
-      expect(useEnvironmentsStore.getState().activeEnvId).toBe("env-a");
-    });
-
-    it("deletes an environment from its dropdown after confirming and clears the active one", async () => {
-      const user = userEvent.setup();
-      renderTab();
-      const row = screen.getByText("Staging").closest("div") as HTMLElement;
-
-      await user.click(row.querySelector("button") as HTMLElement);
-      await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
-      expect(await screen.findByText("Delete Environment")).toBeInTheDocument();
-      expect(useEnvironmentsStore.getState().environments).toHaveLength(2);
-
-      await user.click(
-        screen.getByRole("button", { name: /yes, delete environment/i }),
-      );
-
-      await waitFor(() => {
-        expect(useEnvironmentsStore.getState().environments).toHaveLength(1);
-      });
-      expect(useEnvironmentsStore.getState().activeEnvId).toBeNull();
-    });
-
-    it("keeps the environment when deletion is dismissed", async () => {
-      const user = userEvent.setup();
-      renderTab();
-      fireEvent.contextMenu(screen.getByText("Prod"));
-
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
-      expect(await screen.findByText("Delete Environment")).toBeInTheDocument();
-      await user.keyboard("{Escape}");
-
-      await waitFor(() => {
-        expect(screen.queryByText("Delete Environment")).not.toBeInTheDocument();
-      });
-      expect(useEnvironmentsStore.getState().environments).toHaveLength(2);
-    });
-
-    it("opens the manager from the context menu rename item", async () => {
-      renderTab();
-      fireEvent.contextMenu(screen.getByText("Prod"));
-
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
-
-      expect(useUIStore.getState().envManagerFocusEnvId).toBe("env-b");
-    });
-
-    it("deletes a non-active environment via the context menu and keeps the active one", async () => {
-      renderTab();
-      fireEvent.contextMenu(screen.getByText("Prod"));
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
-
-      fireEvent.click(
-        await screen.findByRole("button", { name: /yes, delete environment/i }),
-      );
-
-      await waitFor(() => {
-        expect(
-          useEnvironmentsStore.getState().environments.map((e) => e.id),
-        ).toEqual(["env-a"]);
-      });
-      expect(useEnvironmentsStore.getState().activeEnvId).toBe("env-a");
-    });
-  });
-
-  describe("new environment input", () => {
-    beforeEach(() => {
-      useUIStore.setState({ isCreatingEnv: true });
-    });
-
-    it("ignores Enter on a blank name", () => {
-      renderTab();
-      fireEvent.keyDown(screen.getByPlaceholderText("Environment name"), {
-        key: "Enter",
-      });
-      expect(useEnvironmentsStore.getState().environments).toHaveLength(0);
-      expect(useUIStore.getState().isCreatingEnv).toBe(true);
-    });
-
-    it("cancels on Escape and on blur", () => {
-      renderTab();
-      fireEvent.keyDown(screen.getByPlaceholderText("Environment name"), {
-        key: "Escape",
-      });
-      expect(useUIStore.getState().isCreatingEnv).toBe(false);
-
-      act(() => useUIStore.setState({ isCreatingEnv: true }));
-      fireEvent.blur(screen.getByPlaceholderText("Environment name"));
-      expect(useUIStore.getState().isCreatingEnv).toBe(false);
-    });
-
-    it("focuses the input after the accordion animation delay", () => {
-      vi.useFakeTimers();
-      try {
-        renderTab();
-        act(() => {
-          vi.advanceTimersByTime(150);
-        });
-        expect(screen.getByPlaceholderText("Environment name")).toHaveFocus();
-      } finally {
-        vi.useRealTimers();
-      }
-    });
-  });
-
-  it("renders nothing for environments until they are hydrated", () => {
-    useEnvironmentsStore.setState({ hydrated: false });
-    renderTab();
-    expect(screen.queryByText("No environments")).not.toBeInTheDocument();
   });
 
   describe("pinned section", () => {

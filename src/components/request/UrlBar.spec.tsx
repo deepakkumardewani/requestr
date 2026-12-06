@@ -9,7 +9,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RELAY_ENTRY_PROMPTS } from "@/lib/relay/openInRelay";
 import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
+import { useRelayStore } from "@/stores/useRelayStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import type { HttpTab } from "@/types";
 import { UrlBar } from "./UrlBar";
@@ -206,196 +208,82 @@ describe("UrlBar", () => {
     expect(screen.queryByTestId("url-input")).toBeNull();
   });
 
-  describe("AI Request Builder", () => {
-    it("wand button renders for HTTP tabs", () => {
-      const tabId = seedHttpTab({ url: "https://api.example.com" });
+  describe("Build with Relay wand", () => {
+    function renderBar(tabId: string) {
       render(
         <UrlBar
           tabId={tabId}
           send={urlBarMocks.send}
           cancel={urlBarMocks.cancel}
           isLoading={false}
-        />
+        />,
       );
+    }
+
+    beforeEach(() => {
+      useRelayStore.setState({ enabled: true, open: false, composerDraft: null });
+    });
+
+    it("wand button renders for HTTP tabs", () => {
+      renderBar(seedHttpTab({ url: "https://api.example.com" }));
       expect(screen.getByTestId("ai-builder-wand-btn")).toBeTruthy();
+    });
+
+    it("icon-only actions expose accessible names", () => {
+      renderBar(seedHttpTab({ url: "https://api.example.com" }));
+      const iconActions = [
+        "copy-curl-btn",
+        "import-curl-btn",
+        "ai-builder-wand-btn",
+        "save-request-btn",
+      ];
+      for (const testId of iconActions) {
+        expect(screen.getByTestId(testId).getAttribute("aria-label")).toBeTruthy();
+      }
     });
 
     it("wand button absent for GraphQL tabs", () => {
       useTabsStore.getState().openTab({ type: "graphql", url: "https://gql.test" });
       const tabId = (useTabsStore.getState().tabs[0] as { tabId: string }).tabId;
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
+      renderBar(tabId);
       expect(screen.queryByTestId("ai-builder-wand-btn")).toBeNull();
     });
 
-    it("clicking wand button opens Sheet with textarea", async () => {
-      const user = userEvent.setup();
-      const tabId = seedHttpTab();
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
-
-      await user.click(screen.getByTestId("ai-builder-wand-btn"));
-      expect(screen.getByTestId("ai-builder-input")).toBeTruthy();
+    it("wand button is hidden when Relay is disabled", () => {
+      useRelayStore.setState({ enabled: false });
+      renderBar(seedHttpTab());
+      expect(screen.queryByTestId("ai-builder-wand-btn")).toBeNull();
     });
 
-    it("submitting description calls /api/ai with build-request action", async () => {
+    it("clicking the wand opens Relay with the unsaved tab attached and the prompt as a hint", async () => {
       const user = userEvent.setup();
       const tabId = seedHttpTab({ url: "https://api.example.com" });
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          method: "POST",
-          url: "https://jsonplaceholder.typicode.com/users",
-          headers: [{ key: "Content-Type", value: "application/json" }],
-          params: [],
-          bodyType: "json",
-          bodyContent: '{"name":"Alice"}',
-        }),
-      });
-
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
+      renderBar(tabId);
 
       await user.click(screen.getByTestId("ai-builder-wand-btn"));
-      await user.type(screen.getByTestId("ai-builder-input"), "POST a new user");
-      await user.click(screen.getByTestId("ai-builder-generate-btn"));
 
-      await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith(
-          "/api/ai",
-          expect.objectContaining({
-            method: "POST",
-            body: expect.stringContaining('"action":"build-request"'),
-          }),
-        );
+      const state = useRelayStore.getState();
+      expect(state.open).toBe(true);
+      expect(state.composerDraft?.[0]).toMatchObject({
+        type: "attachment",
+        chip: { kind: "tab", id: tabId },
       });
+      // The prompt is a hint, not text, so nothing can be typed into it (A5).
+      expect(state.composerDraft).toHaveLength(1);
+      expect(state.composerDraftHint).toBe(RELAY_ENTRY_PROMPTS.buildRequest);
+      expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it("Sheet renders structured preview after generate", async () => {
+    it("attaches the saved request by id when the tab is saved", async () => {
       const user = userEvent.setup();
-      const tabId = seedHttpTab();
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          method: "POST",
-          url: "https://jsonplaceholder.typicode.com/users",
-          headers: [{ key: "Content-Type", value: "application/json" }],
-          params: [],
-          bodyType: "json",
-          bodyContent: '{"name":"Alice"}',
-        }),
-      });
-
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
+      renderBar(seedHttpTab({ requestId: "req-1" }));
 
       await user.click(screen.getByTestId("ai-builder-wand-btn"));
-      await user.type(screen.getByTestId("ai-builder-input"), "POST a new user");
-      await user.click(screen.getByTestId("ai-builder-generate-btn"));
 
-      await waitFor(() => {
-        expect(screen.getByTestId("ai-builder-preview")).toBeTruthy();
-        expect(screen.getByTestId("preview-url")).toHaveTextContent(
-          "https://jsonplaceholder.typicode.com/users",
-        );
+      expect(useRelayStore.getState().composerDraft?.[0]).toMatchObject({
+        type: "attachment",
+        chip: { kind: "request", id: "req-1" },
       });
-    });
-
-    it("Apply calls updateTabState with correct fields", async () => {
-      const user = userEvent.setup();
-      const tabId = seedHttpTab({ url: "https://api.example.com" });
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          method: "POST",
-          url: "https://jsonplaceholder.typicode.com/users",
-          headers: [{ key: "Content-Type", value: "application/json" }],
-          params: [],
-          bodyType: "json",
-          bodyContent: '{"name":"Alice"}',
-        }),
-      });
-
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
-
-      await user.click(screen.getByTestId("ai-builder-wand-btn"));
-      await user.type(screen.getByTestId("ai-builder-input"), "POST a user");
-      await user.click(screen.getByTestId("ai-builder-generate-btn"));
-
-      await waitFor(() =>
-        expect(screen.getByTestId("ai-builder-preview")).toBeTruthy(),
-      );
-
-      // Find and click the Apply button (rendered inside the AIRequestBuilder)
-      const applyBtn = screen.getByText("Apply");
-      await user.click(applyBtn);
-
-      await waitFor(() => {
-        const t = useTabsStore.getState().tabs[0] as HttpTab;
-        expect(t.method).toBe("POST");
-        expect(t.url).toBe("https://jsonplaceholder.typicode.com/users");
-      });
-    });
-
-    it("Discard closes Sheet without calling updateTabState", async () => {
-      const user = userEvent.setup();
-      const tabId = seedHttpTab({ url: "https://original.com", method: "GET" });
-
-      render(
-        <UrlBar
-          tabId={tabId}
-          send={urlBarMocks.send}
-          cancel={urlBarMocks.cancel}
-          isLoading={false}
-        />
-      );
-
-      await user.click(screen.getByTestId("ai-builder-wand-btn"));
-      expect(screen.getByTestId("ai-builder-input")).toBeTruthy();
-
-      await user.click(screen.getByTestId("ai-builder-discard-btn"));
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("ai-builder-input")).toBeNull();
-      });
-
-      const t = useTabsStore.getState().tabs[0] as HttpTab;
-      expect(t.url).toBe("https://original.com");
-      expect(t.method).toBe("GET");
     });
   });
 });

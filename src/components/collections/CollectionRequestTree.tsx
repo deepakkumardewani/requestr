@@ -28,10 +28,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { groupRequestsByMethod } from "@/lib/groupRequestsByMethod";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
 import { useRevealedRow } from "@/stores/useSidebarRevealStore";
 import type { CollectionFolderModel, RequestModel } from "@/types";
+import { MethodGroupHeader } from "./MethodGroupHeader";
 import { RequestItem } from "./RequestItem";
 import { VirtualizedRequestList } from "./VirtualizedRequestList";
 
@@ -46,14 +48,40 @@ function sortByCreatedAt(requests: RequestModel[]): RequestModel[] {
 type RequestListProps = {
   requests: RequestModel[];
   activeRequestId: string | null;
+  /** Display-only split under method labels; saved order is untouched. */
+  groupByMethod?: boolean;
 };
 
-function RequestList({ requests, activeRequestId }: RequestListProps) {
-  if (requests.length > VIRTUALIZE_THRESHOLD) {
+function RequestList({
+  requests,
+  activeRequestId,
+  groupByMethod = false,
+}: RequestListProps) {
+  const virtualize = requests.length > VIRTUALIZE_THRESHOLD;
+  if (groupByMethod && !virtualize) {
+    return (
+      <>
+        {groupRequestsByMethod(requests).map((group) => (
+          <section key={group.key} aria-label={group.key}>
+            <MethodGroupHeader
+              method={group.key}
+              count={group.requests.length}
+            />
+            <RequestList
+              requests={group.requests}
+              activeRequestId={activeRequestId}
+            />
+          </section>
+        ))}
+      </>
+    );
+  }
+  if (virtualize) {
     return (
       <VirtualizedRequestList
         requests={requests}
         activeRequestId={activeRequestId}
+        groupByMethod={groupByMethod}
       />
     );
   }
@@ -74,6 +102,7 @@ type CollectionRequestTreeProps = {
   folders: CollectionFolderModel[];
   requests: RequestModel[];
   activeRequestId: string | null;
+  groupByMethod?: boolean;
   renamingFolderId?: string | null;
   onStartRename?: (folderId: string) => void;
   onRenamingDone?: () => void;
@@ -85,6 +114,7 @@ type FolderNodeProps = {
   requests: RequestModel[];
   activeRequestId: string | null;
   depth: number;
+  groupByMethod: boolean;
   isExpanded: (folderId: string) => boolean;
   onToggle: (folderId: string) => void;
   renamingFolderId: string | null;
@@ -118,6 +148,7 @@ function FolderNode({
   requests,
   activeRequestId,
   depth,
+  groupByMethod,
   isExpanded,
   onToggle,
   renamingFolderId,
@@ -302,6 +333,7 @@ function FolderNode({
               requests={requests}
               activeRequestId={activeRequestId}
               depth={depth + 1}
+              groupByMethod={groupByMethod}
               isExpanded={isExpanded}
               onToggle={onToggle}
               renamingFolderId={renamingFolderId}
@@ -313,6 +345,7 @@ function FolderNode({
             <RequestList
               requests={folderRequests}
               activeRequestId={activeRequestId}
+              groupByMethod={groupByMethod}
             />
           </div>
         </div>
@@ -333,6 +366,7 @@ export function CollectionRequestTree({
   folders,
   requests,
   activeRequestId,
+  groupByMethod = false,
   renamingFolderId: externalRenamingFolderId,
   onStartRename: externalOnStartRename,
   onRenamingDone: externalOnRenamingDone,
@@ -371,6 +405,7 @@ export function CollectionRequestTree({
         <RequestList
           requests={sortByCreatedAt(requests)}
           activeRequestId={activeRequestId}
+          groupByMethod={groupByMethod}
         />
       </div>
     );
@@ -386,6 +421,7 @@ export function CollectionRequestTree({
           requests={requests}
           activeRequestId={activeRequestId}
           depth={0}
+          groupByMethod={groupByMethod}
           isExpanded={isExpanded}
           onToggle={toggle}
           renamingFolderId={renamingFolderId}
@@ -393,7 +429,11 @@ export function CollectionRequestTree({
           onRenamingDone={onRenamingDone}
         />
       ))}
-      <RequestList requests={rootRequests} activeRequestId={activeRequestId} />
+      <RequestList
+        requests={rootRequests}
+        activeRequestId={activeRequestId}
+        groupByMethod={groupByMethod}
+      />
     </div>
   );
 }

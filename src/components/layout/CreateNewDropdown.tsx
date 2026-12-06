@@ -36,7 +36,7 @@ export function CreateNewDropdown({
   onImport,
 }: CreateNewDropdownProps) {
   const openTab = useTabsStore((s) => s.openTab);
-  const { setIsCreatingCollection, setIsCreatingEnv } = useUIStore();
+  const { setIsCreatingCollection, setEnvManagerOpen } = useUIStore();
   const t = useTranslations("navigation");
 
   return (
@@ -92,7 +92,7 @@ export function CreateNewDropdown({
             <FolderPlus className="mr-2 h-3.5 w-3.5" />
             {t("newCollection")}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setIsCreatingEnv(true)}>
+          <DropdownMenuItem onClick={() => setEnvManagerOpen(true)}>
             <Globe2 className="mr-2 h-3.5 w-3.5" />
             {t("newEnvironment")}
           </DropdownMenuItem>

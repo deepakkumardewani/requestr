@@ -31,7 +31,6 @@ describe("useUIStore", () => {
       pendingCloseTabId: null,
       pendingBulkClose: null,
       isCreatingCollection: false,
-      isCreatingEnv: false,
       envManagerOpen: false,
       envManagerFocusEnvId: null,
       keyboardShortcutsOpen: false,
@@ -114,11 +113,9 @@ describe("useUIStore", () => {
     });
   });
 
-  it("setIsCreatingCollection and setIsCreatingEnv toggle flags", () => {
+  it("setIsCreatingCollection toggles the flag", () => {
     useUIStore.getState().setIsCreatingCollection(true);
-    useUIStore.getState().setIsCreatingEnv(true);
     expect(useUIStore.getState().isCreatingCollection).toBe(true);
-    expect(useUIStore.getState().isCreatingEnv).toBe(true);
   });
 
   it("setEnvManagerOpen sets open state and optional focus id", () => {
@@ -236,6 +233,30 @@ describe("useUIStore", () => {
   it("setChainConcurrency rounds fractional values", () => {
     useUIStore.getState().setChainConcurrency(3.7);
     expect(useUIStore.getState().chainConcurrency).toBe(4);
+  });
+
+  describe("response word wrap preference", () => {
+    const hydrate = async () => {
+      vi.resetModules();
+      const { useUIStore: fresh } = await import("./useUIStore");
+      fresh.getState().hydrateResponsePreferences();
+      return fresh.getState();
+    };
+
+    it("defaults to on", () => {
+      expect(initial().responseWordWrap).toBe(true);
+    });
+
+    it("persists a change and hydrates it back", async () => {
+      useUIStore.getState().setResponseWordWrap(false);
+      expect(localStore.rq_response_word_wrap).toBe("false");
+      expect((await hydrate()).responseWordWrap).toBe(false);
+    });
+
+    it("stays on when nothing is stored", async () => {
+      delete localStore.rq_response_word_wrap;
+      expect((await hydrate()).responseWordWrap).toBe(true);
+    });
   });
 
   describe("picker tab preference", () => {

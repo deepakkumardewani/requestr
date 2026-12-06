@@ -93,7 +93,13 @@ describe("applyInjection body", () => {
 
 describe("applyInjection non-body targets", () => {
   const base = (url: string) =>
-    ({ url, headers: [], params: [], body: { type: "none" } }) as unknown as RequestModel;
+    ({
+      url,
+      headers: [],
+      params: [],
+      body: { type: "none" },
+      auth: { type: "none" },
+    }) as unknown as RequestModel;
   const inject = (
     targetField: ChainInjection["targetField"],
     targetKey: string,

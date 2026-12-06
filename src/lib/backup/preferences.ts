@@ -1,6 +1,10 @@
 import { RELAY_STORAGE_KEYS } from "@/lib/relay/constants";
 import { ANALYTICS_ENABLED_STORAGE_KEY } from "@/stores/useAnalyticsStore";
-import { SHARE_VALUES_KEY, SPEECH_ENGINE_KEY } from "@/stores/useRelayStore";
+import {
+  MAX_STEPS_KEY,
+  SHARE_VALUES_KEY,
+  SPEECH_ENGINE_KEY,
+} from "@/stores/useRelayStore";
 
 /** Set on import so a restored workspace never shows first-run onboarding. */
 const ONBOARDING_COMPLETE_KEY = "rq_onboarding_complete";
@@ -13,12 +17,14 @@ const ONBOARDING_COMPLETE_KEY = "rq_onboarding_complete";
 export const BACKUP_PREFERENCE_KEYS: readonly string[] = [
   "requestly_active_env_id",
   "rq_collapsed_folders",
+  "rq_group_by_method",
   "rq_sidebar_open_sections",
   "requestly_imported_hub_slugs",
   RELAY_STORAGE_KEYS.enabled,
   RELAY_STORAGE_KEYS.permission,
   SHARE_VALUES_KEY,
   SPEECH_ENGINE_KEY,
+  MAX_STEPS_KEY,
   ANALYTICS_ENABLED_STORAGE_KEY,
 ];
 

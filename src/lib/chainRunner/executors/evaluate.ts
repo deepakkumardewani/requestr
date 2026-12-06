@@ -1,6 +1,7 @@
 import { type EvaluateFailure, runInWorker } from "@/lib/chainEvalHost";
 import {
   compactWarnings,
+  envVarsOf,
   registerAlias,
   registerEdgeAlias,
 } from "@/lib/chainValueNamespace";
@@ -122,7 +123,7 @@ export const evaluateExecutor: NodeExecutor = async (
     incomingEdges,
     runState,
     chainInputs: options.chainInputs,
-    envVars: options.envVars,
+    envVars: envVarsOf(options),
   });
   const collisions = extractions.map(({ edgeId, targetKey, value }) =>
     registerEdgeAlias(options.aliasValues, edgeId, targetKey, value),

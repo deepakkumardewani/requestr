@@ -32,6 +32,7 @@
   "openedTabs": "Onglets ouverts · {count}",
   "searchTabs": "Rechercher des onglets",
   "showAllTabs": "Afficher tous les onglets",
+  "importCurl": "Importer un cURL",
   "copyAsCurl": "Copier en tant que cURL",
   "collectionsHistoryWorkspace": "Collections, historique et espace de travail",
   "history": {

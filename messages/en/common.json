@@ -32,6 +32,7 @@
   "openedTabs": "Opened tabs · {count}",
   "searchTabs": "Search tabs",
   "showAllTabs": "Show all tabs",
+  "importCurl": "Import cURL",
   "copyAsCurl": "Copy as cURL",
   "collectionsHistoryWorkspace": "Collections, history, and workspace",
   "history": {

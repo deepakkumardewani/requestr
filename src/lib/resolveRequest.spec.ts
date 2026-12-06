@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { RequestModel } from "@/types";
+import type { AuthConfig, RequestModel } from "@/types";
 import {
   getUnresolvedRequestVars,
+  resolveAuthConfig,
   resolveGraphQLRequestTemplate,
   resolveHttpRequestTemplate,
   type HttpRequestInput,
@@ -143,6 +144,44 @@ describe("resolveRequest", () => {
       expect(resolvedRequest.url).toContain("filter=active");
       expect(resolvedRequest.url).toContain("page=1");
       expect(unresolvedVars).toEqual([]);
+    });
+
+    it("sends a templated query param once, encoding the RESOLVED value", () => {
+      const request: HttpRequestInput = {
+        url: "https://x.test/a?test={{USERNAME}}",
+        headers: [],
+        params: [
+          { id: "p1", key: "test", value: "{{USERNAME}}", enabled: true },
+        ],
+        body: { type: "none", content: "" },
+        globalHeaders: [],
+        globalBaseUrl: "",
+      };
+      const resolver = createResolver({ USERNAME: "a b&c={d}" });
+
+      const { resolvedRequest } = resolveHttpRequestTemplate(request, resolver);
+
+      expect(resolvedRequest.url).toBe(
+        "https://x.test/a?test=a%20b%26c%3D%7Bd%7D",
+      );
+    });
+
+    it("keeps URL-only query segments when no param row owns the key", () => {
+      const request: HttpRequestInput = {
+        url: "https://x.test/a?keep={{V}}&dup=old",
+        headers: [],
+        params: [{ id: "p1", key: "dup", value: "new", enabled: true }],
+        body: { type: "none", content: "" },
+        globalHeaders: [],
+        globalBaseUrl: "",
+      };
+
+      const { resolvedRequest } = resolveHttpRequestTemplate(
+        request,
+        createResolver({ V: "1" }),
+      );
+
+      expect(resolvedRequest.url).toBe("https://x.test/a?keep=1&dup=new");
     });
 
     it("resolves body content with variables", () => {
@@ -732,6 +771,90 @@ describe("resolveRequest", () => {
       );
 
       expect(resolvedRequest.url).toBe("https://example.com/from-alias");
+    });
+  });
+
+  describe("auth resolution", () => {
+    const vars: Record<string, string> = { TOKEN: "tok", USER: "u", PASS: "p" };
+    const resolver = (text: string) =>
+      text.replace(/\{\{(\w+)\}\}/g, (raw, name) => vars[name] ?? raw);
+    const httpInput = (auth?: AuthConfig): HttpRequestInput => ({
+      url: "https://a.test",
+      headers: [],
+      params: [],
+      body: { type: "none", content: "" },
+      auth,
+      globalHeaders: [],
+      globalBaseUrl: "",
+    });
+
+    it.each<[AuthConfig, AuthConfig]>([
+      [{ type: "none" }, { type: "none" }],
+      [
+        { type: "bearer", token: "{{TOKEN}}" },
+        { type: "bearer", token: "tok" },
+      ],
+      [
+        { type: "basic", username: "{{USER}}", password: "{{PASS}}" },
+        { type: "basic", username: "u", password: "p" },
+      ],
+      [
+        { type: "api-key", key: "X-{{USER}}", value: "{{TOKEN}}", addTo: "query" },
+        { type: "api-key", key: "X-u", value: "tok", addTo: "query" },
+      ],
+    ])("resolveAuthConfig resolves every field of %j", (auth, expected) => {
+      expect(resolveAuthConfig(auth, resolver)).toEqual(expected);
+    });
+
+    it("HTTP template resolves auth and reports its unresolved vars", () => {
+      const ok = resolveHttpRequestTemplate(
+        httpInput({ type: "bearer", token: "{{TOKEN}}" }),
+        resolver,
+      );
+      expect(ok.resolvedRequest.auth).toEqual({ type: "bearer", token: "tok" });
+      expect(ok.unresolvedVars).toEqual([]);
+
+      const missing = resolveHttpRequestTemplate(
+        httpInput({ type: "basic", username: "{{USER}}", password: "{{NOPE}}" }),
+        resolver,
+      );
+      expect(missing.unresolvedVars).toEqual(["NOPE"]);
+    });
+
+    it("HTTP template defaults to no auth when none is given", () => {
+      expect(
+        resolveHttpRequestTemplate(httpInput(), resolver).resolvedRequest.auth,
+      ).toEqual({ type: "none" });
+    });
+
+    it("GraphQL template resolves auth and reports its unresolved vars", () => {
+      const { resolvedRequest, unresolvedVars } = resolveGraphQLRequestTemplate(
+        {
+          url: "https://a.test/graphql",
+          headers: [],
+          query: "{ me { id } }",
+          auth: { type: "api-key", key: "k", value: "{{MISSING}}", addTo: "header" },
+          globalHeaders: [],
+          globalBaseUrl: "",
+        },
+        resolver,
+      );
+      expect(resolvedRequest.auth).toEqual({
+        type: "api-key",
+        key: "k",
+        value: "{{MISSING}}",
+        addTo: "header",
+      });
+      expect(unresolvedVars).toEqual(["MISSING"]);
+    });
+
+    it("getUnresolvedRequestVars counts auth placeholders for the chain pill", () => {
+      expect(
+        getUnresolvedRequestVars(
+          { ...httpInput({ type: "bearer", token: "{{NOPE}}" }) },
+          resolver,
+        ),
+      ).toEqual(["NOPE"]);
     });
   });
 });

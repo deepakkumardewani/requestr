@@ -52,5 +52,27 @@
     "empty": "No console output"
   },
   "truncated": "Response truncated at {size}. Download full response",
-  "downloadFull": "Download full response"
+  "downloadFull": "Download full response",
+  "wordWrap": "Word wrap",
+  "valueMenu": {
+    "copyValue": "Copy value",
+    "copyPath": "Copy path",
+    "setEnv": "Set as environment variable…",
+    "valueCopied": "Value copied",
+    "pathCopied": "Path copied"
+  },
+  "envVar": {
+    "title": "Set as environment variable",
+    "description": "Save the value at {path} into an environment.",
+    "name": "Variable name",
+    "environment": "Environment",
+    "active": "{name} (active)",
+    "secret": "Treat as secret",
+    "overwrite": "{name} already exists in {env}. Saving will overwrite its current value.",
+    "noEnvironments": "No environments yet. Create one from the environment manager first.",
+    "invalidName": "Use letters, numbers, dots and underscores only.",
+    "save": "Save variable",
+    "cancel": "Cancel",
+    "saved": "Saved {name} to {env}"
+  }
 }

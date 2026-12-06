@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { previewInjectedHeader } from "@/lib/chainRunner/headerInjection";
 import {
   autoReplaceUrlSegment,
   jsonPathToVarName,
@@ -252,11 +253,15 @@ export function InjectionEditor({
         return `${rawUrl.replace(/\/$/, "")}/{{${varName}}}`;
       }
       if (inj.targetField === "header") {
-        return `${inj.targetKey}: {{${varName}}}`;
+        return previewInjectedHeader(
+          targetRequest?.auth,
+          inj.targetKey,
+          `{{${varName}}}`,
+        );
       }
       return `${inj.targetKey}: {{${varName}}}`;
     },
-    [targetUrl, targetRequest?.url],
+    [targetUrl, targetRequest?.url, targetRequest?.auth],
   );
 
   return (

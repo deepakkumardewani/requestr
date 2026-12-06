@@ -1,24 +1,15 @@
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
+import { buildHeaders, type ResolvedRequest } from "@/lib/requestHeaders";
 import { parseTimingHeaders } from "@/lib/timingParser";
 import type {
   AuthConfig,
-  BodyConfig,
   HttpMethod,
   KVPair,
   RequestError,
   ResponseData,
 } from "@/types";
 
-type ResolvedRequest = {
-  method: HttpMethod;
-  url: string;
-  headers: KVPair[];
-  body: BodyConfig;
-  auth: AuthConfig;
-  sslVerify?: boolean;
-  followRedirects?: boolean;
-  timeoutMs?: number;
-};
+export type { ResolvedRequest };
 
 type ProxyResponse = {
   status: number;
@@ -28,40 +19,6 @@ type ProxyResponse = {
   error?: string;
   code?: string;
 };
-
-function buildHeaders(request: ResolvedRequest): Record<string, string> {
-  const headers: Record<string, string> = {};
-
-  for (const h of request.headers) {
-    if (h.enabled && h.key) {
-      headers[h.key] = h.value;
-    }
-  }
-
-  // Auth headers
-  if (request.auth.type === "bearer") {
-    headers.Authorization = `Bearer ${request.auth.token}`;
-  } else if (request.auth.type === "basic") {
-    const encoded = btoa(`${request.auth.username}:${request.auth.password}`);
-    headers.Authorization = `Basic ${encoded}`;
-  } else if (
-    request.auth.type === "api-key" &&
-    request.auth.addTo === "header"
-  ) {
-    headers[request.auth.key] = request.auth.value;
-  }
-
-  // Content-Type defaults for body
-  if (request.body.type === "json" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/json";
-  } else if (request.body.type === "xml" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/xml";
-  } else if (request.body.type === "urlencoded" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/x-www-form-urlencoded";
-  }
-
-  return headers;
-}
 
 function buildBody(request: ResolvedRequest): string | null {
   const { body } = request;
@@ -250,8 +207,6 @@ export async function runGraphQLRequest(
   const bodyString = JSON.stringify(bodyPayload);
 
   const headerRecord = buildHeaders({
-    method: "POST",
-    url: request.url,
     headers: request.headers,
     body: { type: "json", content: bodyString },
     auth: request.auth,

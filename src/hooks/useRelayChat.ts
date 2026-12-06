@@ -7,7 +7,11 @@ import { getAnonUserId } from "@/lib/anonUser";
 import { buildAttachmentMetadata } from "@/lib/relay/attachments";
 import { changeIdsOfMessage } from "@/lib/relay/changeGroups";
 import { type ChangeOrigin, getRelayChangeLog } from "@/lib/relay/changeLog";
-import { RELAY_CHAT_API, RELAY_USER_HEADER } from "@/lib/relay/constants";
+import {
+  RELAY_CHAT_API,
+  RELAY_MAX_STEPS_HEADER,
+  RELAY_USER_HEADER,
+} from "@/lib/relay/constants";
 import { buildChatPayload } from "@/lib/relay/contextBuilder";
 import {
   type MappedRelayError,
@@ -179,7 +183,10 @@ export function useRelayChat(): RelayChat {
     () =>
       new DefaultChatTransport({
         api: RELAY_CHAT_API,
-        headers: () => ({ [RELAY_USER_HEADER]: getAnonUserId() }),
+        headers: () => ({
+          [RELAY_USER_HEADER]: getAnonUserId(),
+          [RELAY_MAX_STEPS_HEADER]: String(useRelayStore.getState().maxSteps),
+        }),
         prepareSendMessagesRequest: async ({ messages, body, ...rest }) => {
           const store = createZustandStoreAccess();
           const redact = buildRedactContext(

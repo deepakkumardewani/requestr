@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { MAX_RESPONSE_DISPLAY_BYTES } from "@/lib/constants";
-import { formatBytes } from "@/lib/utils";
+import { cn, formatBytes } from "@/lib/utils";
+import { useUIStore } from "@/stores/useUIStore";
 
 type RawViewerProps = {
   body: string;
@@ -19,6 +20,7 @@ export function RawViewer({ body }: RawViewerProps) {
     ? body.slice(0, MAX_RESPONSE_DISPLAY_BYTES)
     : body;
 
+  const wordWrap = useUIStore((state) => state.responseWordWrap);
   const t = useTranslations("response");
   const et = useTranslations("errors");
 
@@ -71,7 +73,10 @@ export function RawViewer({ body }: RawViewerProps) {
 
       <ScrollArea className="flex-1">
         <pre
-          className="p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all"
+          className={cn(
+            "p-3 font-mono text-[11px] leading-relaxed",
+            wordWrap ? "whitespace-pre-wrap break-all" : "whitespace-pre",
+          )}
           data-testid="response-raw-body"
         >
           {displayBody}

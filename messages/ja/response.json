@@ -52,5 +52,27 @@
     "empty": "コンソール出力はありません"
   },
   "truncated": "レスポンスが{size}で切り詰められました。完全なレスポンスをダウンロード",
-  "downloadFull": "完全なレスポンスをダウンロード"
+  "downloadFull": "完全なレスポンスをダウンロード",
+  "wordWrap": "折り返し",
+  "valueMenu": {
+    "copyValue": "値をコピー",
+    "copyPath": "パスをコピー",
+    "setEnv": "環境変数として設定…",
+    "valueCopied": "値をコピーしました",
+    "pathCopied": "パスをコピーしました"
+  },
+  "envVar": {
+    "title": "環境変数として設定",
+    "description": "{path} の値を環境に保存します。",
+    "name": "変数名",
+    "environment": "環境",
+    "active": "{name}（使用中）",
+    "secret": "シークレットとして扱う",
+    "overwrite": "{env} には {name} が既に存在します。保存すると現在の値が上書きされます。",
+    "noEnvironments": "環境がまだありません。先に環境マネージャーで作成してください。",
+    "invalidName": "英数字、ドット、アンダースコアのみ使用できます。",
+    "save": "変数を保存",
+    "cancel": "キャンセル",
+    "saved": "{name} を {env} に保存しました"
+  }
 }

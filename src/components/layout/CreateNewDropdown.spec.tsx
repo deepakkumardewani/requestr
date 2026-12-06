@@ -30,7 +30,7 @@ function lastTabType() {
 describe("CreateNewDropdown", () => {
   beforeEach(() => {
     useTabsStore.setState({ tabs: [], activeTabId: null });
-    useUIStore.setState({ isCreatingCollection: false, isCreatingEnv: false });
+    useUIStore.setState({ isCreatingCollection: false, envManagerOpen: false });
   });
 
   afterEach(() => {
@@ -90,13 +90,13 @@ describe("CreateNewDropdown", () => {
     const user = await openMenu();
     await user.click(screen.getByTestId("create-collection-item"));
     expect(useUIStore.getState().isCreatingCollection).toBe(true);
-    expect(useUIStore.getState().isCreatingEnv).toBe(false);
+    expect(useUIStore.getState().envManagerOpen).toBe(false);
   });
 
-  it("Environment starts environment creation", async () => {
+  it("Environment opens the environment manager", async () => {
     const user = await openMenu();
     await user.click(screen.getByRole("menuitem", { name: "Environment" }));
-    expect(useUIStore.getState().isCreatingEnv).toBe(true);
+    expect(useUIStore.getState().envManagerOpen).toBe(true);
     expect(useUIStore.getState().isCreatingCollection).toBe(false);
   });
 

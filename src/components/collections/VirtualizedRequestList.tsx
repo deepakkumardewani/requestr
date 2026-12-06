@@ -2,16 +2,47 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type KeyboardEvent, useRef } from "react";
+import {
+  groupRequestsByMethod,
+  type MethodGroupKey,
+} from "@/lib/groupRequestsByMethod";
 import type { RequestModel } from "@/types";
+import { MethodGroupHeader } from "./MethodGroupHeader";
 import { RequestItem } from "./RequestItem";
 
 type VirtualizedRequestListProps = {
   requests: RequestModel[];
   activeRequestId: string | null;
+  /** Interleave non-focusable method labels; arrows still walk every request row. */
+  groupByMethod?: boolean;
 };
+
+type ListRow =
+  | { kind: "request"; request: RequestModel }
+  | { kind: "header"; key: string; method: MethodGroupKey; count: number };
+
+function buildRows(
+  requests: RequestModel[],
+  groupByMethod: boolean,
+): ListRow[] {
+  if (!groupByMethod) {
+    return requests.map((request) => ({ kind: "request", request }));
+  }
+  return groupRequestsByMethod(requests).flatMap((group) => [
+    {
+      kind: "header" as const,
+      key: `header-${group.key}`,
+      method: group.key,
+      count: group.requests.length,
+    },
+    ...group.requests.map((request) => ({ kind: "request" as const, request })),
+  ]);
+}
 
 // Measured from RequestItem: py-1.5 (12px) + text-sm line-height (~20px) = ~32px
 const ITEM_HEIGHT = 32;
+// MethodGroupHeader is a fixed h-7 row
+export const METHOD_HEADER_HEIGHT = 28;
 // Show at most this many items before enabling scroll within the accordion
 const MAX_VISIBLE = 10;
 const OVERSCAN = 5;
@@ -22,18 +53,25 @@ const ARROW_STEP: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 export function VirtualizedRequestList({
   requests,
   activeRequestId,
+  groupByMethod = false,
 }: VirtualizedRequestListProps) {
   const parentRef = useRef<HTMLDivElement>(null);
   const sizerRef = useRef<HTMLDivElement>(null);
 
+  const rows = buildRows(requests, groupByMethod);
+  const rowHeight = (row: ListRow) =>
+    row.kind === "header" ? METHOD_HEADER_HEIGHT : ITEM_HEIGHT;
+
   const virtualizer = useVirtualizer({
-    count: requests.length,
+    count: rows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ITEM_HEIGHT,
+    estimateSize: (index) => rowHeight(rows[index]),
     overscan: OVERSCAN,
   });
 
-  const containerHeight = Math.min(requests.length, MAX_VISIBLE) * ITEM_HEIGHT;
+  const containerHeight = rows
+    .slice(0, MAX_VISIBLE)
+    .reduce((sum, row) => sum + rowHeight(row), 0);
 
   // Rows outside the window are unmounted, so arrow keys must scroll the
   // target row into existence before focusing it.
@@ -47,8 +85,10 @@ export function VirtualizedRequestList({
     const row = target.closest<HTMLElement>("[data-index]");
     if (!row || !parentRef.current?.contains(row)) return;
     e.preventDefault();
-    const next = Number(row.dataset.index) + step;
-    if (next < 0 || next >= requests.length) return;
+    // Skip labels: they are not focusable rows.
+    let next = Number(row.dataset.index) + step;
+    while (rows[next]?.kind === "header") next += step;
+    if (next < 0 || next >= rows.length) return;
     virtualizer.scrollToIndex(next);
     requestAnimationFrame(() => {
       // Walk this list's own row wrappers: a descendant selector would also
@@ -75,7 +115,24 @@ export function VirtualizedRequestList({
         }}
       >
         {virtualizer.getVirtualItems().map((virtualItem) => {
-          const req = requests[virtualItem.index];
+          const row = rows[virtualItem.index];
+          if (row.kind === "header") {
+            return (
+              <div
+                key={row.key}
+                data-index={virtualItem.index}
+                style={{
+                  position: "absolute",
+                  top: virtualItem.start,
+                  left: 0,
+                  right: 0,
+                }}
+              >
+                <MethodGroupHeader method={row.method} count={row.count} />
+              </div>
+            );
+          }
+          const req = row.request;
           return (
             <div
               key={req.id}

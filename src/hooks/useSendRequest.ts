@@ -10,10 +10,18 @@ import { DEFAULT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { incrementFeedbackCounter } from "@/lib/feedback/feedbackState";
 import { runGraphQLRequest, runRequest } from "@/lib/requestRunner";
 import {
+  runPostResponseScript,
+  runPreRequestScript,
+  scriptConsoleLines,
+} from "@/lib/requestScripts";
+import {
   resolveGraphQLRequestTemplate,
   resolveHttpRequestTemplate,
 } from "@/lib/resolveRequest";
-import { runPostScript, runPreScript } from "@/lib/scriptRunner";
+import {
+  type ActiveEnvScriptResult,
+  runScriptOnActiveEnv,
+} from "@/lib/scriptEnv";
 import { generateId } from "@/lib/utils";
 import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
 import { useHistoryStore } from "@/stores/useHistoryStore";
@@ -32,6 +40,25 @@ type SentRequest = {
 };
 
 const FIRST_ERROR_STATUS = 400;
+
+const PRE_SCRIPT_ERROR_TITLE = "Pre-request script error";
+const POST_SCRIPT_ERROR_TITLE = "Post-response script error";
+
+/** Script errors and dropped env writes would otherwise only show in the console tab. */
+function reportScriptOutcome(
+  result: ActiveEnvScriptResult,
+  errorTitle: string,
+): void {
+  if (result.error) {
+    toast.error(errorTitle, { description: result.error.message });
+  }
+  if (result.envWritesDropped) {
+    toast.warning("No active environment", {
+      description:
+        "rq.environment.set() was ignored. Select an environment to save script variables.",
+    });
+  }
+}
 
 /** Local feedback-prompt counter (works with analytics off); 4xx/5xx responses are not successes (R30). */
 function countSuccessfulRequest(status: number): void {
@@ -56,7 +83,7 @@ export function useSendRequest(tabId: string) {
   const abortRef = useRef<AbortController | null>(null);
 
   const { tabs } = useTabsStore();
-  const { resolveVariables, getVariable, setVariable } = useEnvironmentsStore();
+  const { resolveVariables } = useEnvironmentsStore();
   const {
     setLoading,
     setResponse,
@@ -72,9 +99,6 @@ export function useSendRequest(tabId: string) {
 
   const tab = tabs.find((t) => t.tabId === tabId);
   const isLoading = loading[tabId] ?? false;
-
-  const envGet = (key: string) => getVariable(key);
-  const envSet = (key: string, value: string) => setVariable(key, value);
 
   async function send(force = false) {
     if (!tab) return;
@@ -106,6 +130,7 @@ export function useSendRequest(tabId: string) {
               url: tab.url,
               headers: tab.headers,
               query: tab.query,
+              auth: tab.auth,
               globalHeaders,
               globalBaseUrl,
             },
@@ -140,7 +165,7 @@ export function useSendRequest(tabId: string) {
           {
             url: resolvedRequest.url,
             headers: resolvedRequest.headers,
-            auth: tab.auth,
+            auth: resolvedRequest.auth,
             query,
             variablesJson: resolveVariables(tab.variables),
             operationName: resolveVariables(tab.operationName),
@@ -166,57 +191,29 @@ export function useSendRequest(tabId: string) {
       }
 
       // ── Pre-request script (sees tab URL/headers only, not globals) ─────────
-      // Extract pre-script resolved values (before global base URL and merging)
-      const resolvedUrl = resolveVariables(tab.url);
-      const resolvedHeaders = tab.headers.map((h) => ({
-        ...h,
-        key: resolveVariables(h.key),
-        value: resolveVariables(h.value),
-      }));
-      const resolvedBody = {
-        ...tab.body,
-        content: resolveVariables(tab.body.content),
-      };
-
-      let effectiveUrl = resolvedUrl;
-      let effectiveHeaders = resolvedHeaders;
-      let effectiveBody = resolvedBody;
-
-      if (tab.preScript.trim()) {
-        const preResult = runPreScript(
-          tab.preScript,
-          {
-            url: resolvedUrl,
-            headers: resolvedHeaders,
-            method: tab.method,
-            body: resolvedBody,
-          },
-          envGet,
-          envSet,
-        );
-
-        allLogs.push(...preResult.logs);
-
-        if (preResult.error) {
-          toast.error("Pre-request script error", {
-            description: preResult.error,
-          });
-        }
-
-        if (preResult.requestOverrides) {
-          if (preResult.requestOverrides.url !== undefined) {
-            effectiveUrl = preResult.requestOverrides.url;
-          }
-          if (preResult.requestOverrides.headers !== undefined) {
-            effectiveHeaders = preResult.requestOverrides.headers;
-          }
-          if (preResult.requestOverrides.body !== undefined) {
-            effectiveBody = preResult.requestOverrides.body;
-          }
-        }
+      const pre = runPreRequestScript({
+        script: tab.preScript,
+        request: {
+          url: tab.url,
+          headers: tab.headers,
+          body: tab.body,
+          method: tab.method,
+        },
+        resolve: resolveVariables,
+        run: runScriptOnActiveEnv,
+      });
+      if (pre.result) {
+        allLogs.push(...scriptConsoleLines(pre.result));
+        reportScriptOutcome(pre.result, PRE_SCRIPT_ERROR_TITLE);
       }
+      const {
+        url: effectiveUrl,
+        headers: effectiveHeaders,
+        body: effectiveBody,
+      } = pre.fields;
 
-      // Build final request with effective values after script runs
+      // Always resolve with the live store: params, global headers and auth were
+      // never pre-resolved, and a pre-script may have just set a `{{VAR}}`.
       const {
         resolvedRequest: finalResolved,
         unresolvedVars: finalUnresolved,
@@ -226,10 +223,11 @@ export function useSendRequest(tabId: string) {
           headers: effectiveHeaders,
           params: tab.params,
           body: effectiveBody,
+          auth: tab.auth,
           globalHeaders,
           globalBaseUrl,
         },
-        (text) => text, // Already resolved in pre-script, no further resolution
+        resolveVariables,
       );
 
       // Check for unresolved {{variable}} placeholders before dispatching
@@ -257,8 +255,8 @@ export function useSendRequest(tabId: string) {
           method: tab.method,
           url: finalUrl,
           headers: mergedHeaders,
-          body: effectiveBody,
-          auth: tab.auth,
+          body: finalResolved.body,
+          auth: finalResolved.auth,
           sslVerify: effectiveSslVerify,
           followRedirects: effectiveFollowRedirects,
           timeoutMs:
@@ -285,26 +283,14 @@ export function useSendRequest(tabId: string) {
       }
 
       // ── Post-response script ───────────────────────────────────────────────
-      if (tab.postScript.trim()) {
-        const postResult = runPostScript(
-          tab.postScript,
-          {
-            status: response.status,
-            statusText: response.statusText,
-            headers: response.headers,
-            body: response.body,
-          },
-          envGet,
-          envSet,
-        );
-
-        allLogs.push(...postResult.logs);
-
-        if (postResult.error) {
-          toast.error("Post-response script error", {
-            description: postResult.error,
-          });
-        }
+      const postResult = runPostResponseScript({
+        script: tab.postScript,
+        response,
+        run: runScriptOnActiveEnv,
+      });
+      if (postResult) {
+        allLogs.push(...scriptConsoleLines(postResult));
+        reportScriptOutcome(postResult, POST_SCRIPT_ERROR_TITLE);
       }
 
       addEntry({

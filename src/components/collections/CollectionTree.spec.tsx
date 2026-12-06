@@ -12,6 +12,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
+import { useGroupByMethodStore } from "@/stores/useGroupByMethodStore";
 import { useSidebarRevealStore } from "@/stores/useSidebarRevealStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import { useUIStore } from "@/stores/useUIStore";
@@ -47,6 +48,7 @@ function resetStores() {
     collapsedFolderIds: [],
     openCollectionIds: [],
   });
+  useGroupByMethodStore.setState({ groupedCollectionIds: [] });
   useTabsStore.setState({ tabs: [], activeTabId: null });
   useSidebarRevealStore.setState({ revealed: null });
   useUIStore.setState({
@@ -608,6 +610,105 @@ describe("CollectionTree", () => {
       expect(
         useFolderExpandStore.getState().openCollectionIds,
       ).not.toContain("col-big");
+    });
+  });
+  describe("group by method", () => {
+    const col: CollectionModel = {
+      id: "col-g",
+      name: "Grouped",
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const makeReq = (
+      id: string,
+      method: RequestModel["method"],
+      folderId?: string,
+    ): RequestModel => ({
+      id,
+      collectionId: "col-g",
+      folderId,
+      name: `${method} ${id}`,
+      method,
+      url: "https://x.test",
+      params: [],
+      headers: [],
+      auth: { type: "none" },
+      body: { type: "none", content: "" },
+      preScript: "",
+      postScript: "",
+      createdAt: Number(id.replace(/\D/g, "")) || 1,
+      updatedAt: 1,
+    });
+
+    function seed() {
+      useCollectionsStore.setState({
+        collections: [col],
+        folders: [
+          {
+            id: "fold-g",
+            collectionId: "col-g",
+            name: "Docs",
+            parentFolderId: null,
+            order: 0,
+          },
+        ],
+        requests: [
+          makeReq("r1", "POST"),
+          makeReq("r2", "GET"),
+          makeReq("r3", "GET"),
+          makeReq("r4", "DELETE", "fold-g"),
+          makeReq("r5", "GET", "fold-g"),
+        ],
+      });
+      useFolderExpandStore.setState({ openCollectionIds: ["col-g"] });
+    }
+
+    it("renders flat when the collection is not grouped", () => {
+      seed();
+      renderCollectionTree();
+      expect(screen.queryAllByTestId("method-group-header")).toHaveLength(0);
+    });
+
+    it("toggling the menu checkbox persists and groups root and folder requests", async () => {
+      const user = userEvent.setup();
+      seed();
+      renderCollectionTree();
+
+      await user.click(screen.getByTestId("collection-more-btn-col-g"));
+      await user.click(await screen.findByTestId("collection-group-by-method"));
+
+      expect(useGroupByMethodStore.getState().isGrouped("col-g")).toBe(true);
+      const labels = screen
+        .getAllByTestId("method-group-header")
+        .map((el) => el.textContent);
+      // folder first: GET · 1, DELETE · 1; then root: GET · 2, POST · 1
+      expect(labels).toEqual(["GET · 1","DELETE · 1","GET · 2","POST · 1"]);
+      // folders stay above the root request groups
+      const headers = screen.getAllByTestId("method-group-header");
+      expect(
+        headers[2].compareDocumentPosition(
+          screen.getByTestId("folder-item-fold-g"),
+        ),
+      ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    });
+
+    it("group labels are not focusable and request rows stay available", () => {
+      seed();
+      useGroupByMethodStore.setState({ groupedCollectionIds: ["col-g"] });
+      renderCollectionTree();
+      for (const label of screen.getAllByTestId("method-group-header")) {
+        expect(label).not.toHaveAttribute("tabindex");
+      }
+      expect(screen.getAllByTestId("request-item")).toHaveLength(5);
+    });
+
+    it("leaves saved request order untouched", () => {
+      seed();
+      useGroupByMethodStore.setState({ groupedCollectionIds: ["col-g"] });
+      renderCollectionTree();
+      expect(
+        useCollectionsStore.getState().requests.map((r) => r.id),
+      ).toEqual(["r1", "r2", "r3", "r4", "r5"]);
     });
   });
 });

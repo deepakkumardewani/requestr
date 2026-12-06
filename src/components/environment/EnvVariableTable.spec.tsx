@@ -73,9 +73,9 @@ describe("EnvVariableTable", () => {
     expect(screen.getAllByTestId("var-current-value-input")[0]).toHaveValue(
       "xyz",
     );
-    expect(screen.getAllByText(/\{\{VARIABLE_NAME\}\}/).length).toBeGreaterThan(
-      0,
-    );
+    expect(
+      screen.getByText(/in your requests to substitute values/),
+    ).toBeInTheDocument();
   });
 
   it("updates variable key and values in the store", async () => {

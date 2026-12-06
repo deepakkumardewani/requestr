@@ -4,7 +4,11 @@ import type { UIMessage } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as threadDb from "@/lib/relay/threadDb";
 import { getRelayChangeLog } from "@/lib/relay/changeLog";
-import { RELAY_USER_HEADER, RELAY_WORKSPACE_ID } from "@/lib/relay/constants";
+import {
+  RELAY_DEFAULT_MAX_STEPS,
+  RELAY_USER_HEADER,
+  RELAY_WORKSPACE_ID,
+} from "@/lib/relay/constants";
 import {
   clearAll,
   createThread,
@@ -802,8 +806,8 @@ describe("tool loop step cap", () => {
   });
 
   it("continues under the cap and stops at it", () => {
-    expect(shouldContinueToolLoop({ messages: [user, steps(11)] })).toBe(true);
-    expect(shouldContinueToolLoop({ messages: [user, steps(12)] })).toBe(false);
+    expect(shouldContinueToolLoop({ messages: [user, steps(RELAY_DEFAULT_MAX_STEPS - 1)] })).toBe(true);
+    expect(shouldContinueToolLoop({ messages: [user, steps(RELAY_DEFAULT_MAX_STEPS)] })).toBe(false);
   });
 
   it("does not continue without finished tool calls", () => {
@@ -1586,7 +1590,7 @@ describe("turn lifecycle", () => {
         id: "a1",
         role: "assistant",
         parts: [
-          ...Array.from({ length: 12 }, () => ({ type: "step-start" as const })),
+          ...Array.from({ length: RELAY_DEFAULT_MAX_STEPS }, () => ({ type: "step-start" as const })),
           {
             type: "tool-get_workspace_summary",
             toolCallId: "g1",

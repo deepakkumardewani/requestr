@@ -11,14 +11,12 @@
   "addVariable": "Ajouter une variable",
   "addEnvironment": "Ajouter un environnement",
   "about": "À propos des variables d'environnement",
-  "aboutDescription": "Utilisez {token} dans vos requêtes pour substituer les valeurs de l'environnement actif.",
+  "aboutDescription": "Utilisez <token></token> dans vos requêtes pour substituer les valeurs de l'environnement actif.",
   "defaultName": "Nouvel environnement",
-  "namePlaceholder": "Nom de l'environnement",
   "deleteTitle": "Supprimer l'environnement",
   "deleteDescription": "« {name} » et toutes ses variables seront définitivement supprimés.",
   "deleteFallbackName": "Cet environnement",
   "deleteConfirm": "Oui, supprimer l'environnement",
   "deletedToast": "« {name} » supprimé",
-  "addToGetStarted": "Ajoutez un environnement pour commencer",
-  "active": "actif"
+  "addToGetStarted": "Ajoutez un environnement pour commencer"
 }

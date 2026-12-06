@@ -294,4 +294,55 @@ describe("VirtualizedRequestList", () => {
       },
     );
   });
+
+  describe("grouped by method", () => {
+    const GET_COUNT = 8;
+    function mixed(): RequestModel[] {
+      return makeRequests(30).map((r, i) => ({
+        ...r,
+        method: i < GET_COUNT ? ("GET" as const) : ("POST" as const),
+      }));
+    }
+
+    function setupGrouped() {
+      render(
+        <VirtualizedRequestList
+          requests={mixed()}
+          activeRequestId={null}
+          groupByMethod
+        />,
+      );
+      return renderedRows();
+    }
+
+    it("renders non-focusable method labels with counts", () => {
+      setupGrouped();
+      const labels = screen.getAllByTestId("method-group-header");
+      expect(labels[0]).toHaveTextContent("GET · 8");
+      expect(labels[1]).toHaveTextContent("POST · 22");
+      for (const label of labels) expect(label).not.toHaveAttribute("tabindex");
+    });
+
+    it("ArrowDown moves between rows within a group", () => {
+      const rows = setupGrouped();
+      rows[0].focus();
+      fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+      expect(renderedRows()[1]).toHaveFocus();
+    });
+
+    it("ArrowDown skips the label between groups, and ArrowUp skips it back", () => {
+      const rows = setupGrouped();
+      const lastGet = rows[GET_COUNT - 1];
+      lastGet.focus();
+      expect(lastGet).toHaveTextContent("Request 7");
+
+      fireEvent.keyDown(lastGet, { key: "ArrowDown" });
+      const firstPost = renderedRows()[GET_COUNT];
+      expect(firstPost).toHaveTextContent("Request 8");
+      expect(firstPost).toHaveFocus();
+
+      fireEvent.keyDown(firstPost, { key: "ArrowUp" });
+      expect(renderedRows()[GET_COUNT - 1]).toHaveFocus();
+    });
+  });
 });

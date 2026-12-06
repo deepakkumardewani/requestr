@@ -282,18 +282,14 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
                 {"{{VARIABLE_NAME}}"}
               </code>
             ),
-          })}
+          })}{" "}
           Drag &amp; drop a file onto this panel, use Import (all file types —
           on Mac use <kbd className="rounded bg-muted px-0.5">⌘</kbd>+
           <kbd className="rounded bg-muted px-0.5">Shift</kbd>+
           <kbd className="rounded bg-muted px-0.5">.</kbd> in the picker to show
           dotfiles), or paste multiple{" "}
           <code className="rounded bg-muted px-1">KEY=value</code> lines into
-          any cell. In requests use{" "}
-          <code className="rounded bg-muted px-1 text-theme-accent">
-            {"{{VARIABLE_NAME}}"}
-          </code>{" "}
-          for substitution.
+          any cell.
         </p>
       </div>
     </div>

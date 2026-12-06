@@ -34,6 +34,7 @@ import type { RunChainOptions } from "@/lib/chainRunner/types";
 import { pruneRunState } from "@/lib/chainRunSummary";
 import { sliceChain } from "@/lib/chainSlice";
 import { incrementFeedbackCounter } from "@/lib/feedback/feedbackState";
+import { readActiveEnvVars, runScriptOnActiveEnv } from "@/lib/scriptEnv";
 import { useChainRunStore } from "@/stores/useChainRunStore";
 import { useChainStore } from "@/stores/useChainStore";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
@@ -248,6 +249,9 @@ export function useChainRun({
       try {
         await runChain({
           envVars,
+          // Live reads, so a script's env write reaches every later node.
+          getEnvVars: readActiveEnvVars,
+          runScript: runScriptOnActiveEnv,
           ...options,
           onUpdate,
           signal: controller.signal,

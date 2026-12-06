@@ -157,20 +157,26 @@ function redactUrl(url: string): string {
 export function serialiseHttpRequest(request: {
   method: RequestModel["method"];
   url: string;
-  headers: KVPair[];
+  /** Editor rows, or an already-built wire header map (e.g. with auth applied). */
+  headers: KVPair[] | Record<string, string>;
   body?: string;
 }): SerialisedRequest {
   const body = request.body ? truncateBody(request.body).body : undefined;
   return {
     method: request.method,
     url: redactUrl(request.url),
-    headers: redactHeaders(
-      Object.fromEntries(
-        request.headers.filter((h) => h.enabled).map((h) => [h.key, h.value]),
-      ),
-    ),
+    headers: redactHeaders(headerMap(request.headers)),
     body,
   };
+}
+
+function headerMap(
+  headers: KVPair[] | Record<string, string>,
+): Record<string, string> {
+  if (!Array.isArray(headers)) return headers;
+  return Object.fromEntries(
+    headers.filter((h) => h.enabled).map((h) => [h.key, h.value]),
+  );
 }
 
 function serialiseRequest(req?: RequestModel): SerialisedRequest | undefined {

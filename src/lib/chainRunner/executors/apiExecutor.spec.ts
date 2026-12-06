@@ -203,3 +203,59 @@ describe("apiExecutor extraction miss", () => {
     );
   });
 });
+
+describe("apiExecutor injection into the request's own auth header", () => {
+  beforeEach(() => runRequestMock.mockReset());
+
+  it("sends the injected token through the saved Bearer auth, not the stale saved token", async () => {
+    runRequestMock.mockResolvedValue(response({}));
+    const edge: ChainEdge = {
+      id: "e-auth",
+      sourceRequestId: "api1",
+      targetRequestId: "api2",
+      injections: [
+        { sourceJsonPath: "$.accessToken", targetField: "header", targetKey: "Authorization" },
+      ],
+    };
+    const runState: ChainRunState = {
+      api1: { state: "passed", extractedValues: {}, response: response({ accessToken: "fresh" }) },
+    };
+
+    await apiExecutor({
+      nodeId: "api2",
+      request: { ...request, auth: { type: "bearer", token: "stale" } },
+      incomingEdges: [edge],
+      runState,
+      displayNodeMap: new Map(),
+      onUpdate: vi.fn(),
+      options: { signal: new AbortController().signal, aliasValues: {} },
+    } as unknown as ExecutionContext);
+
+    const sent = runRequestMock.mock.calls[0][0];
+    expect(sent.auth).toEqual({ type: "bearer", token: "fresh" });
+    expect(sent.headers).toEqual([]);
+  });
+});
+
+describe("apiExecutor sent-request record", () => {
+  beforeEach(() => runRequestMock.mockReset());
+
+  it("records the Authorization header the request's auth adds (redacted)", async () => {
+    runRequestMock.mockResolvedValue(response({}));
+    const onUpdate = vi.fn();
+
+    await apiExecutor({
+      nodeId: "api2",
+      request: { ...request, auth: { type: "bearer", token: "secret-token" } },
+      incomingEdges: [],
+      runState: {},
+      displayNodeMap: new Map(),
+      onUpdate,
+      options: { signal: new AbortController().signal, aliasValues: {} },
+    } as unknown as ExecutionContext);
+
+    const recorded = onUpdate.mock.lastCall?.[2].request;
+    expect(Object.keys(recorded.headers)).toContain("Authorization");
+    expect(JSON.stringify(recorded)).not.toContain("secret-token");
+  });
+});

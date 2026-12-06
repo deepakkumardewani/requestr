@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as curlParser from "@/lib/curlParser";
+import * as importFromUrl from "@/lib/importFromUrl";
 import * as importScanner from "@/lib/importScanner";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useTabsStore } from "@/stores/useTabsStore";
@@ -187,7 +188,7 @@ describe("ImportDialog", () => {
     vi.unstubAllGlobals();
   });
   describe("input step", () => {
-    it("shows Scan and Cancel, the File and cURL tabs, the trust warning and every format chip", () => {
+    it("shows Scan and Cancel, the File, URL and cURL tabs, the trust warning and every format chip", () => {
       render(<ImportDialog open onClose={vi.fn()} />);
 
       expect(screen.getByRole("button", { name: "Scan" })).toBeDisabled();
@@ -196,10 +197,11 @@ describe("ImportDialog", () => {
         "aria-selected",
         "true",
       );
+      expect(screen.getByRole("tab", { name: "URL" })).toBeInTheDocument();
       expect(screen.getByRole("tab", { name: "cURL" })).toBeInTheDocument();
       expect(
         screen.getByText(
-          "Only import files and commands from a source you trust.",
+          "Only import files, links and commands from a source you trust.",
         ),
       ).toBeInTheDocument();
       expect(screen.getByText("Supported formats")).toBeInTheDocument();
@@ -210,7 +212,7 @@ describe("ImportDialog", () => {
         screen.getByRole("heading", { name: "Import" }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Scan a file or pasted content before importing."),
+        screen.getByText("Scan a file, link or pasted content before importing."),
       ).toBeInTheDocument();
     });
 
@@ -340,7 +342,7 @@ describe("ImportDialog", () => {
       expect(screen.getByText("Pets")).toBeInTheDocument();
       expect(
         screen.getByText(
-          "Only import files and commands from a source you trust.",
+          "Only import files, links and commands from a source you trust.",
         ),
       ).toBeInTheDocument();
 
@@ -425,7 +427,7 @@ describe("ImportDialog", () => {
 
       await user.click(screen.getByRole("button", { name: "Back" }));
 
-      expect(screen.getByText("Scan a file or pasted content before importing.")).toBeInTheDocument();
+      expect(screen.getByText("Scan a file, link or pasted content before importing.")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Scan" })).toBeEnabled();
     });
 
@@ -461,6 +463,120 @@ describe("ImportDialog", () => {
       await user.keyboard("{Escape}");
 
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe("URL tab", () => {
+    const SPEC_URL = "https://dummyjson.com/openapi.json";
+    const OPENAPI_SPEC = JSON.stringify({
+      openapi: "3.0.0",
+      info: { title: "DummyJSON" },
+      servers: [{ url: "https://dummyjson.com" }],
+      paths: {
+        "/products": { get: { summary: "List products" } },
+        "/products/{id}": { get: { summary: "Get product" } },
+      },
+    });
+
+    async function openUrlTab() {
+      const user = userEvent.setup();
+      render(<ImportDialog open onClose={vi.fn()} />);
+      await user.click(screen.getByRole("tab", { name: "URL" }));
+      return { user, input: screen.getByLabelText("Import from a link") };
+    }
+
+    it("fetches the URL through the server, then reviews and imports the spec", async () => {
+      const fetchSpy = vi
+        .spyOn(importFromUrl, "fetchSpecFromUrl")
+        .mockResolvedValue({
+          ok: true,
+          text: OPENAPI_SPEC,
+          fileName: "openapi.json",
+        });
+      const { user, input } = await openUrlTab();
+
+      expect(screen.getByRole("button", { name: "Scan" })).toBeDisabled();
+      await user.type(input, SPEC_URL);
+      await user.click(screen.getByRole("button", { name: "Scan" }));
+
+      expect(await screen.findByText("Review import")).toBeInTheDocument();
+      expect(fetchSpy).toHaveBeenCalledWith(SPEC_URL, expect.any(AbortSignal));
+      expect(screen.getByText("openapi.json")).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: /^Import$/i }));
+      await waitFor(() => {
+        expect(useCollectionsStore.getState().collections).toHaveLength(1);
+      });
+      expect(useCollectionsStore.getState().requests).toHaveLength(2);
+    });
+
+    it("submits with Enter and shows the server's error, e.g. a blocked host", async () => {
+      vi.spyOn(importFromUrl, "fetchSpecFromUrl").mockResolvedValue({
+        ok: false,
+        error:
+          "169.254.169.254 points to a private or internal network address, which can't be fetched.",
+      });
+      const { user, input } = await openUrlTab();
+
+      await user.type(input, "http://169.254.169.254/{Enter}");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /private or internal network address/,
+      );
+      expect(screen.queryByText("Review import")).not.toBeInTheDocument();
+    });
+
+    it("explains when the URL returns something that is not a spec", async () => {
+      vi.spyOn(importFromUrl, "fetchSpecFromUrl").mockResolvedValue({
+        ok: true,
+        text: JSON.stringify({ id: 1, title: "Essence Mascara" }),
+        fileName: "1",
+      });
+      const { user, input } = await openUrlTab();
+
+      await user.type(input, "https://dummyjson.com/products/1{Enter}");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        importFromUrl.NOT_A_SPEC_MESSAGE,
+      );
+    });
+
+    it("shows a fetching state while the server works and ignores it after a tab switch", async () => {
+      let finish: (value: importFromUrl.FetchedSpec) => void = () => {};
+      vi.spyOn(importFromUrl, "fetchSpecFromUrl").mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      const { user, input } = await openUrlTab();
+
+      await user.type(input, `${SPEC_URL}{Enter}`);
+      expect(
+        await screen.findByRole("button", { name: "Fetching…" }),
+      ).toBeDisabled();
+      expect(input).toBeDisabled();
+
+      await user.click(screen.getByRole("tab", { name: "cURL" }));
+      finish({ ok: true, text: OPENAPI_SPEC, fileName: "openapi.json" });
+
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Scan" })).toBeInTheDocument();
+      });
+      expect(screen.queryByText("Review import")).not.toBeInTheDocument();
+    });
+
+    it("reports a failed request to the import service", async () => {
+      vi.spyOn(importFromUrl, "fetchSpecFromUrl").mockRejectedValue(
+        new TypeError("Failed to fetch"),
+      );
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { user, input } = await openUrlTab();
+
+      await user.type(input, `${SPEC_URL}{Enter}`);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /Couldn't reach the import service/,
+      );
     });
   });
 });

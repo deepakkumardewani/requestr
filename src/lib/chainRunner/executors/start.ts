@@ -1,3 +1,4 @@
+import { envVarsOf } from "@/lib/chainValueNamespace";
 import type { ChainInput, ChainRunState, StartBlock } from "@/types/chain";
 import type { ExecutionContext, NodeExecutor, OnUpdateFn } from "../types";
 
@@ -78,7 +79,7 @@ export const startNodeExecutor: NodeExecutor = async (
     nodeId: context.nodeId,
     startBlock: context.startBlock,
     overrides: context.options.startOverrides,
-    envVars: context.options.envVars,
+    envVars: envVarsOf(context.options),
     runState: context.runState,
     onUpdate: context.onUpdate,
   });

@@ -259,6 +259,8 @@ describe("useChainRun", () => {
       onUpdate: expect.any(Function),
       signal: expect.any(Object),
       envVars: {},
+      getEnvVars: expect.any(Function),
+      runScript: expect.any(Function),
       nodeAssertions: undefined,
       delayNodes: [],
       conditionNodes: [],
@@ -369,6 +371,8 @@ describe("useChainRun", () => {
       onUpdate: expect.any(Function),
       signal: expect.any(Object),
       envVars: {},
+      getEnvVars: expect.any(Function),
+      runScript: expect.any(Function),
       nodeAssertions: undefined,
       delayNodes: [],
       conditionNodes: [],
@@ -450,6 +454,8 @@ describe("useChainRun", () => {
       onUpdate: expect.any(Function),
       signal: expect.any(Object),
       envVars: {},
+      getEnvVars: expect.any(Function),
+      runScript: expect.any(Function),
       resolveVariables: undefined,
     });
   });

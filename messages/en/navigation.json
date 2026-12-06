@@ -9,10 +9,7 @@
   "environments": "Environments",
   "chains": "Chains",
   "addCollection": "Add collection",
-  "addEnvironment": "Add environment",
   "newChainAria": "New chain",
-  "noEnvironments": "No environments",
-  "noEnvironmentsDesc": "Create an environment to manage variables",
   "noChains": "No chains",
   "noChainsDesc": "Create a chain to link requests together",
   "newHttp": "HTTP",
@@ -25,5 +22,6 @@
   "createGroupRequests": "Requests",
   "createGroupWorkspace": "Workspace",
   "createGroupImport": "Import",
-  "breadcrumbHome": "Home"
+  "breadcrumbHome": "Home",
+  "groupByMethod": "Group by method"
 }

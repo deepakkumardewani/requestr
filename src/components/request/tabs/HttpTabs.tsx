@@ -27,6 +27,17 @@ const ScriptEditor = dynamic(
   { ssr: false },
 );
 
+/** Marks a tab whose section holds something, so content is never hidden behind an unmarked tab. */
+function ContentDot() {
+  return (
+    <span
+      aria-hidden
+      data-testid="request-tab-content-dot"
+      className="ml-1 h-1.5 w-1.5 rounded-full bg-theme-accent"
+    />
+  );
+}
+
 type HttpTabsProps = {
   tabId: string;
 };
@@ -44,6 +55,8 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
   const enabledParamsCount = tab.params.filter(
     (p) => p.enabled && p.key,
   ).length;
+
+  const hasScript = Boolean(tab.preScript.trim() || tab.postScript.trim());
 
   const authLabel =
     tab.auth.type !== "none"
@@ -86,9 +99,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
           className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
         >
           {authLabel}
-          {tab.auth.type !== "none" && (
-            <span className="ml-1 h-1.5 w-1.5 rounded-full bg-theme-accent" />
-          )}
+          {tab.auth.type !== "none" && <ContentDot />}
         </TabsTrigger>
         <TabsTrigger
           value="body"
@@ -96,9 +107,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
           className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
         >
           {t("tabs.body")}
-          {tab.body.type !== "none" && (
-            <span className="ml-1 h-1.5 w-1.5 rounded-full bg-theme-accent" />
-          )}
+          {tab.body.type !== "none" && <ContentDot />}
         </TabsTrigger>
         <TabsTrigger
           value="scripts"
@@ -106,6 +115,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
           className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
         >
           {t("tabs.scripts")}
+          {hasScript && <ContentDot />}
         </TabsTrigger>
         <TabsTrigger
           value="advanced"
@@ -115,9 +125,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
           Advanced
           {(tab.sslVerify !== undefined ||
             tab.followRedirects !== undefined ||
-            tab.timeoutMs !== undefined) && (
-            <span className="ml-1 h-1.5 w-1.5 rounded-full bg-theme-accent" />
-          )}
+            tab.timeoutMs !== undefined) && <ContentDot />}
         </TabsTrigger>
       </TabsList>
 

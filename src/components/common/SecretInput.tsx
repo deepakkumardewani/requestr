@@ -2,7 +2,8 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import { EnvAutocompleteInput } from "@/components/common/EnvAutocompleteInput";
+import type { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type SecretInputProps = Omit<
@@ -29,7 +30,7 @@ export function SecretInput({
 
   return (
     <div className="relative">
-      <Input
+      <EnvAutocompleteInput
         {...props}
         type={masked ? "password" : "text"}
         className={cn("pr-8", className)}

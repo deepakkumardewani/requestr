@@ -18,17 +18,19 @@ const EXCLUDED = [
 describe("preferences", () => {
   beforeEach(() => localStorage.clear());
 
-  it("lists exactly the nine allow-listed keys", () => {
+  it("lists exactly the eleven allow-listed keys", () => {
     expect([...BACKUP_PREFERENCE_KEYS].sort()).toEqual(
       [
         "requestly_active_env_id",
         "rq_collapsed_folders",
+        "rq_group_by_method",
         "rq_sidebar_open_sections",
         "requestly_imported_hub_slugs",
         "rq_relay_enabled",
         "rq_relay_permission_mode",
         "rq_relay_share_values",
         "rq_relay_speech_engine",
+        "rq_relay_max_steps",
         "rq_analytics_enabled",
       ].sort(),
     );

@@ -1,3 +1,4 @@
+import { authHeaderEntry, isAuthHeaderOverridden } from "@/lib/requestHeaders";
 import { buildFinalUrl } from "@/lib/utils";
 import type { HttpTab } from "@/types";
 
@@ -13,17 +14,12 @@ export function generateCurl(tab: HttpTab, resolvedUrl?: string): string {
 
   lines.push(`curl -X ${tab.method} '${finalUrl}'`);
 
-  // Add auth header if applicable
-  if (tab.auth.type === "bearer") {
-    lines.push(`  -H 'Authorization: Bearer ${tab.auth.token}'`);
-  } else if (tab.auth.type === "basic") {
-    const encoded = btoa(`${tab.auth.username}:${tab.auth.password}`);
-    lines.push(`  -H 'Authorization: Basic ${encoded}'`);
-  } else if (tab.auth.type === "api-key" && tab.auth.addTo === "header") {
-    lines.push(`  -H '${tab.auth.key}: ${tab.auth.value}'`);
+  // Auth header, unless an enabled header row overrides it (HEADER_ROW_PRECEDENCE)
+  const auth = isAuthHeaderOverridden(tab) ? null : authHeaderEntry(tab.auth);
+  if (auth) {
+    lines.push(`  -H '${auth[0]}: ${auth[1]}'`);
   }
 
-  // Add headers
   const enabledHeaders = tab.headers.filter((h) => h.enabled && h.key);
   for (const header of enabledHeaders) {
     lines.push(`  -H '${header.key}: ${header.value}'`);

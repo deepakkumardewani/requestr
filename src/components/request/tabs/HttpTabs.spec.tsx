@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useConnectionStore } from "@/stores/useConnectionStore";
@@ -84,6 +85,21 @@ describe("HttpTabs", () => {
     render(<HttpTabs tabId={tabId} />);
 
     expect(screen.getByTestId("request-tab-params")).toHaveTextContent("1");
+  });
+
+  it("marks the Scripts tab only when a pre or post script has content", () => {
+    useTabsStore.getState().openTab({ type: "http", postScript: "rq.test('ok', () => {});" });
+    useTabsStore.getState().openTab({ type: "http", preScript: "   " });
+    const [withScript, blank] = useTabsStore.getState().tabs as HttpTab[];
+
+    const { unmount } = render(<HttpTabs tabId={withScript.tabId} />);
+    const marked = screen.getByTestId("request-tab-scripts");
+    expect(within(marked).getByTestId("request-tab-content-dot")).toBeTruthy();
+    unmount();
+
+    render(<HttpTabs tabId={blank.tabId} />);
+    const unmarked = screen.getByTestId("request-tab-scripts");
+    expect(within(unmarked).queryByTestId("request-tab-content-dot")).toBeNull();
   });
 
   it("shows auth dirty dot when auth is not none", () => {

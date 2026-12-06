@@ -412,6 +412,25 @@ describe("useRelayStore", () => {
   });
 });
 
+describe("maxSteps", () => {
+  it("defaults to 40, clamps, persists and is restored by hydrate", async () => {
+    expect(useRelayStore.getState().maxSteps).toBe(40);
+    useRelayStore.getState().setMaxSteps(5);
+    expect(useRelayStore.getState().maxSteps).toBe(10);
+    useRelayStore.getState().setMaxSteps(60);
+    expect(localStorage.getItem("rq_relay_max_steps")).toBe("60");
+    resetStore();
+    await useRelayStore.getState().hydrate();
+    expect(useRelayStore.getState().maxSteps).toBe(60);
+  });
+
+  it("falls back to the default for a corrupt stored value", async () => {
+    localStorage.setItem("rq_relay_max_steps", "lots");
+    await useRelayStore.getState().hydrate();
+    expect(useRelayStore.getState().maxSteps).toBe(40);
+  });
+});
+
 describe("shareValues", () => {
   it("defaults to false, persists, and is restored by hydrate", async () => {
     expect(useRelayStore.getState().shareValues).toBe(false);

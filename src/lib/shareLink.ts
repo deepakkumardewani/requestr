@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { APP_PATH } from "@/components/landing/data/links";
 import { track } from "@/lib/analytics/adapter";
 import type { EventMap } from "@/lib/analytics/events";
 import { decryptPayload, encryptPayload } from "@/lib/crypto";
@@ -195,7 +196,7 @@ export async function createShareLink(
     track("share_created", { expiry_bucket: SHARE_EXPIRY_BUCKET });
     return {
       ok: true,
-      url: `${win.location.origin}/?s=${encodeURIComponent(id)}#${keyB64}`,
+      url: `${win.location.origin}${APP_PATH}?s=${encodeURIComponent(id)}#${keyB64}`,
     };
   } catch (e) {
     if (e instanceof Error && e.name === "AbortError") {

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEnvVariableKeys } from "@/hooks/useEnvVariableKeys";
+import { useEnvVariableOptions } from "@/hooks/useEnvVariableOptions";
 import { TOUR_ANCHORS } from "@/lib/tour/tourAnchors";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useTabsStore } from "@/stores/useTabsStore";
@@ -23,7 +23,7 @@ export function GraphQLTabs({ tabId }: GraphQLTabsProps) {
   const { tabs, updateTabState } = useTabsStore();
   const { sslVerify, followRedirects } = useSettingsStore();
   const tab = tabs.find((t) => t.tabId === tabId);
-  const envVariables = useEnvVariableKeys();
+  const envVariables = useEnvVariableOptions();
   const [schemaOpen, setSchemaOpen] = useState(false);
 
   if (!tab || tab.type !== "graphql") return null;

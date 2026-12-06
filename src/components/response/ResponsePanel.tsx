@@ -13,6 +13,7 @@ import {
   Settings2,
   Sparkles,
   Trash2,
+  WrapText,
   X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -367,6 +368,14 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
   );
 
   const { setEnvManagerOpen } = useUIStore();
+  const wordWrap = useUIStore((s) => s.responseWordWrap);
+  const setResponseWordWrap = useUIStore((s) => s.setResponseWordWrap);
+  const hydrateResponsePreferences = useUIStore(
+    (s) => s.hydrateResponsePreferences,
+  );
+  useEffect(() => {
+    hydrateResponsePreferences();
+  }, [hydrateResponsePreferences]);
 
   const { tabs } = useTabsStore();
   const activeTab = tabs.find((t) => t.tabId === tabId);
@@ -863,6 +872,24 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </TooltipIconButton>
+                  {viewMode !== "preview" && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={wordWrap}
+                      onClick={() => setResponseWordWrap(!wordWrap)}
+                      data-testid="response-word-wrap-toggle"
+                      className={cn(
+                        "flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11px] transition-colors duration-150 motion-reduce:transition-none",
+                        wordWrap
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <WrapText className="h-3.5 w-3.5" />
+                      {t("wordWrap")}
+                    </button>
+                  )}
                   <div className="flex items-center rounded-md border border-border bg-background p-0.5">
                     {(["pretty", "raw", "preview"] as ViewMode[]).map(
                       (mode) => (

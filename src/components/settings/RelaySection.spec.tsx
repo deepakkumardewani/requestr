@@ -124,6 +124,7 @@ describe("RelaySection", () => {
     expect(screen.getByTestId("relay-explainer")).toBeInTheDocument();
     expect(screen.getAllByRole("switch")).toHaveLength(2);
     expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByTestId("relay-max-steps-input")).toBeInTheDocument();
     expect(screen.getAllByRole("combobox")).toHaveLength(1);
   });
 
@@ -136,6 +137,28 @@ describe("RelaySection", () => {
 
     expect(useRelayStore.getState().shareValues).toBe(true);
     expect(toggle).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("edits the step cap, clamping on commit and reverting an empty entry", () => {
+    render(<RelaySection />);
+    const input = screen.getByTestId("relay-max-steps-input") as HTMLInputElement;
+    expect(input.value).toBe("40");
+    expect(input).toHaveAttribute("min", "10");
+    expect(input).toHaveAttribute("max", "100");
+
+    fireEvent.change(input, { target: { value: "500" } });
+    fireEvent.blur(input);
+    expect(useRelayStore.getState().maxSteps).toBe(100);
+    expect(localStorage.getItem("rq_relay_max_steps")).toBe("100");
+    expect(input.value).toBe("100");
+
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.blur(input);
+    expect(useRelayStore.getState().maxSteps).toBe(100);
+
+    fireEvent.change(input, { target: { value: "3" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(useRelayStore.getState().maxSteps).toBe(10);
   });
 
   it("shows the stored approval mode with its description", () => {

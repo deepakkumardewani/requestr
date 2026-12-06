@@ -3,6 +3,7 @@ import type {
   StepInputs,
   StepWarning,
 } from "@/lib/chainRunHistory";
+import type { RequestScriptRunner } from "@/lib/requestScripts";
 import type { RequestModel, ResponseData } from "@/types";
 import type {
   AssertionResult,
@@ -120,6 +121,10 @@ export type RunOptions = {
    * `source: "env"` inputs.
    */
   envVars?: Record<string, string>;
+  /** Live reader for the active environment; wins over `envVars` (read via `envVarsOf`). */
+  getEnvVars?: () => Record<string, string>;
+  /** Runs a request node's saved pre/post scripts; absent means scripts are not run. */
+  runScript?: RequestScriptRunner;
   /**
    * Shared value-namespace tier 2 (spec, single definition): extracted-alias
    * values produced by edges, Display blocks, Evaluate `outputAlias`, and
@@ -193,7 +198,12 @@ export type RunChainOptions = {
   envPromotions?: EnvPromotion[];
   onPromoteToEnv?: (envId: string, varName: string, value: string) => void;
   resolveVariables?: (text: string) => string;
+  /** Active environment at run start; superseded by `getEnvVars` when given. */
   envVars?: Record<string, string>;
+  /** Reads the active environment live, so a script's env write reaches every later node. */
+  getEnvVars?: () => Record<string, string>;
+  /** Runs request nodes' saved pre/post scripts (production: `runScriptOnActiveEnv`). */
+  runScript?: RequestScriptRunner;
   /** Nodes dispatched in parallel; defaults to `DEFAULT_CONCURRENCY`. */
   concurrency?: number;
   /** Nesting level of this scheduler run (0 = top level); guards runaway recursion. */

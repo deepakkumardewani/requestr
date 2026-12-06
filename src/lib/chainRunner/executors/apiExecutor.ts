@@ -1,11 +1,28 @@
 import { evaluateAllAssertions } from "@/lib/chainAssertions";
 import type { SerialisedRequest, StepWarning } from "@/lib/chainRunHistory";
-import { compactWarnings, registerEdgeAlias } from "@/lib/chainValueNamespace";
+import {
+  compactWarnings,
+  registerEdgeAlias,
+  resolveInNamespace,
+} from "@/lib/chainValueNamespace";
+import { buildHeaders, type ResolvedRequest } from "@/lib/requestHeaders";
 import { runRequest } from "@/lib/requestRunner";
+import {
+  type PreScriptFields,
+  runPostResponseScript,
+  runPreRequestScript,
+} from "@/lib/requestScripts";
 import { resolveHttpRequestTemplate } from "@/lib/resolveRequest";
+import type { ActiveEnvScriptResult } from "@/lib/scriptEnv";
+import type { RequestModel, ResponseData } from "@/types";
 import { CHAIN_ERROR_CODE, chainError } from "../errorCodes";
 import { serialiseHttpRequest } from "../stepRecording";
-import { ERROR_KIND, type ExecutionContext, type NodeExecutor } from "../types";
+import {
+  ERROR_KIND,
+  type ExecutionContext,
+  type NodeExecutor,
+  type RunOptions,
+} from "../types";
 import {
   applyInjection,
   extractJsonPath,
@@ -13,6 +30,49 @@ import {
   isExtractionEdge,
   recordIfAborted,
 } from "../utils";
+
+/** A script error does not fail the node (manual Send carries on too), but it is never silent. */
+function warnOnScriptError(
+  nodeId: string,
+  result: ActiveEnvScriptResult | null,
+): void {
+  if (!result?.error) return;
+  console.warn("[chain] request script failed", {
+    nodeId,
+    phase: result.error.phase,
+    message: result.error.message,
+  });
+}
+
+function runNodePreScript(
+  options: RunOptions,
+  { nodeId, request }: { nodeId: string; request: RequestModel },
+): PreScriptFields {
+  if (!options.runScript) {
+    return { url: request.url, headers: request.headers, body: request.body };
+  }
+  const { fields, result } = runPreRequestScript({
+    script: request.preScript,
+    request,
+    resolve: (text) => resolveInNamespace(text, options),
+    run: options.runScript,
+  });
+  warnOnScriptError(nodeId, result);
+  return fields;
+}
+
+function runNodePostScript(
+  options: RunOptions,
+  node: { nodeId: string; script: string; response: ResponseData },
+): void {
+  if (!options.runScript) return;
+  const result = runPostResponseScript({
+    script: node.script,
+    response: node.response,
+    run: options.runScript,
+  });
+  warnOnScriptError(node.nodeId, result);
+}
 
 /**
  * Execute an API request node in the chain.
@@ -201,14 +261,20 @@ export const apiExecutor: NodeExecutor = async (context: ExecutionContext) => {
   const assertions = options.nodeAssertions?.[nodeId] ?? [];
 
   try {
+    // Saved pre-request script, same executor as manual Send; its draft is resolved again below.
+    const preFields = runNodePreScript(options, {
+      nodeId,
+      request: mutatedRequest,
+    });
     // Resolve environment variables in the request
     const { resolvedRequest, unresolvedVars } = options.resolveVariables
       ? resolveHttpRequestTemplate(
           {
-            url: mutatedRequest.url,
-            headers: mutatedRequest.headers,
+            url: preFields.url,
+            headers: preFields.headers,
             params: mutatedRequest.params,
-            body: mutatedRequest.body,
+            body: preFields.body,
+            auth: mutatedRequest.auth,
             globalHeaders: [],
             globalBaseUrl: "",
           },
@@ -218,30 +284,38 @@ export const apiExecutor: NodeExecutor = async (context: ExecutionContext) => {
         )
       : {
           resolvedRequest: {
-            url: mutatedRequest.url,
-            headers: mutatedRequest.headers,
-            body: mutatedRequest.body,
+            url: preFields.url,
+            headers: preFields.headers,
+            body: preFields.body,
+            auth: mutatedRequest.auth,
           },
           unresolvedVars: [],
         };
 
-    sentRequest = serialiseHttpRequest({
+    const outgoing: ResolvedRequest = {
       method: mutatedRequest.method,
       url: resolvedRequest.url,
       headers: resolvedRequest.headers,
-      body: resolvedRequest.body?.content,
+      body: resolvedRequest.body,
+      auth: resolvedRequest.auth,
+    };
+    // Record the headers actually sent (auth applied), so the run log and
+    // get_chain_run show whether Authorization went out, not just the raw rows.
+    sentRequest = serialiseHttpRequest({
+      method: outgoing.method,
+      url: outgoing.url,
+      headers: buildHeaders(outgoing),
+      body: outgoing.body?.content,
     });
 
-    const response = await runRequest(
-      {
-        method: mutatedRequest.method,
-        url: resolvedRequest.url,
-        headers: resolvedRequest.headers,
-        body: resolvedRequest.body,
-        auth: mutatedRequest.auth,
-      },
-      options.signal,
-    );
+    const response = await runRequest(outgoing, options.signal);
+
+    // Runs whatever the status, like manual Send; its env writes reach later nodes.
+    runNodePostScript(options, {
+      nodeId,
+      script: mutatedRequest.postScript,
+      response,
+    });
 
     if (!options.signal.aborted) {
       for (const promotion of pendingPromotions) {

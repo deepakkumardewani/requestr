@@ -25,6 +25,7 @@ vi.mock("./CodeEditor", () => ({
 const mockCheckSyntax = vi.fn((_code: string) => ({ ok: true as const }));
 vi.mock("@/lib/scriptLinter", () => ({
   checkSyntax: (code: string) => mockCheckSyntax(code),
+  findMistakenGlobals: () => [],
 }));
 
 const mockAIRun = vi.fn();

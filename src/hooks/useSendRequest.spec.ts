@@ -7,6 +7,11 @@ import {
 } from "@/lib/feedback/feedbackState";
 import { safeStorage } from "@/lib/analytics/dedupe";
 import { resolveHttpRequestTemplate } from "@/lib/resolveRequest";
+import {
+  type ActiveEnvScriptResult,
+  runScriptOnActiveEnv,
+} from "@/lib/scriptEnv";
+import type { ScriptRequestContext } from "@/lib/scriptRunner";
 import * as utils from "@/lib/utils";
 import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
 import { useHistoryStore } from "@/stores/useHistoryStore";
@@ -26,8 +31,6 @@ import { useSendRequest } from "./useSendRequest";
 const mocks = vi.hoisted(() => ({
   runRequest: vi.fn(),
   runGraphQLRequest: vi.fn(),
-  runPreScript: vi.fn(),
-  runPostScript: vi.fn(),
 }));
 
 vi.mock("@/lib/requestRunner", () => ({
@@ -43,10 +46,14 @@ vi.mock("@/lib/resolveRequest", async (importOriginal) => {
   };
 });
 
-vi.mock("@/lib/scriptRunner", () => ({
-  runPreScript: mocks.runPreScript,
-  runPostScript: mocks.runPostScript,
-}));
+// Real executor by default; individual tests stub a result with mockReturnValueOnce.
+vi.mock("@/lib/scriptEnv", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/scriptEnv")>();
+  return {
+    ...actual,
+    runScriptOnActiveEnv: vi.fn(actual.runScriptOnActiveEnv),
+  };
+});
 
 vi.mock("sonner", () => ({
   toast: {
@@ -73,6 +80,26 @@ function sampleResponse(overrides: Partial<ResponseData> = {}): ResponseData {
     url: "https://example.com/final",
     method: "GET",
     timestamp: 1000,
+    ...overrides,
+  };
+}
+
+const runScriptMock = vi.mocked(runScriptOnActiveEnv);
+
+function scriptResult(
+  overrides: Partial<ActiveEnvScriptResult> = {},
+): ActiveEnvScriptResult {
+  return { logs: [], envWrites: [], envWritesDropped: false, ...overrides };
+}
+
+function scriptRequest(
+  overrides: Partial<ScriptRequestContext> = {},
+): ScriptRequestContext {
+  return {
+    url: "https://example.com/path",
+    method: "GET",
+    headers: [],
+    body: { type: "json", content: "{}" },
     ...overrides,
   };
 }
@@ -173,8 +200,6 @@ describe("useSendRequest", () => {
     mocks.runGraphQLRequest.mockResolvedValue(
       sampleResponse({ method: "POST" }),
     );
-    mocks.runPreScript.mockReturnValue({ logs: [] });
-    mocks.runPostScript.mockReturnValue({ logs: [] });
     vi.spyOn(utils, "generateId").mockReturnValue("hist-entry-id");
   });
 
@@ -259,7 +284,7 @@ describe("useSendRequest", () => {
     expect(mocks.runGraphQLRequest).toHaveBeenCalledTimes(1);
     expect(useResponseStore.getState().responses["g2"]).toEqual(gqlResponse);
     expect(useHistoryStore.getState().entries).toHaveLength(0);
-    expect(mocks.runPreScript).not.toHaveBeenCalled();
+    expect(runScriptMock).not.toHaveBeenCalled();
   });
 
   it("resolves the HTTP request template exactly once per send", async () => {
@@ -292,13 +317,18 @@ describe("useSendRequest", () => {
   });
 
   it("runs pre-script overrides and merges logs", async () => {
-    mocks.runPreScript.mockReturnValueOnce({
-      logs: ["pre"],
-      requestOverrides: {
-        url: "https://override.example",
-      },
-    });
-    mocks.runPostScript.mockReturnValueOnce({ logs: ["post"], error: "pe" });
+    runScriptMock.mockReturnValueOnce(
+      scriptResult({
+        logs: ["pre"],
+        request: scriptRequest({ url: "https://override.example" }),
+      }),
+    );
+    runScriptMock.mockReturnValueOnce(
+      scriptResult({
+        logs: ["post"],
+        error: { phase: "post", message: "pe" },
+      }),
+    );
     const res = sampleResponse();
     mocks.runRequest.mockResolvedValueOnce(res);
     useTabsStore.setState({
@@ -323,19 +353,21 @@ describe("useSendRequest", () => {
     expect(useResponseStore.getState().scriptLogs["p1"]).toEqual([
       "pre",
       "post",
+      "[error] pe",
     ]);
   });
 
   it("applies pre-script header and body overrides", async () => {
-    mocks.runPreScript.mockReturnValueOnce({
-      logs: [],
-      requestOverrides: {
-        headers: [
-          { id: "h1", key: "X-Override", value: "yes", enabled: true },
-        ],
-        body: { type: "text", content: "overridden-body" },
-      },
-    });
+    runScriptMock.mockReturnValueOnce(
+      scriptResult({
+        request: scriptRequest({
+          headers: [
+            { id: "h1", key: "X-Override", value: "yes", enabled: true },
+          ],
+          body: { type: "text", content: "overridden-body" },
+        }),
+      }),
+    );
     const res = sampleResponse();
     mocks.runRequest.mockResolvedValueOnce(res);
     useTabsStore.setState({
@@ -356,11 +388,12 @@ describe("useSendRequest", () => {
   });
 
   it("surfaces pre-script errors via toast but continues request", async () => {
-    mocks.runPreScript.mockReturnValueOnce({
-      logs: [],
-      error: "pre-fail",
-      requestOverrides: {},
-    });
+    runScriptMock.mockReturnValueOnce(
+      scriptResult({
+        error: { phase: "pre", message: "pre-fail" },
+        request: scriptRequest(),
+      }),
+    );
     const res = sampleResponse();
     mocks.runRequest.mockResolvedValueOnce(res);
     useTabsStore.setState({
@@ -375,6 +408,170 @@ describe("useSendRequest", () => {
       description: "pre-fail",
     });
     expect(mocks.runRequest).toHaveBeenCalled();
+  });
+
+  it("post script rq.environment.set reaches the active env and the next send's {{VAR}}", async () => {
+    useEnvironmentsStore.setState({
+      environments: [
+        {
+          id: "dev",
+          name: "Dev",
+          variables: [],
+          createdAt: 0,
+          updatedAt: 0,
+        },
+      ],
+      activeEnvId: "dev",
+    });
+    mocks.runRequest.mockResolvedValueOnce(
+      sampleResponse({ body: '{"accessToken":"tok-1"}' }),
+    );
+    useTabsStore.setState({
+      tabs: [
+        httpTab("env1", {
+          postScript:
+            'const d = rq.response.json(); rq.environment.set("ACCESS_TOKEN", d.accessToken);',
+          headers: [
+            {
+              id: "a",
+              key: "Authorization",
+              value: "Bearer {{ACCESS_TOKEN}}",
+              enabled: true,
+            },
+          ],
+        }),
+      ],
+      activeTabId: "env1",
+    });
+    const { result } = renderHook(() => useSendRequest("env1"));
+    await act(async () => {
+      await result.current.send(true);
+    });
+    expect(useEnvironmentsStore.getState().getVariable("ACCESS_TOKEN")).toBe(
+      "tok-1",
+    );
+
+    await act(async () => {
+      await result.current.send();
+    });
+    const second = mocks.runRequest.mock.calls[1]?.[0];
+    expect(second?.headers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ value: "Bearer tok-1" }),
+      ]),
+    );
+  });
+
+  it("post script token reaches the next send's Auth-tab Bearer token", async () => {
+    useEnvironmentsStore.setState({
+      environments: [
+        { id: "dev", name: "Dev", variables: [], createdAt: 0, updatedAt: 0 },
+      ],
+      activeEnvId: "dev",
+    });
+    mocks.runRequest.mockResolvedValueOnce(
+      sampleResponse({ body: '{"accessToken":"tok-2"}' }),
+    );
+    useTabsStore.setState({
+      tabs: [
+        httpTab("auth1", {
+          postScript:
+            'rq.environment.set("ACCESS_TOKEN", rq.response.json().accessToken);',
+          auth: { type: "bearer", token: "{{ACCESS_TOKEN}}" },
+        }),
+      ],
+      activeTabId: "auth1",
+    });
+    const { result } = renderHook(() => useSendRequest("auth1"));
+    await act(async () => {
+      await result.current.send(true);
+    });
+    await act(async () => {
+      await result.current.send();
+    });
+    expect(mocks.runRequest.mock.calls[1]?.[0]?.auth).toEqual({
+      type: "bearer",
+      token: "tok-2",
+    });
+  });
+
+  it("blocks HTTP send when the Auth-tab token has an unresolved {{variable}}", async () => {
+    useTabsStore.setState({
+      tabs: [
+        httpTab("auth2", {
+          auth: { type: "bearer", token: "{{MISSING_TOKEN}}" },
+        }),
+      ],
+      activeTabId: "auth2",
+    });
+    const { result } = renderHook(() => useSendRequest("auth2"));
+    await act(async () => {
+      await result.current.send();
+    });
+    expect(mocks.runRequest).not.toHaveBeenCalled();
+    expect(useResponseStore.getState().unresolvedVars.auth2).toEqual([
+      "MISSING_TOKEN",
+    ]);
+  });
+
+  it("resolves a {{VAR}} the pre-script sets in the same send", async () => {
+    useEnvironmentsStore.setState({
+      environments: [
+        { id: "dev", name: "Dev", variables: [], createdAt: 0, updatedAt: 0 },
+      ],
+      activeEnvId: "dev",
+    });
+    useTabsStore.setState({
+      tabs: [
+        httpTab("same1", {
+          url: "https://example.com/{{SEG}}",
+          preScript: 'rq.environment.set("SEG", "users");',
+        }),
+      ],
+      activeTabId: "same1",
+    });
+    const { result } = renderHook(() => useSendRequest("same1"));
+    await act(async () => {
+      await result.current.send();
+    });
+    expect(mocks.runRequest.mock.calls[0]?.[0]?.url).toBe(
+      "https://example.com/users",
+    );
+  });
+
+  it("warns when a script sets variables with no active environment", async () => {
+    useTabsStore.setState({
+      tabs: [httpTab("noenv", { postScript: 'rq.environment.set("A", "1");' })],
+      activeTabId: "noenv",
+    });
+    const { result } = renderHook(() => useSendRequest("noenv"));
+    await act(async () => {
+      await result.current.send();
+    });
+    expect(toast.warning).toHaveBeenCalledWith(
+      "No active environment",
+      expect.objectContaining({ description: expect.any(String) }),
+    );
+    expect(useResponseStore.getState().scriptLogs["noenv"]).toEqual([
+      "[warn] No active environment — rq.environment.set ignored for: A",
+    ]);
+  });
+
+  it("surfaces the rq hint for a mistaken global in the error toast", async () => {
+    useTabsStore.setState({
+      tabs: [httpTab("hint1", { postScript: "res.json();" })],
+      activeTabId: "hint1",
+    });
+    const { result } = renderHook(() => useSendRequest("hint1"));
+    await act(async () => {
+      await result.current.send();
+    });
+    expect(toast.error).toHaveBeenCalledWith("Post-response script error", {
+      description: "`res` is not defined — use `rq.response`",
+    });
+    expect(useResponseStore.getState().scriptLogs["hint1"]).toEqual([
+      "[error] `res` is not defined — use `rq.response`",
+    ]);
   });
 
   it("handles request failure", async () => {

@@ -372,6 +372,8 @@ async function runIteration(
     resolveSubChainGraph: context.resolveSubChainGraph,
     resolveVariables: withIterationVars(options.resolveVariables, vars),
     envVars: options.envVars,
+    getEnvVars: options.getEnvVars,
+    runScript: options.runScript,
     // Sequential within an iteration — iterations themselves are sequential too.
     concurrency: SEQUENTIAL_CONCURRENCY,
     schedulerDepth: schedulerDepth + 1,

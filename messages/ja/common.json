@@ -32,6 +32,7 @@
   "openedTabs": "開いているタブ · {count}",
   "searchTabs": "タブを検索",
   "showAllTabs": "すべてのタブを表示",
+  "importCurl": "cURLをインポート",
   "copyAsCurl": "cURLとしてコピー",
   "collectionsHistoryWorkspace": "コレクション、履歴、ワークスペース",
   "history": {

@@ -6,12 +6,13 @@ import {
   Braces,
   FileJson,
   FileUp,
+  Globe,
   Moon,
   ScanSearch,
   Terminal,
   Upload,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics/adapter";
 import { bucketCount, type EventMap } from "@/lib/analytics/events";
 import {
+  fetchSpecFromUrl,
+  IMPORT_URL_MAX_SIZE_LABEL,
+  NOT_A_SPEC_MESSAGE,
+} from "@/lib/importFromUrl";
+import {
   IMPORT_FORMAT_LABELS,
   type ImportScanResult,
   type ImportScanSuccess,
@@ -37,6 +43,7 @@ import {
 import { generateId } from "@/lib/utils";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useTabsStore } from "@/stores/useTabsStore";
+import { UrlImportTab } from "./UrlImportTab";
 
 type ImportDialogProps = {
   open: boolean;
@@ -56,7 +63,7 @@ const IMPORT_SOURCE_BY_FORMAT: Readonly<
   curl: "curl",
 };
 
-type InputTab = "file" | "curl";
+type InputTab = "file" | "url" | "curl";
 type DialogStep = "input" | "review";
 type ScanState = "idle" | "scanning";
 
@@ -74,10 +81,16 @@ function resetInputState() {
     inputTab: "file" as InputTab,
     pendingFile: null as { name: string; text: string } | null,
     curlInput: "",
+    urlInput: "",
     scanState: "idle" as ScanState,
     scanError: null as string | null,
     scanResult: null as ImportScanSuccess | null,
   };
+}
+
+function scanButtonLabel(scanState: ScanState, isFetchingUrl: boolean) {
+  if (isFetchingUrl) return "Fetching…";
+  return scanState === "scanning" ? "Scanning…" : "Scan";
 }
 
 function SupportedFormats() {
@@ -112,7 +125,7 @@ function TrustWarning() {
         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
         aria-hidden
       />
-      Only import files and commands from a source you trust.
+      Only import files, links and commands from a source you trust.
     </p>
   );
 }
@@ -176,12 +189,21 @@ function ImportReviewSummary({ scan }: { scan: ImportScanSuccess }) {
 export function ImportDialog({ open, onClose }: ImportDialogProps) {
   const [state, setState] = useState(resetInputState);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const urlFetchRef = useRef<AbortController | null>(null);
 
   const { createCollection, addRequest, importParsedPostmanCollection } =
     useCollectionsStore();
   const openTab = useTabsStore((s) => s.openTab);
 
+  function cancelUrlFetch() {
+    urlFetchRef.current?.abort();
+    urlFetchRef.current = null;
+  }
+
+  useEffect(() => cancelUrlFetch, []);
+
   function handleClose() {
+    cancelUrlFetch();
     setState(resetInputState());
     onClose();
   }
@@ -233,7 +255,51 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
     }));
   }
 
+  function failScan(error: string) {
+    setState((prev) => ({ ...prev, scanState: "idle", scanError: error }));
+  }
+
+  async function scanUrl(url: string) {
+    cancelUrlFetch();
+    const controller = new AbortController();
+    urlFetchRef.current = controller;
+    setState((prev) => ({ ...prev, scanState: "scanning", scanError: null }));
+    try {
+      const fetched = await fetchSpecFromUrl(url, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!fetched.ok) {
+        failScan(fetched.error);
+        return;
+      }
+      runScan(() => {
+        const result = scanFileContent(fetched.text, fetched.fileName);
+        return result.ok ? result : { ok: false, error: NOT_A_SPEC_MESSAGE };
+      });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error("[ImportDialog] URL import request failed", { url, error });
+      failScan(
+        "Couldn't reach the import service. Check your connection and try again.",
+      );
+    } finally {
+      if (urlFetchRef.current === controller) urlFetchRef.current = null;
+    }
+  }
+
   function handleScan() {
+    if (state.scanState === "scanning") return;
+    if (state.inputTab === "url") {
+      if (!state.urlInput.trim()) {
+        setState((prev) => ({
+          ...prev,
+          scanError: "Paste a link to an API spec to scan.",
+        }));
+        return;
+      }
+      void scanUrl(state.urlInput);
+      return;
+    }
+
     if (state.inputTab === "file") {
       const file = state.pendingFile;
       if (!file) {
@@ -317,7 +383,10 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
   const canScan =
     state.scanState !== "scanning" &&
     ((state.inputTab === "file" && state.pendingFile !== null) ||
+      (state.inputTab === "url" && state.urlInput.trim().length > 0) ||
       (state.inputTab === "curl" && state.curlInput.trim().length > 0));
+  const isFetchingUrl =
+    state.inputTab === "url" && state.scanState === "scanning";
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
@@ -329,7 +398,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
           <DialogDescription>
             {state.step === "review"
               ? "Confirm what will be imported into your workspace."
-              : "Scan a file or pasted content before importing."}
+              : "Scan a file, link or pasted content before importing."}
           </DialogDescription>
         </DialogHeader>
 
@@ -342,18 +411,24 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
           <div className="flex flex-col gap-4 min-h-0">
             <Tabs
               value={state.inputTab}
-              onValueChange={(value) =>
+              onValueChange={(value) => {
+                cancelUrlFetch();
                 setState((prev) => ({
                   ...prev,
                   inputTab: value as InputTab,
+                  scanState: "idle",
                   scanError: null,
-                }))
-              }
+                }));
+              }}
             >
               <TabsList className="w-full">
                 <TabsTrigger value="file" className="flex-1 gap-1.5">
                   <Upload className="h-3.5 w-3.5" />
                   File
+                </TabsTrigger>
+                <TabsTrigger value="url" className="flex-1 gap-1.5">
+                  <Globe className="h-3.5 w-3.5" />
+                  URL
                 </TabsTrigger>
                 <TabsTrigger value="curl" className="flex-1 gap-1.5">
                   <Terminal className="h-3.5 w-3.5" />
@@ -432,6 +507,18 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                 </div>
               </TabsContent>
 
+              <TabsContent value="url" className="mt-3">
+                <UrlImportTab
+                  value={state.urlInput}
+                  isFetching={isFetchingUrl}
+                  maxSizeLabel={IMPORT_URL_MAX_SIZE_LABEL}
+                  onChange={(urlInput) =>
+                    setState((prev) => ({ ...prev, urlInput, scanError: null }))
+                  }
+                  onSubmit={handleScan}
+                />
+              </TabsContent>
+
               <TabsContent value="curl" className="mt-3 space-y-2">
                 <Textarea
                   className="min-h-[180px] font-mono text-xs resize-none break-all"
@@ -449,7 +536,10 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
             </Tabs>
 
             {state.scanError && (
-              <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200"
+              >
                 {state.scanError}
               </p>
             )}
@@ -489,7 +579,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                 onClick={handleScan}
               >
                 <ScanSearch className="h-3.5 w-3.5" />
-                {state.scanState === "scanning" ? "Scanning…" : "Scan"}
+                {scanButtonLabel(state.scanState, isFetchingUrl)}
               </Button>
             </>
           )}

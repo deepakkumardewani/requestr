@@ -28,7 +28,7 @@ const horizontalOverflow = (page: Page) =>
   );
 
 test.describe("Import dialog @qa", () => {
-  test("@high Import dialog opens, shows Scan and Cancel, File and cURL tabs, trust warning, format chips; keyboard-operable", async ({
+  test("@high Import dialog opens, shows Scan and Cancel, File, URL and cURL tabs, trust warning, format chips; keyboard-operable", async ({
     page,
     snap,
   }) => {
@@ -38,9 +38,10 @@ test.describe("Import dialog @qa", () => {
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Scan" })).toBeDisabled();
     await expect(dialog.getByRole("tab", { name: "File" })).toBeVisible();
+    await expect(dialog.getByRole("tab", { name: "URL", exact: true })).toBeVisible();
     await expect(dialog.getByRole("tab", { name: "cURL" })).toBeVisible();
     await expect(
-      dialog.getByText("Only import files and commands from a source you trust."),
+      dialog.getByText("Only import files, links and commands from a source you trust."),
     ).toBeVisible();
     await expect(dialog.getByText("Supported formats")).toBeVisible();
     for (const label of FORMATS) {
@@ -49,7 +50,10 @@ test.describe("Import dialog @qa", () => {
     await snap("01-dialog-desktop");
 
     // Arrow keys move between tabs and Enter selects; the cURL tab shows the textarea.
+    // Tab order is File, URL, cURL.
     await dialog.getByRole("tab", { name: "File" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("tab", { name: "URL", exact: true })).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(dialog.getByRole("tab", { name: "cURL" })).toBeFocused();
     await page.keyboard.press("Enter");

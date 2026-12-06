@@ -1,3 +1,4 @@
+import { buildHeaders } from "@/lib/requestHeaders";
 import { buildFinalUrl } from "@/lib/utils";
 import type {
   AuthConfig,
@@ -81,32 +82,9 @@ export { generateCurl } from "@/lib/curlGenerator";
 // Helpers shared across generators
 // ---------------------------------------------------------------------------
 
+/** Same header map the request runner sends, so generated code matches the wire. */
 function buildHeadersObject(tab: HttpTab): Record<string, string> {
-  const headers: Record<string, string> = {};
-
-  if (tab.auth.type === "bearer") {
-    headers.Authorization = `Bearer ${tab.auth.token}`;
-  } else if (tab.auth.type === "basic") {
-    const encoded = btoa(`${tab.auth.username}:${tab.auth.password}`);
-    headers.Authorization = `Basic ${encoded}`;
-  } else if (tab.auth.type === "api-key" && tab.auth.addTo === "header") {
-    headers[tab.auth.key] = tab.auth.value;
-  }
-
-  for (const h of tab.headers.filter((h) => h.enabled && h.key)) {
-    headers[h.key] = h.value;
-  }
-
-  // Auto content-type for body types that need it
-  if (tab.body.type === "json" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/json";
-  } else if (tab.body.type === "urlencoded" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/x-www-form-urlencoded";
-  } else if (tab.body.type === "xml" && !headers["Content-Type"]) {
-    headers["Content-Type"] = "application/xml";
-  }
-
-  return headers;
+  return buildHeaders(tab);
 }
 
 function buildBodyString(tab: HttpTab): string | null {

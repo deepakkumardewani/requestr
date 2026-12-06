@@ -22,7 +22,12 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { track } from "@/lib/analytics/adapter";
-import { RELAY_WORKSPACE_ID } from "@/lib/relay/constants";
+import {
+  RELAY_DEFAULT_MAX_STEPS,
+  RELAY_MAX_MAX_STEPS,
+  RELAY_MIN_MAX_STEPS,
+  RELAY_WORKSPACE_ID,
+} from "@/lib/relay/constants";
 import {
   getPermissionOption,
   isRelayPermissionMode,
@@ -31,6 +36,7 @@ import {
 import { clearAll } from "@/lib/relay/threadDb";
 import { useRelayPermissionStore } from "@/stores/useRelayPermissionStore";
 import { useRelayStore } from "@/stores/useRelayStore";
+import { RelayMaxStepsInput } from "./RelayMaxStepsInput";
 
 const EXPLAINER_ITEMS = ["sees", "hidden", "stored"] as const;
 
@@ -62,6 +68,8 @@ export function RelaySection() {
   const shareValues = useRelayStore((s) => s.shareValues);
   const setEnabled = useRelayStore((s) => s.setEnabled);
   const setShareValues = useRelayStore((s) => s.setShareValues);
+  const maxSteps = useRelayStore((s) => s.maxSteps);
+  const setMaxSteps = useRelayStore((s) => s.setMaxSteps);
   const permissionMode = useRelayPermissionStore((s) => s.mode);
   const setPermissionMode = useRelayPermissionStore((s) => s.setMode);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -161,6 +169,23 @@ export function RelaySection() {
             checked={shareValues}
             disabled={!enabled}
             onCheckedChange={setShareValues}
+          />
+        </SettingRow>
+
+        <SettingRow
+          id="relay-max-steps"
+          label={t("maxSteps.label")}
+          description={t("maxSteps.description", {
+            min: RELAY_MIN_MAX_STEPS,
+            max: RELAY_MAX_MAX_STEPS,
+            default: RELAY_DEFAULT_MAX_STEPS,
+          })}
+        >
+          <RelayMaxStepsInput
+            id="relay-max-steps"
+            value={maxSteps}
+            disabled={!enabled}
+            onCommit={setMaxSteps}
           />
         </SettingRow>
 

@@ -1,5 +1,10 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import {
+  dropQueryKeys,
+  parseQueryPairs,
+  serializeDisplayQuery,
+} from "@/lib/queryString";
 import type { KVPair } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -41,38 +46,49 @@ export function parsePathParams(url: string): string[] {
 export function parseQueryString(
   url: string,
 ): Array<{ key: string; value: string }> {
-  try {
-    const u = new URL(
-      url.includes("://") ? url : `https://placeholder.com/${url}`,
-    );
-    return Array.from(u.searchParams.entries()).map(([key, value]) => ({
-      key,
-      value,
-    }));
-  } catch {
-    return [];
-  }
+  return parseQueryPairs(url);
+}
+
+type UrlParamRow = {
+  key: string;
+  value: string;
+  enabled: boolean;
+  type?: "query" | "path";
+};
+
+/**
+ * Removes the URL's query segments whose key belongs to a query param row
+ * (enabled or not). Those segments only mirror the params table for display;
+ * the rows are the source of truth, so keeping both would duplicate them.
+ * Call on the TEMPLATE url before `{{VAR}}` resolution so a resolved value
+ * containing `&` or `=` cannot leak extra segments.
+ */
+export function stripRowOwnedQuery(url: string, params: UrlParamRow[]): string {
+  const queryStart = url.indexOf("?");
+  if (queryStart === -1) return url;
+  const rowOwnedKeys = new Set(
+    params.filter((p) => p.type !== "path" && p.key).map((p) => p.key),
+  );
+  const keptQuery = dropQueryKeys(url.slice(queryStart + 1), rowOwnedKeys);
+  const base = url.slice(0, queryStart);
+  return keptQuery ? `${base}?${keptQuery}` : base;
 }
 
 /**
  * Builds the final URL for sending/curl by substituting path params and appending query params.
  * Path params replace :paramName in the URL path; query params are appended after ?.
  */
-export function buildFinalUrl(
-  url: string,
-  params: Array<{
-    key: string;
-    value: string;
-    enabled: boolean;
-    type?: "query" | "path";
-  }>,
-): string {
+export function buildFinalUrl(url: string, params: UrlParamRow[]): string {
   const enabled = params.filter((p) => p.enabled && p.key);
   const pathParams = enabled.filter((p) => p.type === "path");
   const queryParams = enabled.filter((p) => p.type !== "path");
 
-  const [pathPart, existingQuery] = url.split("?");
-  let finalUrl = pathPart ?? url;
+  const strippedUrl = stripRowOwnedQuery(url, params);
+  const queryStart = strippedUrl.indexOf("?");
+  let finalUrl =
+    queryStart === -1 ? strippedUrl : strippedUrl.slice(0, queryStart);
+  const existingQuery =
+    queryStart === -1 ? "" : strippedUrl.slice(queryStart + 1);
 
   for (const p of pathParams) {
     finalUrl = finalUrl.replace(`:${p.key}`, encodeURIComponent(p.value));
@@ -136,10 +152,7 @@ export function buildUrlWithParams(
 
   try {
     const urlWithoutQuery = baseUrl.split("?")[0];
-    const queryString = enabledParams
-      .map((p) => `${encodeURIComponent(p.key)}=${encodeURIComponent(p.value)}`)
-      .join("&");
-    return `${urlWithoutQuery}?${queryString}`;
+    return `${urlWithoutQuery}?${serializeDisplayQuery(enabledParams)}`;
   } catch {
     return baseUrl;
   }

@@ -41,6 +41,8 @@ export type ValueNamespace = {
   aliasValues?: Record<string, string>;
   /** Tier 3 — environment variables, as a flat object for JS-consumption contexts. */
   envVars?: Record<string, string>;
+  /** Tier 3, read live: wins over `envVars` so a script's env write reaches later nodes. */
+  getEnvVars?: () => Record<string, string>;
   /** Tier 3 — environment variables, as a resolver for `{{name}}` template text. */
   resolveVariables?: (text: string) => string;
 };
@@ -77,9 +79,19 @@ export function resolveInNamespace(
  * reproduces the same first-hit-wins precedence as `resolveInNamespace`.
  */
 export function buildNamespaceObject(
-  ns: Pick<ValueNamespace, "chainInputs" | "aliasValues" | "envVars">,
+  ns: Pick<
+    ValueNamespace,
+    "chainInputs" | "aliasValues" | "envVars" | "getEnvVars"
+  >,
 ): Record<string, string> {
-  return { ...ns.envVars, ...ns.aliasValues, ...ns.chainInputs };
+  return { ...envVarsOf(ns), ...ns.aliasValues, ...ns.chainInputs };
+}
+
+/** The environment tier as it is right now: the live reader when given, else the run-start snapshot. */
+export function envVarsOf(
+  ns: Pick<ValueNamespace, "envVars" | "getEnvVars">,
+): Record<string, string> | undefined {
+  return ns.getEnvVars ? ns.getEnvVars() : ns.envVars;
 }
 
 /** Identifies what publishes a name into the shared namespace. */

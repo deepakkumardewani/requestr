@@ -52,5 +52,27 @@
     "empty": "Aucune sortie console"
   },
   "truncated": "Réponse tronquée à {size}. Télécharger la réponse complète",
-  "downloadFull": "Télécharger la réponse complète"
+  "downloadFull": "Télécharger la réponse complète",
+  "wordWrap": "Retour à la ligne",
+  "valueMenu": {
+    "copyValue": "Copier la valeur",
+    "copyPath": "Copier le chemin",
+    "setEnv": "Définir comme variable d'environnement…",
+    "valueCopied": "Valeur copiée",
+    "pathCopied": "Chemin copié"
+  },
+  "envVar": {
+    "title": "Définir comme variable d'environnement",
+    "description": "Enregistrer la valeur de {path} dans un environnement.",
+    "name": "Nom de la variable",
+    "environment": "Environnement",
+    "active": "{name} (actif)",
+    "secret": "Traiter comme secret",
+    "overwrite": "{name} existe déjà dans {env}. L'enregistrement écrasera sa valeur actuelle.",
+    "noEnvironments": "Aucun environnement pour l'instant. Créez-en un depuis le gestionnaire d'environnements.",
+    "invalidName": "Utilisez uniquement lettres, chiffres, points et underscores.",
+    "save": "Enregistrer la variable",
+    "cancel": "Annuler",
+    "saved": "{name} enregistré dans {env}"
+  }
 }

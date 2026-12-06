@@ -252,6 +252,8 @@ async function runNestedChain(context: SubchainExecutorContext) {
     evaluateNodes: chain.evaluateNodes,
     validateNodes: chain.validateNodes,
     envVars: options.envVars,
+    getEnvVars: options.getEnvVars,
+    runScript: options.runScript,
     mergeNodes: chain.mergeNodes,
     concurrency: SEQUENTIAL_CONCURRENCY,
     schedulerDepth: schedulerDepth + 1,

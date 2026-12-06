@@ -3,6 +3,12 @@ import {
   DEFAULT_REQUEST_TIMEOUT_MS,
   MAX_PROXY_RESPONSE_BYTES,
 } from "@/lib/constants";
+import { SsrfRejection } from "@/lib/server/ssrfGuard";
+import {
+  assertPublicTarget,
+  fetchFollowingGuardedRedirects,
+  isPrivateNetworkGuardEnabled,
+} from "./proxyGuard";
 
 type ProxyRequest = {
   url: string;
@@ -39,9 +45,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
-  // Validate URL
+  let targetUrl: URL;
   try {
-    new URL(url);
+    targetUrl = new URL(url);
   } catch {
     return NextResponse.json(
       { error: `Invalid URL: "${url}"`, code: "INVALID_URL" },
@@ -50,20 +56,27 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   try {
+    const guardEnabled = isPrivateNetworkGuardEnabled();
+    // Checked before t0 so DNS vetting doesn't skew the reported timings.
+    if (guardEnabled) await assertPublicTarget(targetUrl);
     const t0 = performance.now();
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const init: RequestInit = {
+      method: method.toUpperCase(),
+      headers,
+      body: body ?? undefined,
+      redirect: followRedirects ? "follow" : "manual",
+      signal: controller.signal,
+    };
 
     let upstream: Response;
     try {
-      upstream = await fetch(url, {
-        method: method.toUpperCase(),
-        headers,
-        body: body ?? undefined,
-        redirect: followRedirects ? "follow" : "manual",
-        signal: controller.signal,
-      });
+      upstream =
+        guardEnabled && followRedirects
+          ? await fetchFollowingGuardedRedirects(targetUrl, init)
+          : await fetch(url, init);
     } finally {
       clearTimeout(timeoutId);
     }
@@ -124,6 +137,12 @@ export async function POST(req: Request): Promise<NextResponse> {
       },
     );
   } catch (cause) {
+    if (cause instanceof SsrfRejection) {
+      return NextResponse.json(
+        { error: cause.message, code: cause.code },
+        { status: cause.code === "BLOCKED_HOST" ? 403 : 400 },
+      );
+    }
     if (cause instanceof Error && cause.name === "AbortError") {
       return NextResponse.json(
         {

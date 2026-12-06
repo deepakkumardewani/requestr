@@ -78,7 +78,7 @@ describe("createShareLink", () => {
       throw new Error("expected success");
     }
     expect(out.url).toMatch(
-      /^https:\/\/app\.test\/\?s=Xy7k2m9a#[A-Za-z0-9+/=]+$/,
+      /^https:\/\/app\.test\/app\?s=Xy7k2m9a#[A-Za-z0-9+/=]+$/,
     );
     expect(post).toHaveBeenCalledWith(
       "/api/share",

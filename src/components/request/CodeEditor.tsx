@@ -1,19 +1,36 @@
 "use client";
 
 import type {
+  Completion,
   CompletionContext,
   CompletionResult,
 } from "@codemirror/autocomplete";
-import { autocompletion, startCompletion } from "@codemirror/autocomplete";
+import {
+  acceptCompletion,
+  autocompletion,
+  pickedCompletion,
+  startCompletion,
+} from "@codemirror/autocomplete";
 import { StreamLanguage } from "@codemirror/language";
+import { type Diagnostic, linter } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
 import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { placeholder as cmPlaceholder, EditorView } from "@codemirror/view";
+import {
+  placeholder as cmPlaceholder,
+  EditorView,
+  keymap,
+} from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { useTheme } from "next-themes";
 import type { MutableRefObject } from "react";
 import { useEffect, useRef } from "react";
+import {
+  type EnvOption,
+  filterEnvOptions,
+  findEnvTrigger,
+  replaceableTailLength,
+} from "@/lib/envAutocomplete";
 import {
   buildStructurePathCompletionOptions,
   getStructureCompletionRange,
@@ -38,7 +55,8 @@ type CodeEditorProps = {
   onChange?: (value: string) => void;
   readOnly?: boolean;
   className?: string;
-  envVariables?: string[];
+  /** `{{VAR}}` completion options; see `useEnvVariableOptions`. */
+  envVariables?: EnvOption[];
   placeholder?: string;
   /**
    * Parent-owned ref; update `.current` without passing new props to refresh completions.
@@ -50,7 +68,39 @@ type CodeEditorProps = {
    * selection (or insert point) with pretty-printed JSON.
    */
   jsonAutoFormatOnPaste?: boolean;
+  /** Inline warnings with an optional quick fix. Read once when the editor is created. */
+  lintHints?: (doc: string) => EditorLintHint[];
+  /** Wraps long lines instead of scrolling horizontally. Can change while mounted. */
+  lineWrapping?: boolean;
+  /** Extra CodeMirror extensions. Read once when the editor is created, so keep them stable. */
+  extensions?: Extension;
 };
+
+export type EditorLintHint = {
+  from: number;
+  to: number;
+  message: string;
+  fix?: { label: string; insert: string };
+};
+
+function toDiagnostic(hint: EditorLintHint): Diagnostic {
+  const { fix } = hint;
+  return {
+    from: hint.from,
+    to: hint.to,
+    severity: "warning",
+    message: hint.message,
+    actions: fix
+      ? [
+          {
+            name: fix.label,
+            apply: (view, from, to) =>
+              view.dispatch({ changes: { from, to, insert: fix.insert } }),
+          },
+        ]
+      : undefined,
+  };
+}
 
 export type {
   StructureCompletionMode,
@@ -62,6 +112,79 @@ export type {
  * but turned off until we ship it. Set to `true` to enable without further code changes.
  */
 const ENABLE_STRUCTURE_COMPLETION = false;
+
+/** Longest text after the caret that can be a name tail plus `}}`. */
+const ENV_TAIL_LOOKAHEAD = 256;
+
+/** Accepts `name}}`, swallowing any auto-closed `}}` / name tail after the caret. */
+function applyEnvOption(
+  view: EditorView,
+  completion: Completion,
+  from: number,
+  to: number,
+): void {
+  const after = view.state.doc.sliceString(to, to + ENV_TAIL_LOOKAHEAD);
+  const insert = `${completion.label}}}`;
+  view.dispatch({
+    changes: { from, to: to + replaceableTailLength(after), insert },
+    selection: { anchor: from + insert.length },
+    annotations: pickedCompletion.of(completion),
+  });
+}
+
+/** `{{VAR}}` completions from the shared env autocomplete core. */
+function envCompletionResult(
+  context: CompletionContext,
+  options: EnvOption[],
+): CompletionResult | null {
+  if (options.length === 0) return null;
+  const line = context.state.doc.lineAt(context.pos);
+  const trigger = findEnvTrigger(line.text, context.pos - line.from);
+  if (!trigger) return null;
+  const matches = filterEnvOptions(options, trigger.prefix);
+  if (matches.length === 0) return null;
+  return {
+    from: line.from + trigger.from,
+    options: matches.map((option) => ({
+      label: option.key,
+      detail: option.preview,
+      apply: applyEnvOption,
+    })),
+    validFor: /^[\w.]*$/,
+  };
+}
+
+/** Completion popup styled like the app's popovers (matches `EnvSuggestionList`). */
+const completionTooltipTheme = EditorView.theme({
+  ".cm-tooltip.cm-tooltip-autocomplete": {
+    backgroundColor: "var(--popover)",
+    color: "var(--popover-foreground)",
+    border: "none",
+    borderRadius: "var(--radius-lg, 8px)",
+    boxShadow:
+      "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent), 0 4px 12px rgb(0 0 0 / 0.12)",
+    padding: "4px",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul": {
+    fontFamily: "var(--font-geist-mono, monospace)",
+    fontSize: "12px",
+    maxHeight: "14rem",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li": {
+    borderRadius: "6px",
+    padding: "4px 8px",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "var(--accent)",
+    color: "var(--accent-foreground)",
+  },
+  ".cm-completionDetail": {
+    marginLeft: "12px",
+    fontStyle: "normal",
+    color: "var(--muted-foreground)",
+  },
+  ".cm-completionIcon": { display: "none" },
+});
 
 /** Light theme aligned with app `card` / `foreground` tokens */
 const lightEditorTheme = EditorView.theme({
@@ -142,6 +265,9 @@ export default function CodeEditor({
   placeholder,
   structureCompletionRef: structureCompletionRefProp,
   jsonAutoFormatOnPaste = false,
+  lintHints,
+  lineWrapping = false,
+  extensions: extraExtensions,
 }: CodeEditorProps) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
@@ -157,6 +283,16 @@ export default function CodeEditor({
   if (!placeholderCompartmentRef.current) {
     placeholderCompartmentRef.current = new Compartment();
   }
+
+  const wrapCompartmentRef = useRef<Compartment | null>(null);
+  if (!wrapCompartmentRef.current) {
+    wrapCompartmentRef.current = new Compartment();
+  }
+  const lineWrappingRef = useRef(lineWrapping);
+  lineWrappingRef.current = lineWrapping;
+
+  const extraExtensionsRef = useRef(extraExtensions);
+  extraExtensionsRef.current = extraExtensions;
 
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -175,6 +311,9 @@ export default function CodeEditor({
   const jsonAutoFormatOnPasteRef = useRef(jsonAutoFormatOnPaste);
   jsonAutoFormatOnPasteRef.current = jsonAutoFormatOnPaste;
 
+  const lintHintsRef = useRef(lintHints);
+  lintHintsRef.current = lintHints;
+
   useEffect(() => {
     const parent = containerRef.current;
     if (!parent) return;
@@ -182,31 +321,12 @@ export default function CodeEditor({
     let cancelled = false;
     const themeCompartment = themeCompartmentRef.current;
     const placeholderCompartment = placeholderCompartmentRef.current;
+    const wrapCompartment = wrapCompartmentRef.current;
 
     function envCompletionSource(
       context: CompletionContext,
     ): CompletionResult | null {
-      const variables = envVariablesRef.current;
-      if (variables.length === 0) return null;
-
-      const match = context.matchBefore(/\{\{[\w.]*/);
-      if (!match) return null;
-
-      const prefix = match.text.slice(2);
-      const filtered = variables.filter((v) =>
-        v.toLowerCase().startsWith(prefix.toLowerCase()),
-      );
-      if (filtered.length === 0) return null;
-
-      return {
-        from: match.from + 2,
-        options: filtered.map((name) => ({
-          label: name,
-          apply: `${name}}}`,
-          detail: "env variable",
-        })),
-        validFor: /^[\w.]*$/,
-      };
+      return envCompletionResult(context, envVariablesRef.current);
     }
 
     function structureCompletionSource(
@@ -244,7 +364,8 @@ export default function CodeEditor({
         cancelled ||
         !containerRef.current ||
         !themeCompartment ||
-        !placeholderCompartment
+        !placeholderCompartment ||
+        !wrapCompartment
       ) {
         return;
       }
@@ -288,6 +409,16 @@ export default function CodeEditor({
             activateOnTyping: true,
           }),
         ),
+        // Tab accepts like Enter; falls through to indentation when nothing is open.
+        Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
+        completionTooltipTheme,
+        lintHintsRef.current
+          ? linter((lintView) =>
+              (lintHintsRef.current?.(lintView.state.doc.toString()) ?? []).map(
+                toDiagnostic,
+              ),
+            )
+          : [],
         EditorView.theme({
           "&": { height: "100%", fontSize: "14px" },
           ".cm-scroller": {
@@ -296,6 +427,10 @@ export default function CodeEditor({
           },
         }),
         EditorState.readOnly.of(readOnly),
+        wrapCompartment.of(
+          lineWrappingRef.current ? EditorView.lineWrapping : [],
+        ),
+        extraExtensionsRef.current ?? [],
         placeholderCompartment.of(
           placeholder ? cmPlaceholder(placeholder) : [],
         ),
@@ -339,6 +474,15 @@ export default function CodeEditor({
       effects: comp.reconfigure(themeExtension(isDark)),
     });
   }, [isDark]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    const comp = wrapCompartmentRef.current;
+    if (!view || !comp) return;
+    view.dispatch({
+      effects: comp.reconfigure(lineWrapping ? EditorView.lineWrapping : []),
+    });
+  }, [lineWrapping]);
 
   useEffect(() => {
     const view = viewRef.current;

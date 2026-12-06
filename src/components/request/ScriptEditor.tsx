@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAI } from "@/hooks/useAI";
-import { useEnvVariableKeys } from "@/hooks/useEnvVariableKeys";
-import { checkSyntax } from "@/lib/scriptLinter";
+import { useEnvVariableOptions } from "@/hooks/useEnvVariableOptions";
+import { checkSyntax, findMistakenGlobals } from "@/lib/scriptLinter";
 import { useResponseStore } from "@/stores/useResponseStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 
@@ -32,6 +32,12 @@ type ScriptEditorProps = {
 };
 
 type ScriptResponse = { status: number; body: string } | null | undefined;
+
+// Empty-editor help: the `rq` API surface (`requestly.*` still works as an alias).
+const PRE_SCRIPT_PLACEHOLDER =
+  '// rq.request.url.get() / .set(url), rq.request.method\n// rq.request.headers.get(name) / .set(name, value) / .delete(name)\n// rq.request.body.get() / .set(text)\n// rq.environment.get("KEY") / .set("KEY", value)';
+const POST_SCRIPT_PLACEHOLDER =
+  '// rq.response.status, rq.response.headers.get(name)\n// rq.response.text(), rq.response.json()\n// rq.environment.get("KEY") / .set("KEY", value)';
 
 function parseTopLevelKeys(body: string): string[] {
   try {
@@ -53,7 +59,7 @@ function postScriptContext(response: ScriptResponse) {
 export function ScriptEditor({ tabId }: ScriptEditorProps) {
   const { tabs, updateTabState } = useTabsStore();
   const tab = tabs.find((t) => t.tabId === tabId);
-  const envVariables = useEnvVariableKeys();
+  const envVariables = useEnvVariableOptions();
   const response = useResponseStore((s) => s.responses[tabId]);
 
   const [activeScript, setActiveScript] = useState<"pre" | "post">("pre");
@@ -276,6 +282,8 @@ export function ScriptEditor({ tabId }: ScriptEditorProps) {
                 setLintStatus({ state: "idle" });
               }}
               envVariables={envVariables}
+              placeholder={PRE_SCRIPT_PLACEHOLDER}
+              lintHints={findMistakenGlobals}
             />
           </div>
         </TabsContent>
@@ -290,6 +298,8 @@ export function ScriptEditor({ tabId }: ScriptEditorProps) {
                 setLintStatus({ state: "idle" });
               }}
               envVariables={envVariables}
+              placeholder={POST_SCRIPT_PLACEHOLDER}
+              lintHints={findMistakenGlobals}
             />
           </div>
         </TabsContent>

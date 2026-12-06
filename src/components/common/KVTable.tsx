@@ -5,14 +5,12 @@ import { memo, useRef, useState } from "react";
 import { EnvAutocompleteInput } from "@/components/common/EnvAutocompleteInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { isSensitiveHeaderKey } from "@/lib/constants";
+import { isSensitiveHeaderKey, SECRET_VALUE_MASK } from "@/lib/constants";
 import { generateId } from "@/lib/utils";
 import type { KVPair } from "@/types";
 
 const VALUE_INPUT_CLASS =
   "h-9 border-0 bg-transparent px-1 shadow-none focus-visible:ring-1";
-
-const MASK_DISPLAY = "••••••••";
 
 /**
  * Disambiguates test ids across editors that mount simultaneously (e.g. tab
@@ -220,7 +218,7 @@ export const KVTable = memo(function KVTable({
                   className={`h-9 border-0 bg-transparent px-1 text-xs shadow-none ${
                     !row.enabled ? "opacity-40" : ""
                   }`}
-                  value={MASK_DISPLAY}
+                  value={SECRET_VALUE_MASK}
                 />
               ) : (
                 <EnvAutocompleteInput

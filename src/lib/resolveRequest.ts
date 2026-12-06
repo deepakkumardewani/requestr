@@ -1,12 +1,51 @@
 import { resolveInNamespace } from "@/lib/chainValueNamespace";
+import { resolveUrlTemplate } from "@/lib/queryString";
 import {
   buildFinalUrl,
   mergeKvHeaders,
   prependGlobalBaseUrl,
+  stripRowOwnedQuery,
 } from "@/lib/utils";
-import type { BodyConfig, KVPair, RequestModel } from "@/types";
+import type { AuthConfig, BodyConfig, KVPair, RequestModel } from "@/types";
 
 const UNRESOLVED_VAR_REGEX = /\{\{(\w+)\}\}/g;
+
+const NO_AUTH: AuthConfig = { type: "none" };
+
+/** Resolves `{{var}}` in every user-entered auth field (token, credentials, api key). */
+export function resolveAuthConfig(
+  auth: AuthConfig,
+  resolve: (text: string) => string,
+): AuthConfig {
+  switch (auth.type) {
+    case "none":
+      return auth;
+    case "bearer":
+      return { ...auth, token: resolve(auth.token) };
+    case "basic":
+      return {
+        ...auth,
+        username: resolve(auth.username),
+        password: resolve(auth.password),
+      };
+    case "api-key":
+      return { ...auth, key: resolve(auth.key), value: resolve(auth.value) };
+  }
+}
+
+/** The auth fields that can carry `{{var}}` placeholders. */
+function authTexts(auth: AuthConfig): string[] {
+  switch (auth.type) {
+    case "none":
+      return [];
+    case "bearer":
+      return [auth.token];
+    case "basic":
+      return [auth.username, auth.password];
+    case "api-key":
+      return [auth.key, auth.value];
+  }
+}
 
 /** Returns all `{{var}}` placeholder names still present in the given strings. */
 function extractUnresolvedVars(...texts: string[]): string[] {
@@ -27,7 +66,9 @@ function extractUnresolvedVars(...texts: string[]): string[] {
  * pre-run pill and the post-run result can never disagree.
  */
 export function getUnresolvedRequestVars(
-  request: Pick<RequestModel, "url" | "headers" | "params" | "body">,
+  request: Pick<RequestModel, "url" | "headers" | "params" | "body"> & {
+    auth?: AuthConfig;
+  },
   resolveVariables: (text: string) => string,
   chainInputs?: Record<string, string>,
   aliasValues?: Record<string, string>,
@@ -38,6 +79,7 @@ export function getUnresolvedRequestVars(
       headers: request.headers,
       params: request.params,
       body: request.body,
+      auth: request.auth,
       globalHeaders: [],
       globalBaseUrl: "",
     },
@@ -54,6 +96,7 @@ export type HttpRequestInput = {
   headers: KVPair[];
   params: KVPair[];
   body: BodyConfig;
+  auth?: AuthConfig;
   globalHeaders: KVPair[];
   globalBaseUrl: string;
 };
@@ -63,6 +106,7 @@ export type ResolvedHttpRequest = {
   url: string;
   headers: KVPair[];
   body: BodyConfig;
+  auth: AuthConfig;
 };
 
 /** Input for GraphQL request resolution. */
@@ -70,6 +114,7 @@ export type GraphQLRequestInput = {
   url: string;
   headers: KVPair[];
   query: string;
+  auth?: AuthConfig;
   globalHeaders: KVPair[];
   globalBaseUrl: string;
 };
@@ -79,11 +124,12 @@ export type ResolvedGraphQLRequest = {
   url: string;
   headers: KVPair[];
   query: string;
+  auth: AuthConfig;
 };
 
 /**
  * Pure function to resolve an HTTP request template with variables.
- * Resolves URL, headers, params, and body; checks for unresolved {{var}} placeholders.
+ * Resolves URL, headers, params, body and auth; checks for unresolved {{var}} placeholders.
  *
  * @param request - HTTP request data to resolve
  * @param resolveVariables - Function that replaces {{var}} with values
@@ -104,8 +150,13 @@ export function resolveHttpRequestTemplate(
   const resolve = (text: string) =>
     resolveInNamespace(text, { chainInputs, aliasValues, resolveVariables });
 
-  // Resolve the shared namespace (chain inputs → extracted aliases → env) in all fields
-  const resolvedUrl = resolve(request.url);
+  // Resolve the shared namespace (chain inputs → extracted aliases → env) in all fields.
+  // Row-owned query keys are stripped from the template first: the params rows
+  // carry them and are encoded after resolution in `buildFinalUrl`.
+  const resolvedUrl = resolveUrlTemplate(
+    stripRowOwnedQuery(request.url, request.params),
+    resolve,
+  );
   const resolvedGlobalHeaders: KVPair[] = request.globalHeaders.map((h) => ({
     ...h,
     key: resolve(h.key),
@@ -125,6 +176,7 @@ export function resolveHttpRequestTemplate(
     ...request.body,
     content: resolve(request.body.content),
   };
+  const resolvedAuth = resolveAuthConfig(request.auth ?? NO_AUTH, resolve);
 
   // Check for unresolved {{variable}} placeholders BEFORE URL-encoding
   const headerTexts = resolvedGlobalHeaders
@@ -137,6 +189,7 @@ export function resolveHttpRequestTemplate(
     ...headerTexts,
     ...paramTexts,
     bodyText,
+    ...authTexts(resolvedAuth),
   );
 
   // Prepend global base URL and merge headers
@@ -152,6 +205,7 @@ export function resolveHttpRequestTemplate(
       url: finalUrl,
       headers: mergedHeaders,
       body: resolvedBody,
+      auth: resolvedAuth,
     },
     unresolvedVars,
   };
@@ -159,7 +213,7 @@ export function resolveHttpRequestTemplate(
 
 /**
  * Pure function to resolve a GraphQL request template with variables.
- * Resolves URL, headers, and query; checks for unresolved {{var}} placeholders.
+ * Resolves URL, headers, query and auth; checks for unresolved {{var}} placeholders.
  *
  * @param request - GraphQL request data to resolve
  * @param resolveVariables - Function that replaces {{var}} with values
@@ -197,6 +251,7 @@ export function resolveGraphQLRequestTemplate(
   }));
   const mergedHeaders = mergeKvHeaders(resolvedGlobalHeaders, resolvedHeaders);
   const resolvedQuery = resolve(request.query);
+  const resolvedAuth = resolveAuthConfig(request.auth ?? NO_AUTH, resolve);
 
   // Check for unresolved {{variable}} placeholders
   const headerTexts = mergedHeaders.flatMap((h) => [h.key, h.value]);
@@ -204,6 +259,7 @@ export function resolveGraphQLRequestTemplate(
     resolvedUrl,
     ...headerTexts,
     resolvedQuery,
+    ...authTexts(resolvedAuth),
   );
 
   return {
@@ -211,6 +267,7 @@ export function resolveGraphQLRequestTemplate(
       url: resolvedUrl,
       headers: mergedHeaders,
       query: resolvedQuery,
+      auth: resolvedAuth,
     },
     unresolvedVars,
   };

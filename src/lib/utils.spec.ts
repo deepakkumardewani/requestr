@@ -81,6 +81,20 @@ describe("buildFinalUrl", () => {
       ]),
     ).toBe("https://x/a%2Fb?q=1");
   });
+
+  it("does not duplicate query keys mirrored in the URL by the params table", () => {
+    expect(
+      buildFinalUrl("https://x/a?q=1", [{ key: "q", value: "1", enabled: true }]),
+    ).toBe("https://x/a?q=1");
+  });
+
+  it("drops the URL copy of a disabled row's key", () => {
+    expect(
+      buildFinalUrl("https://x/a?q=1", [
+        { key: "q", value: "1", enabled: false },
+      ]),
+    ).toBe("https://x/a");
+  });
 });
 
 describe("buildUrlWithParams", () => {
@@ -101,6 +115,32 @@ describe("buildUrlWithParams", () => {
     ]);
     spy.mockRestore();
     expect(out).toBe("https://a.test");
+  });
+
+  it("keeps {{VAR}} templates unencoded in the URL", () => {
+    expect(
+      buildUrlWithParams("{{BASE_URL}}/users", [
+        { key: "test", value: "{{USERNAME}}", enabled: true },
+      ]),
+    ).toBe("{{BASE_URL}}/users?test={{USERNAME}}");
+  });
+
+  it("does not corrupt a partial template while typing", () => {
+    expect(
+      buildUrlWithParams("https://a.test", [
+        { key: "test", value: "{{US", enabled: true },
+      ]),
+    ).toBe("https://a.test?test={{US");
+  });
+
+  it("round-trips through syncParamsFromUrl", () => {
+    const rows = [
+      { id: "1", key: "test", value: "{{USERNAME}}", enabled: true },
+      { id: "2", key: "q", value: "a&b c", enabled: true },
+    ];
+    const url = buildUrlWithParams("https://{{HOST}}/x", rows);
+    const { queryParams } = syncParamsFromUrl(url, rows);
+    expect(queryParams).toEqual(rows);
   });
 });
 

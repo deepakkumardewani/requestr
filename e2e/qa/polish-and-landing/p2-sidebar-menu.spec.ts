@@ -129,18 +129,15 @@ test.describe("P2 sidebar menu, health cursor and persistence @qa", () => {
     await collectionInput.press("Enter");
     await expect(page.getByText(collectionName, { exact: true })).toBeVisible();
 
-    const envName = `P2 menu env ${Date.now()}`;
+    // "Environment" opens the environment manager, where envs are created.
     await trigger.click();
     await menu
       .getByRole("menuitem", { name: "Environment", exact: true })
       .click();
-    const envInput = page.getByPlaceholder("Environment name");
-    await envInput.fill(envName);
-    await envInput.press("Enter");
-    await expect(envInput).toBeHidden();
-    await expect(
-      page.getByText(envName, { exact: true }).first()
-    ).toBeAttached();
+    const envManager = page.getByTestId("env-manager-dialog");
+    await expect(envManager).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(envManager).toBeHidden();
 
     const chainName = `P2 menu chain ${Date.now()}`;
     await trigger.click();

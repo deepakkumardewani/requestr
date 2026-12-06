@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
+import { LegacyShareRedirect } from "@/components/landing/LegacyShareRedirect";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -30,5 +31,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <LandingPage />;
+  return (
+    <>
+      <LegacyShareRedirect />
+      <LandingPage />
+    </>
+  );
 }

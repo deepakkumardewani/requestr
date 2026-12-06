@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAI } from "@/hooks/useAI";
-import { useEnvVariableKeys } from "@/hooks/useEnvVariableKeys";
+import { useEnvVariableOptions } from "@/hooks/useEnvVariableOptions";
 import { resolveFormDataRows } from "@/lib/bodyFormData";
 import { useTabsStore } from "@/stores/useTabsStore";
 import type { BodyConfig, BodyType, KVPair } from "@/types";
@@ -31,7 +31,7 @@ const RAW_TYPES: BodyType[] = ["json", "xml", "text", "html"];
 export function BodyEditor({ tabId }: BodyEditorProps) {
   const { tabs, updateTabState } = useTabsStore();
   const tab = tabs.find((t) => t.tabId === tabId);
-  const envVariables = useEnvVariableKeys();
+  const envVariables = useEnvVariableOptions();
   const t = useTranslations("request");
 
   const [aiOpen, setAiOpen] = useState(false);

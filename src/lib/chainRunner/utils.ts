@@ -8,6 +8,7 @@ import {
   chainError,
   formatFallbackMessage,
 } from "./errorCodes";
+import { injectHeader } from "./headerInjection";
 import type { ExecutionContext } from "./types";
 
 /**
@@ -194,17 +195,7 @@ export function applyInjection(
   const req = JSON.parse(JSON.stringify(request)) as RequestModel; // deep clone
 
   if (injection.targetField === "header") {
-    const existing = req.headers.find((h) => h.key === injection.targetKey);
-    if (existing) {
-      existing.value = value;
-    } else {
-      req.headers.push({
-        id: crypto.randomUUID(),
-        key: injection.targetKey,
-        value,
-        enabled: true,
-      });
-    }
+    injectHeader(req, injection.targetKey, value);
   } else if (injection.targetField === "url") {
     // Query params live on `params`. `buildFinalUrl` drops any query string
     // already on `url` and rebuilds it from enabled params.

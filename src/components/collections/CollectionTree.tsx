@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -38,6 +40,7 @@ import { Input } from "@/components/ui/input";
 import { downloadPostmanCollection } from "@/lib/postmanExporter";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
+import { useGroupByMethodStore } from "@/stores/useGroupByMethodStore";
 import { useRevealedRow } from "@/stores/useSidebarRevealStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import { useUIStore } from "@/stores/useUIStore";
@@ -60,6 +63,7 @@ function CollectionAccordionItem({
 }
 
 export function CollectionTree() {
+  const t = useTranslations("navigation");
   const {
     collections,
     folders,
@@ -82,6 +86,11 @@ export function CollectionTree() {
   const setOpenCollectionIds = useFolderExpandStore(
     (s) => s.setOpenCollectionIds,
   );
+
+  const groupedCollectionIds = useGroupByMethodStore(
+    (s) => s.groupedCollectionIds,
+  );
+  const setGrouped = useGroupByMethodStore((s) => s.setGrouped);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
@@ -253,6 +262,17 @@ export function CollectionTree() {
                             <Download className="mr-2 h-3.5 w-3.5" />
                             Export as Postman
                           </DropdownMenuItem>
+                          <DropdownMenuCheckboxItem
+                            checked={groupedCollectionIds.includes(
+                              collection.id,
+                            )}
+                            onCheckedChange={(checked) =>
+                              setGrouped(collection.id, checked)
+                            }
+                            data-testid="collection-group-by-method"
+                          >
+                            {t("groupByMethod")}
+                          </DropdownMenuCheckboxItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
@@ -363,6 +383,7 @@ export function CollectionTree() {
                   )}
                   requests={collectionRequests}
                   activeRequestId={activeRequestId}
+                  groupByMethod={groupedCollectionIds.includes(collection.id)}
                   renamingFolderId={renamingFolderId}
                   onStartRename={setRenamingFolderId}
                   onRenamingDone={() => setRenamingFolderId(null)}

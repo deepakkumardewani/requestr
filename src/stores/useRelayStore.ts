@@ -9,6 +9,8 @@ import type { PickerKind } from "@/hooks/useRelayPickerItems";
 import type { ChangeOrigin } from "@/lib/relay/changeLog";
 import { type ContextChip, chipKey } from "@/lib/relay/chips";
 import {
+  clampRelayMaxSteps,
+  RELAY_DEFAULT_MAX_STEPS,
   RELAY_DEFAULT_WIDTH_VW,
   RELAY_MAX_WIDTH_VW,
   RELAY_MIN_WIDTH_PX,
@@ -25,6 +27,7 @@ const loadThreadDb = () => import("@/lib/relay/threadDb");
 const PERCENT = 100;
 /** Not in RELAY_STORAGE_KEYS: it is a privacy setting owned by this store (FR-61). */
 export const SHARE_VALUES_KEY = "rq_relay_share_values";
+export const MAX_STEPS_KEY = "rq_relay_max_steps";
 /** Retired engine preference: removed once on hydrate and never written. Exported so the workspace backup still skips it. */
 export const SPEECH_ENGINE_KEY = "rq_relay_speech_engine";
 /** An approved "turn Relay off after this reply" survives a reload until it is applied (HH-L10). */
@@ -71,10 +74,14 @@ type RelayState = {
   composerPrefill: string | null;
   /** A draft with its pills that an entry point opened; the composer loads it into the editor and clears it. */
   composerDraft: readonly PromptSegment[] | null;
+  /** A hint shown after the draft's pills while no text is typed; never part of the message. */
+  composerDraftHint: string | null;
   /** User preference to use Relay at all (FR-81); on by default, independent of the build flag. */
   enabled: boolean;
   /** Let non-secret environment values reach the model; off by default (FR-61). */
   shareValues: boolean;
+  /** Tool steps allowed per turn, within the clamp bounds; sent with every chat request. */
+  maxSteps: number;
   /**
    * Bumped on every user-initiated open so the dock can move focus to the
    * composer. Transient and never persisted: restoring `open` from storage
@@ -107,6 +114,7 @@ type RelayActions = {
   setOpen: (open: boolean) => void;
   setWidth: (width: number) => void;
   setShareValues: (shareValues: boolean) => void;
+  setMaxSteps: (maxSteps: number) => void;
   setEnabled: (enabled: boolean) => void;
   /** Mirrors the editor's pills; the composer calls it on every change and unmount. */
   syncAttachedItems: (items: readonly RelayChip[]) => void;
@@ -116,7 +124,10 @@ type RelayActions = {
   submitPrompt: (text: string) => void;
   clearPendingPrompt: () => void;
   /** Opens the dock with `segments` (text and pills) loaded into the composer. */
-  openWithDraft: (draft: { segments: readonly PromptSegment[] }) => void;
+  openWithDraft: (draft: {
+    segments: readonly PromptSegment[];
+    hint?: string | null;
+  }) => void;
   clearComposerDraft: () => void;
   clearComposerPrefill: () => void;
   setComposerHasText: (hasText: boolean) => void;
@@ -288,6 +299,7 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
   hydrated: false,
   prunedNotice: false,
   shareValues: false,
+  maxSteps: RELAY_DEFAULT_MAX_STEPS,
   enabled: true,
   attachedItems: [],
   attachmentResetRequest: 0,
@@ -295,6 +307,7 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
   pendingPrompt: null,
   composerPrefill: null,
   composerDraft: null,
+  composerDraftHint: null,
   focusRequest: 0,
   composerHasText: false,
   permissionPopoverOpen: false,
@@ -321,6 +334,12 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
   setShareValues(shareValues) {
     writePreference(SHARE_VALUES_KEY, shareValues);
     set({ shareValues });
+  },
+
+  setMaxSteps(maxSteps) {
+    const clamped = clampRelayMaxSteps(maxSteps);
+    writePreference(MAX_STEPS_KEY, clamped);
+    set({ maxSteps: clamped });
   },
 
   setEnabled(enabled) {
@@ -358,15 +377,16 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
     set({ pendingPrompt: null });
   },
 
-  openWithDraft({ segments }) {
+  openWithDraft({ segments, hint = null }) {
     set((state) => ({
       ...nextOpenState(state, true),
       composerDraft: segments,
+      composerDraftHint: hint,
     }));
   },
 
   clearComposerDraft() {
-    set({ composerDraft: null });
+    set({ composerDraft: null, composerDraftHint: null });
   },
 
   clearComposerPrefill() {
@@ -456,6 +476,7 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
       open: readOpen(),
       width: readWidth(),
       shareValues: readPreference(SHARE_VALUES_KEY) === "true",
+      maxSteps: clampRelayMaxSteps(readPreference(MAX_STEPS_KEY)),
       // Only an explicit "false" opts out, so a fresh profile starts enabled.
       enabled: readPreference(RELAY_STORAGE_KEYS.enabled) !== "false",
       activeThreadId: readActiveThreadId(),

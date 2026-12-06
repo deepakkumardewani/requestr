@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PROXY_RESPONSE_BYTES } from "@/lib/constants";
+import { ALLOW_PRIVATE_NETWORK_ENV } from "./proxyGuard";
 import { POST } from "./route";
+
+const { dnsLookup } = vi.hoisted(() => ({ dnsLookup: vi.fn() }));
+vi.mock("node:dns/promises", () => ({ lookup: dnsLookup }));
+
+const PUBLIC_IP = "93.184.216.34";
 
 function jsonRequest(body: unknown): Request {
   return new Request("http://localhost/api/proxy", {
@@ -177,5 +183,158 @@ describe("POST /api/proxy", () => {
     expect(res.status).toBe(502);
     const data = (await res.json()) as { code: string };
     expect(data.code).toBe("UPSTREAM_ERROR");
+  });
+});
+
+describe("POST /api/proxy private-network guard", () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn();
+    dnsLookup.mockReset();
+    dnsLookup.mockResolvedValue([{ address: PUBLIC_IP, family: 4 }]);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv(ALLOW_PRIVATE_NETWORK_ENV, "");
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.unstubAllEnvs();
+  });
+
+  async function expectBlocked(res: Response): Promise<void> {
+    expect(res.status).toBe(403);
+    const data = (await res.json()) as { code: string; error: string };
+    expect(data.code).toBe("BLOCKED_HOST");
+    expect(data.error).toContain("private or internal network");
+  }
+
+  it("allows a public host and forwards method, headers and body", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response("ok"));
+
+    const res = await POST(
+      jsonRequest({
+        url: "https://api.example.com/items",
+        method: "post",
+        headers: { "X-Key": "1" },
+        body: "{}",
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { body: string }).body).toBe("ok");
+    const [target, init] = vi.mocked(globalThis.fetch).mock.calls[0];
+    expect(String(target)).toBe("https://api.example.com/items");
+    expect(init).toMatchObject({ method: "POST", body: "{}" });
+    expect(new Headers(init?.headers).get("x-key")).toBe("1");
+  });
+
+  it.each([
+    "http://127.0.0.1:3000/",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://[::1]/",
+  ])("blocks private IP literal %s without fetching", async (url) => {
+    await expectBlocked(await POST(jsonRequest({ url, method: "GET" })));
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("blocks a hostname that resolves to a private address", async () => {
+    dnsLookup.mockResolvedValueOnce([{ address: "10.0.0.5", family: 4 }]);
+
+    const res = await POST(
+      jsonRequest({ url: "https://internal.example.com/", method: "GET" }),
+    );
+
+    await expectBlocked(res);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("blocks a redirect from a public host to a private address", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      new Response(null, {
+        status: 302,
+        headers: { Location: "http://169.254.169.254/latest/meta-data/" },
+      }),
+    );
+
+    const res = await POST(
+      jsonRequest({ url: "https://example.com/hop", method: "GET" }),
+    );
+
+    await expectBlocked(res);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows a public redirect, turning a 303 POST into a GET", async () => {
+    vi.mocked(globalThis.fetch)
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 303,
+          headers: { Location: "https://cdn.example.com/result" },
+        }),
+      )
+      .mockResolvedValueOnce(new Response("done"));
+
+    const res = await POST(
+      jsonRequest({
+        url: "https://example.com/submit",
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "x" },
+        body: "{}",
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const [target, init] = vi.mocked(globalThis.fetch).mock.calls[1];
+    expect(String(target)).toBe("https://cdn.example.com/result");
+    expect(init).toMatchObject({ method: "GET", body: undefined });
+    const sent = new Headers(init?.headers);
+    expect(sent.has("content-type")).toBe(false);
+    expect(sent.has("authorization")).toBe(false);
+  });
+
+  it("returns 502 when the redirect limit is exceeded", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async () =>
+      new Response(null, {
+        status: 302,
+        headers: { Location: "https://example.com/loop" },
+      }),
+    );
+
+    const res = await POST(
+      jsonRequest({ url: "https://example.com/loop", method: "GET" }),
+    );
+
+    expect(res.status).toBe(502);
+    expect(((await res.json()) as { code: string }).code).toBe(
+      "UPSTREAM_ERROR",
+    );
+  });
+
+  it("allows private targets in production when the opt-in flag is set", async () => {
+    vi.stubEnv(ALLOW_PRIVATE_NETWORK_ENV, "true");
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response("local"));
+
+    const res = await POST(
+      jsonRequest({ url: "http://127.0.0.1:3000/", method: "GET" }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(dnsLookup).not.toHaveBeenCalled();
+  });
+
+  it("allows private targets outside production", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response("local"));
+
+    const res = await POST(
+      jsonRequest({ url: "http://localhost:3000/", method: "GET" }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "http://localhost:3000/",
+      expect.objectContaining({ redirect: "follow" }),
+    );
   });
 });

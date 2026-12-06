@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { EnvAutocompleteInput } from "@/components/common/EnvAutocompleteInput";
 import { SecretInput } from "@/components/common/SecretInput";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -107,7 +107,7 @@ export function AuthEditor({ tabId }: AuthEditorProps) {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs">{t("auth.username")}</Label>
-            <Input
+            <EnvAutocompleteInput
               className="h-8 text-xs"
               data-testid="auth-basic-username"
               value={auth.username}
@@ -142,7 +142,7 @@ export function AuthEditor({ tabId }: AuthEditorProps) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs">{t("auth.keyName")}</Label>
-              <Input
+              <EnvAutocompleteInput
                 className="h-8 text-xs"
                 data-testid="auth-apikey-name"
                 value={auth.key}

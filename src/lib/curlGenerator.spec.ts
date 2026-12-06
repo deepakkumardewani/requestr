@@ -30,6 +30,19 @@ describe("generateCurl", () => {
     expect(result).toContain("https://proxy.example.com/api");
   });
 
+  it("sends only the header row when it overrides bearer auth (A1)", () => {
+    const tab: HttpTab = {
+      ...baseTab,
+      auth: { type: "bearer", token: "abc123" },
+      headers: [
+        { id: "h", key: "Authorization", value: "Bearer row", enabled: true },
+      ],
+    };
+    const result = generateCurl(tab);
+    expect(result).toContain("-H 'Authorization: Bearer row'");
+    expect(result).not.toContain("abc123");
+  });
+
   it("adds bearer auth header", () => {
     const tab: HttpTab = {
       ...baseTab,

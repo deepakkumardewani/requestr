@@ -121,3 +121,6 @@ export const SITE_URL = (
 export const SITE_TITLE = "Requestr: an API client with an AI built in";
 export const SITE_DESCRIPTION =
   "Requestr is a browser API client with a built-in AI, Relay, that sends requests, reads responses and fixes errors. You don't install or sign up.";
+
+/** Shown in place of a secret value anywhere it is displayed (tables, previews). */
+export const SECRET_VALUE_MASK = "••••••••";

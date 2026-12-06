@@ -504,6 +504,8 @@ function buildRunEnv(
     startOverrides: opts.startOverrides,
     chainInputs: {},
     envVars: opts.envVars,
+    getEnvVars: opts.getEnvVars,
+    runScript: opts.runScript,
     aliasValues: {},
   };
   return {

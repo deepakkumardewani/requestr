@@ -1,12 +1,8 @@
 import { load as loadYaml } from "js-yaml";
+import { exampleFromSchema, isRecord, resolveRef } from "@/lib/openapiSchema";
+import { authForOperation } from "@/lib/openapiSecurity";
 import { generateId } from "@/lib/utils";
-import type {
-  AuthConfig,
-  BodyConfig,
-  HttpMethod,
-  HttpTab,
-  KVPair,
-} from "@/types";
+import type { BodyConfig, HttpMethod, HttpTab, KVPair } from "@/types";
 
 export class OpenApiParseError extends Error {
   constructor(message: string) {
@@ -27,9 +23,7 @@ const METHOD_ALIASES: Record<string, HttpMethod> = {
   options: "OPTIONS",
 };
 
-function isRecord(x: unknown): x is Record<string, unknown> {
-  return typeof x === "object" && x !== null && !Array.isArray(x);
-}
+type OpenApiDoc = Record<string, unknown>;
 
 function parseDocument(raw: string): unknown {
   const t = raw.trim();
@@ -95,21 +89,18 @@ function jsonStringifyExample(example: unknown): string {
   }
 }
 
-function schemaExample(schema: unknown): string {
-  if (!isRecord(schema)) return "";
-  if ("example" in schema && schema.example !== undefined) {
-    return jsonStringifyExample(schema.example);
-  }
-  if ("default" in schema && schema.default !== undefined) {
-    return jsonStringifyExample(schema.default);
-  }
-  return "";
+function schemaExample(doc: OpenApiDoc, schema: unknown): string {
+  return jsonStringifyExample(exampleFromSchema(doc, schema));
 }
 
-function pickBodyFromRequestBody(requestBody: unknown): {
+function pickBodyFromRequestBody(
+  doc: OpenApiDoc,
+  requestBodyNode: unknown,
+): {
   body: BodyConfig;
   consumeJson: boolean;
 } {
+  const requestBody = resolveRef(doc, requestBodyNode);
   if (!isRecord(requestBody)) {
     return { body: { type: "none", content: "" }, consumeJson: false };
   }
@@ -123,7 +114,7 @@ function pickBodyFromRequestBody(requestBody: unknown): {
     const ex =
       jsonMt.example ??
       (isRecord(jsonMt.examples) && jsonMt.examples
-        ? Object.values(jsonMt.examples)[0]
+        ? resolveRef(doc, Object.values(jsonMt.examples)[0])
         : undefined);
     if (isRecord(ex) && "value" in ex) {
       const text = jsonStringifyExample(ex.value);
@@ -140,7 +131,7 @@ function pickBodyFromRequestBody(requestBody: unknown): {
       return { body: { type: "json", content: fromEx }, consumeJson: true };
     }
     const schema = jsonMt.schema;
-    const fromSchema = schemaExample(schema);
+    const fromSchema = schemaExample(doc, schema);
     if (fromSchema) {
       return { body: { type: "json", content: fromSchema }, consumeJson: true };
     }
@@ -182,12 +173,14 @@ type ParamInfo = {
   type?: string;
 };
 
-function normalizeParameters(raw: unknown): ParamInfo[] {
+function normalizeParameters(doc: OpenApiDoc, raw: unknown): ParamInfo[] {
   if (!Array.isArray(raw)) return [];
   const out: ParamInfo[] = [];
-  for (const p of raw) {
+  for (const entry of raw) {
+    // Shared parameters live under components/parameters (OAS3) or
+    // parameters (Swagger 2); real specs reference most of them by $ref.
+    const p = resolveRef(doc, entry);
     if (!isRecord(p)) continue;
-    if (typeof p.$ref === "string") continue;
     const name = String(p.name ?? "");
     const loc = String(p.in ?? "");
     if (!name || !loc) continue;
@@ -203,9 +196,13 @@ function normalizeParameters(raw: unknown): ParamInfo[] {
   return out;
 }
 
-function mergeParams(pathLevel: unknown, operationLevel: unknown): ParamInfo[] {
-  const a = normalizeParameters(pathLevel);
-  const b = normalizeParameters(operationLevel);
+function mergeParams(
+  doc: OpenApiDoc,
+  pathLevel: unknown,
+  operationLevel: unknown,
+): ParamInfo[] {
+  const a = normalizeParameters(doc, pathLevel);
+  const b = normalizeParameters(doc, operationLevel);
   const byName = new Map<string, ParamInfo>();
   for (const p of a) {
     byName.set(`${p.in}:${p.name}`, p);
@@ -216,6 +213,12 @@ function mergeParams(pathLevel: unknown, operationLevel: unknown): ParamInfo[] {
   return [...byName.values()];
 }
 
+function paramValue(p: ParamInfo): string {
+  const schema = isRecord(p.schema) ? p.schema : {};
+  const value = p.example ?? schema.example ?? schema.default;
+  return value === undefined ? "" : String(value);
+}
+
 function paramsToKVPairs(paramList: ParamInfo[]): {
   params: KVPair[];
   headers: KVPair[];
@@ -224,40 +227,23 @@ function paramsToKVPairs(paramList: ParamInfo[]): {
   const headers: KVPair[] = [];
 
   for (const p of paramList) {
-    if (p.in === "query") {
-      let val = "";
-      if (p.example !== undefined) {
-        val = String(p.example);
-      } else if (isRecord(p.schema) && p.schema.default !== undefined) {
-        val = String(p.schema.default);
-      }
-      params.push({
-        id: generateId(),
-        key: p.name,
-        value: val,
-        enabled: true,
-        type: "query",
-      });
-    } else if (p.in === "header") {
-      let val = "";
-      if (p.example !== undefined) {
-        val = String(p.example);
-      } else if (isRecord(p.schema) && p.schema.default !== undefined) {
-        val = String(p.schema.default);
-      }
-      headers.push({
-        id: generateId(),
-        key: p.name,
-        value: val,
-        enabled: true,
-      });
-    }
+    // Optional params are imported switched off: they stay visible with their
+    // example, but sending every documented filter would change the response.
+    const pair = {
+      id: generateId(),
+      key: p.name,
+      value: paramValue(p),
+      enabled: !!p.required,
+    };
+    if (p.in === "query") params.push({ ...pair, type: "query" });
+    else if (p.in === "header") headers.push(pair);
   }
 
   return { params, headers };
 }
 
 function swagger2BodyFromParams(
+  doc: OpenApiDoc,
   paramList: ParamInfo[],
   consumes: string[] | undefined,
 ): BodyConfig {
@@ -267,7 +253,7 @@ function swagger2BodyFromParams(
   }
 
   const consumeJson = consumes?.some((c) => c.includes("json")) ?? true;
-  const text = schemaExample(bodyParam.schema);
+  const text = schemaExample(doc, bodyParam.schema);
   if (!text) {
     return { type: "none", content: "" };
   }
@@ -277,9 +263,8 @@ function swagger2BodyFromParams(
   return { type: "text", content: text };
 }
 
-const DEFAULT_AUTH: AuthConfig = { type: "none" };
-
 function buildRequestFromOperation(options: {
+  doc: OpenApiDoc;
   method: HttpMethod;
   pathTemplate: string;
   baseUrl: string;
@@ -288,6 +273,7 @@ function buildRequestFromOperation(options: {
   swaggerConsumes?: string[];
 }): HttpTabDraft {
   const {
+    doc,
     method,
     pathTemplate,
     baseUrl,
@@ -296,7 +282,7 @@ function buildRequestFromOperation(options: {
     swaggerConsumes,
   } = options;
 
-  const paramList = mergeParams(paramsFromPathItem, operation.parameters);
+  const paramList = mergeParams(doc, paramsFromPathItem, operation.parameters);
   const { params: queryParams, headers: opHeaders } =
     paramsToKVPairs(paramList);
 
@@ -310,9 +296,9 @@ function buildRequestFromOperation(options: {
   let body: BodyConfig;
 
   if (swaggerConsumes !== undefined) {
-    body = swagger2BodyFromParams(paramList, swaggerConsumes);
+    body = swagger2BodyFromParams(doc, paramList, swaggerConsumes);
   } else {
-    const picked = pickBodyFromRequestBody(operation.requestBody);
+    const picked = pickBodyFromRequestBody(doc, operation.requestBody);
     body = picked.body;
   }
 
@@ -323,7 +309,7 @@ function buildRequestFromOperation(options: {
     url,
     params: queryParams,
     headers: [...opHeaders],
-    auth: DEFAULT_AUTH,
+    auth: authForOperation(doc, operation),
     body,
     preScript: "",
     postScript: "",
@@ -377,6 +363,7 @@ export function parseOpenApi(raw: string): {
 
       const consumes = pathItemUnknown.consumes as string[] | undefined;
       const draft = buildRequestFromOperation({
+        doc,
         method: methodUpper,
         pathTemplate: pathKey,
         baseUrl,
