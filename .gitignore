@@ -83,4 +83,10 @@ agent_docs/qa/feedback/
 
 # Demo video render output (MP4 and per-scene clips)
 scripts/capture/demo/out/
-.dashboard/
+.dashboard/*
+!.dashboard/fixes-2026-12-06-ui-relay-polish/
+.dashboard/fixes-2026-12-06-ui-relay-polish/*
+!.dashboard/fixes-2026-12-06-ui-relay-polish/index.html
+!.dashboard/fixes-2026-12-06-ui-relay-polish/data.js
+!.dashboard/fixes-2026-12-06-ui-relay-polish/constraint.txt
+!.dashboard/fixes-2026-12-06-ui-relay-polish/events.jsonl
