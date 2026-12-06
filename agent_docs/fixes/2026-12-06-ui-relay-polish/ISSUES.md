@@ -514,7 +514,7 @@
 **Screenshots:** shots/F12-1.png
 **Try in UI:** Open Manage environments ; nothing is clipped and both Import and Add are visible ; tick Secret and the checkbox and eye do not shift ; open an env's menu and see Rename, Duplicate, Export, Set active, Delete ; export with and without include secrets
 
-### F12.1 Fix modal and table overflow and the action row ☐
+### ✅ F12.1 Fix modal and table overflow and the action row
 - **Kind:** implementation
 - **Files:** `src/components/environment/EnvManagerDialog.tsx` (edit), `src/components/environment/EnvVariableTable.tsx` (edit), `src/components/ui/table.tsx` (edit)
 - **Risk:** low
@@ -528,7 +528,7 @@
   - `bun run test src/components/environment`
   - agent-browser: open Manage environments, screenshot at 1440 and 375
 
-### F12.2 Consistent secret column and reveal control ☐
+### ✅ F12.2 Consistent secret column and reveal control
 - **Kind:** implementation
 - **Files:** `src/components/environment/EnvVariableTable.tsx` (edit), `src/components/environment/EnvVariableTable.spec.tsx` (edit)
 - **Risk:** low
@@ -543,7 +543,7 @@
   - `bun run test src/components/environment`
   - agent-browser: tick and untick Secret on a row, screenshot before and after
 
-### F12.3 Per-environment actions: Rename, Duplicate, Export, Set active, Delete ☐
+### ✅ F12.3 Per-environment actions: Rename, Duplicate, Export, Set active, Delete
 - **Kind:** implementation
 - **Files:** `src/stores/useEnvironmentsStore.ts` (edit), `src/components/environment/EnvListPanel.tsx` (edit), `src/components/environment/EnvManagerDialog.tsx` (edit), `src/lib/relay/tools/duplicateTools.ts` (edit), `src/lib/environmentExport.ts` (new), `messages/en/environment.json` (edit), `messages/fr/environment.json` (edit), `messages/ja/environment.json` (edit)
 - **Risk:** medium
@@ -557,7 +557,7 @@
   - `bun run test src/stores src/components/environment src/lib/relay/tools`
   - agent-browser: duplicate an env, export with and without include secrets, inspect the downloaded JSON
 
-### F12.4 Unit: duplicateEnv and export serializer ☐
+### ✅ F12.4 Unit: duplicateEnv and export serializer
 - **Kind:** unit
 - **Spec:** `src/lib/environmentExport.spec.ts`
 - **Files:** none

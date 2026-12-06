@@ -1,12 +1,12 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T17:50:01.397Z",
+ "generatedAt": "2026-12-06T17:50:36.489Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
   "title": "2026-12-06-ui-relay-polish",
-  "state": "open",
+  "state": "closed",
   "runState": "running",
   "rounds": [
    {
@@ -24,7 +24,7 @@ window.DASHBOARD = {
   "items": 31,
   "byStatus": {
    "dropped": 0,
-   "committed": 11,
+   "committed": 12,
    "needs-you": 0,
    "design-qa": 0,
    "verifying": 0,
@@ -32,7 +32,7 @@ window.DASHBOARD = {
    "building": 0,
    "failed": 0,
    "waiting": 0,
-   "passed": 1,
+   "passed": 0,
    "queued": 0,
    "todo": 0
   }
@@ -66,27 +66,27 @@ window.DASHBOARD = {
   "tasks": [
    {
     "id": "F12.1",
-    "status": "passed",
+    "status": "done",
     "since": null
    },
    {
     "id": "F12.2",
-    "status": "passed",
+    "status": "done",
     "since": null
    },
    {
     "id": "F12.3",
-    "status": "passed",
+    "status": "done",
     "since": null
    },
    {
     "id": "F12.4",
-    "status": "passed",
+    "status": "done",
     "since": null
    }
   ]
  },
- "nextCommand": "/build-fixes agent_docs/fixes/2026-12-06-ui-relay-polish/ISSUES.md",
+ "nextCommand": null,
  "batches": [
   {
    "id": "B1",
@@ -3030,7 +3030,7 @@ window.DASHBOARD = {
    "area": "env-manager",
    "round": 1,
    "batch": "B5",
-   "status": "passed",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -3070,7 +3070,7 @@ window.DASHBOARD = {
      "id": "F12.1",
      "title": "Fix modal and table overflow and the action row",
      "kind": "implementation",
-     "status": "passed",
+     "status": "done",
      "since": null,
      "attempts": 3,
      "model": null,
@@ -3177,7 +3177,7 @@ window.DASHBOARD = {
      "id": "F12.2",
      "title": "Consistent secret column and reveal control",
      "kind": "implementation",
-     "status": "passed",
+     "status": "done",
      "since": null,
      "attempts": 2,
      "model": null,
@@ -3263,7 +3263,7 @@ window.DASHBOARD = {
      "id": "F12.3",
      "title": "Per-environment actions: Rename, Duplicate, Export, Set active, Delete",
      "kind": "implementation",
-     "status": "passed",
+     "status": "done",
      "since": null,
      "attempts": 3,
      "model": null,
@@ -3413,7 +3413,7 @@ window.DASHBOARD = {
      "id": "F12.4",
      "title": "Unit: duplicateEnv and export serializer",
      "kind": "unit",
-     "status": "passed",
+     "status": "done",
      "since": null,
      "attempts": 1,
      "model": null,
