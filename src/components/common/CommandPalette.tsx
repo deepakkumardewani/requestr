@@ -48,7 +48,8 @@ export function CommandPalette() {
   const toggleRelay = useRelayStore((s) => s.toggle);
   const openRelay = useRelayStore((s) => s.setOpen);
   const relayAvailable = useRelayAvailable();
-  const { commandPaletteOpen, setCommandPaletteOpen } = useUIStore();
+  const { commandPaletteOpen, setCommandPaletteOpen, setIsImportOpen } =
+    useUIStore();
   const { collections, requests } = useCollectionsStore();
   const { entries } = useHistoryStore();
   const openTab = useTabsStore((s) => s.openTab);
@@ -102,7 +103,7 @@ export function CommandPalette() {
             </CommandShortcut>
           </CommandItem>
           <CommandItem
-            onSelect={() => handleSelect(() => router.push("/import"))}
+            onSelect={() => handleSelect(() => setIsImportOpen(true))}
           >
             <ArrowDownToLineIcon />
             <span>Import Collection</span>

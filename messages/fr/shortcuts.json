@@ -46,5 +46,9 @@
   "relayNewThread": "Nouveau fil Relay",
   "relayAskRequest": "Relay : poser une question sur cette requête",
   "relayNewChat": "Nouvelle discussion Relay",
-  "relayNewChatNote": "Firefox peut réserver ce raccourci à sa fenêtre Bibliothèque. Utilisez plutôt le bouton Nouvelle discussion de l'en-tête Relay."
+  "relayNewChatNote": "Firefox peut réserver ce raccourci à sa fenêtre Bibliothèque. Utilisez plutôt le bouton Nouvelle discussion de l'en-tête Relay.",
+  "legendNavigate": "Naviguer",
+  "legendRun": "Exécuter",
+  "legendClose": "Fermer",
+  "listLabel": "Raccourcis clavier"
 }

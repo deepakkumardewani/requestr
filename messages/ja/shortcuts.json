@@ -46,5 +46,9 @@
   "relayNewThread": "新しいRelayスレッド",
   "relayAskRequest": "Relay: このリクエストについて質問",
   "relayNewChat": "新しい Relay チャット",
-  "relayNewChatNote": "Firefox ではこのショートカットがライブラリウィンドウに割り当てられている場合があります。代わりに Relay ヘッダーの「新しいチャット」ボタンを使用してください。"
+  "relayNewChatNote": "Firefox ではこのショートカットがライブラリウィンドウに割り当てられている場合があります。代わりに Relay ヘッダーの「新しいチャット」ボタンを使用してください。",
+  "legendNavigate": "移動",
+  "legendRun": "実行",
+  "legendClose": "閉じる",
+  "listLabel": "キーボードショートカット"
 }

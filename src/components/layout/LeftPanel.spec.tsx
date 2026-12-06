@@ -91,15 +91,6 @@ vi.mock("@/components/environment/EnvManagerDialog", () => ({
   EnvManagerDialog: () => null,
 }));
 
-vi.mock("@/components/import/ImportDialog", () => ({
-  ImportDialog: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
-    open ? (
-      <button type="button" data-testid="import-dialog" onClick={onClose}>
-        import-open
-      </button>
-    ) : null,
-}));
-
 const routerPush = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: routerPush }),
@@ -210,15 +201,6 @@ describe("LeftPanel", () => {
     expect(screen.getByTestId("creating-chain")).toHaveTextContent("true");
     await user.click(screen.getByText("finish-chain"));
     expect(screen.getByTestId("creating-chain")).toHaveTextContent("false");
-  });
-
-  it("opens and closes the import dialog through the UI store", async () => {
-    const user = userEvent.setup();
-    render(<LeftPanel />);
-    expect(screen.queryByTestId("import-dialog")).not.toBeInTheDocument();
-    act(() => useUIStore.getState().setIsImportOpen(true));
-    await user.click(screen.getByTestId("import-dialog"));
-    expect(useUIStore.getState().isImportOpen).toBe(false);
   });
 
   it("wires the create menu: New chain starts chain creation, Import opens the dialog", async () => {

@@ -9,6 +9,7 @@ import { SaveRequestModal } from "@/components/collections/SaveRequestModal";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { FeedbackAutoPrompt } from "@/components/feedback/FeedbackAutoPrompt";
+import { ImportDialog } from "@/components/import/ImportDialog";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -48,6 +49,8 @@ export function MainLayout() {
     setPendingBulkClose,
     keyboardShortcutsOpen,
     setKeyboardShortcutsOpen,
+    isImportOpen,
+    setIsImportOpen,
   } = useUIStore();
   const { save, activeTab } = useSaveRequest();
   const { handleCloseTab } = useCloseTabGuard();
@@ -135,7 +138,7 @@ export function MainLayout() {
   // First-run tour (desktop, once)
   useTourAutoStart();
   // Global keyboard shortcuts
-  useKeyboardShortcuts({
+  const shortcutActions = useKeyboardShortcuts({
     onSave: save,
     onCloseTab: handleCloseActiveTab,
     onCloseAllTabs: handleCloseAllTabs,
@@ -143,7 +146,7 @@ export function MainLayout() {
     onNewCollection: () => setIsCreatingCollection(true),
     onManageEnvironments: () => router.push("/environments"),
     onOpenSettings: () => router.push("/settings"),
-    onImportCollection: () => router.push("/import"),
+    onImportCollection: () => setIsImportOpen(true),
     onTransformPlayground: () => router.push("/transform"),
     onCompareJson: () => router.push("/json-compare"),
   });
@@ -208,6 +211,13 @@ export function MainLayout() {
       <KeyboardShortcutsModal
         open={keyboardShortcutsOpen}
         onOpenChange={setKeyboardShortcutsOpen}
+        actions={shortcutActions}
+      />
+
+      {/* Import modal — hosted here so Ctrl+I works regardless of sidebar/mobile state */}
+      <ImportDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
       />
 
       {/* Save Request Modal — opened by Cmd+S or Save button when tab has no collection */}

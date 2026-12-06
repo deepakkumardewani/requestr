@@ -46,5 +46,9 @@
   "relayNewThread": "New Relay thread",
   "relayAskRequest": "Relay: ask about this request",
   "relayNewChat": "New Relay chat",
-  "relayNewChatNote": "Firefox may reserve this shortcut for its Library window. Use the New chat button in the Relay header instead."
+  "relayNewChatNote": "Firefox may reserve this shortcut for its Library window. Use the New chat button in the Relay header instead.",
+  "legendNavigate": "Navigate",
+  "legendRun": "Run",
+  "legendClose": "Close",
+  "listLabel": "Keyboard shortcuts"
 }

@@ -174,4 +174,124 @@ describe("KeyboardShortcutsModal", () => {
     const sparklesSvgs = dialog.querySelectorAll("svg.lucide-sparkles");
     expect(sparklesSvgs).toHaveLength(0);
   });
+
+  describe("keyboard navigation", () => {
+    const search = () => screen.getByRole("combobox");
+    const activeLabel = () =>
+      screen.getByRole("option", { selected: true }).textContent;
+
+    it("pre-selects the first match and keeps focus in the input", () => {
+      render(<KeyboardShortcutsModal open onOpenChange={vi.fn()} />);
+      fireEvent.change(search(), { target: { value: "tab" } });
+
+      const first = screen.getAllByRole("option")[0];
+      expect(first).toHaveAttribute("aria-selected", "true");
+      expect(search()).toHaveAttribute("aria-activedescendant", first.id);
+      expect(search()).toHaveFocus();
+    });
+
+    it("moves with arrows, wraps, and jumps with Home/End", () => {
+      render(<KeyboardShortcutsModal open onOpenChange={vi.fn()} />);
+      const options = screen.getAllByRole("option");
+
+      fireEvent.keyDown(search(), { key: "ArrowUp" });
+      expect(screen.getAllByRole("option").at(-1)).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      fireEvent.keyDown(search(), { key: "ArrowDown" });
+      expect(options[0]).toHaveAttribute("aria-selected", "true");
+      fireEvent.keyDown(search(), { key: "End" });
+      expect(options.at(-1)).toHaveAttribute("aria-selected", "true");
+      fireEvent.keyDown(search(), { key: "Home" });
+      expect(options[0]).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("has no active row when nothing matches", () => {
+      render(<KeyboardShortcutsModal open onOpenChange={vi.fn()} />);
+      fireEvent.change(search(), { target: { value: "zzz" } });
+
+      expect(screen.queryByRole("option")).not.toBeInTheDocument();
+      expect(search()).not.toHaveAttribute("aria-activedescendant");
+    });
+
+    it("closes then runs the highlighted global action on Enter", () => {
+      const order: string[] = [];
+      const onOpenChange = vi.fn(() => order.push("close"));
+      const importAction = vi.fn(() => order.push("run"));
+      render(
+        <KeyboardShortcutsModal
+          open
+          onOpenChange={onOpenChange}
+          actions={{ importCollection: importAction }}
+        />,
+      );
+      fireEvent.change(search(), { target: { value: "import" } });
+      expect(activeLabel()).toContain("Import");
+      expect(screen.getByTestId("shortcut-run-hint")).toBeInTheDocument();
+
+      fireEvent.keyDown(search(), { key: "Enter" });
+
+      expect(order).toEqual(["close", "run"]);
+    });
+
+    it("closes then runs a global action when its row is clicked", () => {
+      const order: string[] = [];
+      const onOpenChange = vi.fn(() => order.push("close"));
+      const importAction = vi.fn(() => order.push("run"));
+      render(
+        <KeyboardShortcutsModal
+          open
+          onOpenChange={onOpenChange}
+          actions={{ importCollection: importAction }}
+        />,
+      );
+      fireEvent.change(search(), { target: { value: "import" } });
+      const hint = screen.getByTestId("shortcut-run-hint");
+      expect(hint).toHaveTextContent("↵");
+      expect(hint).toHaveTextContent("Run");
+      expect(hint).not.toHaveTextContent("Enter");
+
+      fireEvent.click(screen.getByRole("option", { name: /import/i }));
+
+      expect(order).toEqual(["close", "run"]);
+    });
+
+    it("keeps context-bound rows inert on click", () => {
+      const onOpenChange = vi.fn();
+      render(
+        <KeyboardShortcutsModal open onOpenChange={onOpenChange} actions={{}} />,
+      );
+      fireEvent.change(search(), { target: { value: "run chain" } });
+      fireEvent.click(screen.getByRole("option"));
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("shows no hint and does nothing on Enter for context-bound rows", () => {
+      const onOpenChange = vi.fn();
+      render(
+        <KeyboardShortcutsModal open onOpenChange={onOpenChange} actions={{}} />,
+      );
+      fireEvent.change(search(), { target: { value: "run chain" } });
+
+      expect(screen.queryByTestId("shortcut-run-hint")).not.toBeInTheDocument();
+      fireEvent.keyDown(search(), { key: "Enter" });
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("shows the Run legend only when a visible row can run", () => {
+      const { rerender } = render(
+        <KeyboardShortcutsModal open onOpenChange={vi.fn()} actions={{ importCollection: vi.fn() }} />,
+      );
+      const legendRun = () => screen.queryByText("Run", { selector: "span" });
+      expect(legendRun()).toBeInTheDocument();
+
+      fireEvent.change(search(), { target: { value: "zzz" } });
+      expect(legendRun()).not.toBeInTheDocument();
+
+      fireEvent.change(search(), { target: { value: "" } });
+      rerender(<KeyboardShortcutsModal open onOpenChange={vi.fn()} />);
+      expect(legendRun()).not.toBeInTheDocument();
+    });
+  });
 });

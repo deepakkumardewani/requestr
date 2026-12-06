@@ -16,7 +16,7 @@ const FEATURES = [
   { slug: "transform-playground", cta: "/transform" },
   { slug: "json-compare", cta: "/json-compare" },
   { slug: "json-visualize", cta: "/json-visualize" },
-  { slug: "import", cta: "/import" },
+  { slug: "import", cta: "/app" },
   { slug: "collections-environments", cta: "/environments" },
   { slug: "command-palette", cta: "/app" },
   { slug: "backup-restore", cta: "/app" },

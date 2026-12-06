@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchSharePayload } from "@/lib/shareLink";
 import { useTabsStore } from "@/stores/useTabsStore";
@@ -96,6 +96,13 @@ vi.mock("@/components/whats-new/WhatsNewModal", () => ({
 
 vi.mock("@/components/common/CommandPalette", () => ({
   CommandPalette: () => <div data-testid="command-palette-mock" />,
+}));
+
+vi.mock("@/components/import/ImportDialog", () => ({
+  ImportDialog: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <button type="button" data-testid="import-dialog" onClick={onClose} />
+    ) : null,
 }));
 
 vi.mock("./KeyboardShortcutsModal", () => ({
@@ -313,7 +320,6 @@ describe("MainLayout", () => {
     it.each([
       ["onManageEnvironments", "/environments"],
       ["onOpenSettings", "/settings"],
-      ["onImportCollection", "/import"],
       ["onTransformPlayground", "/transform"],
       ["onCompareJson", "/json-compare"],
     ])("%s navigates to %s", (handler, path) => {
@@ -321,6 +327,15 @@ describe("MainLayout", () => {
       mocks.shortcuts[handler]();
       expect(push).toHaveBeenCalledWith(path);
     });
+  });
+
+  it("opens the import modal for onImportCollection without navigating", () => {
+    push.mockClear();
+    render(<MainLayout />);
+    act(() => mocks.shortcuts.onImportCollection());
+    expect(useUIStore.getState().isImportOpen).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByTestId("import-dialog")).toBeInTheDocument();
   });
 
   describe("beforeunload guard", () => {

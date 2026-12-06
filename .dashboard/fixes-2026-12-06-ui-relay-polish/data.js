@@ -1,7 +1,7 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T03:44:09.744Z",
+ "generatedAt": "2026-12-06T04:33:16.584Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
@@ -24,7 +24,7 @@ window.DASHBOARD = {
   "items": 31,
   "byStatus": {
    "dropped": 0,
-   "committed": 3,
+   "committed": 5,
    "needs-you": 0,
    "building": 0,
    "reviewing": 0,
@@ -32,53 +32,57 @@ window.DASHBOARD = {
    "verifying": 0,
    "failed": 0,
    "passed": 0,
-   "queued": 9,
+   "queued": 7,
    "todo": 0
   }
  },
- "costUsd": 6.0816,
- "elapsedMs": 5496777,
+ "costUsd": 14.0066,
+ "elapsedMs": 10165230,
  "costByRole": {
   "scout": 1.143,
   "issue-writer": 0.4823,
-  "builder": 0.87,
-  "reviewer-ux": 0.1427,
+  "builder": 1.9868,
+  "reviewer-ux": 0.4255,
+  "reviewer-security": 0.461,
+  "design-qa": 2.0313,
+  "reviewer-code": 0.7025,
+  "ui-builder": 1.0103,
+  "verifier": 4.955,
   "unit": 0.1687,
-  "verifier": 3.0431,
-  "reviewer-code": 0.2317
+  "e2e": 0.2595,
+  "phase-verifier": 0.3806
  },
  "current": {
-  "batch": "B1",
+  "batch": "B2",
   "issues": [
-   "F1",
-   "F8",
-   "F2"
+   "F3",
+   "F4"
   ],
   "stage": "",
-  "since": "2026-12-06T03:13:19.954Z",
+  "since": "2026-12-06T03:44:26.595Z",
   "tasks": [
    {
-    "id": "F1.1",
+    "id": "F3.1",
     "status": "done"
    },
    {
-    "id": "F8.1",
+    "id": "F3.2",
     "status": "done"
    },
    {
-    "id": "F8.2",
+    "id": "F3.3",
     "status": "done"
    },
    {
-    "id": "F8.3",
+    "id": "F4.1",
     "status": "done"
    },
    {
-    "id": "F8.4",
+    "id": "F4.2",
     "status": "done"
    },
    {
-    "id": "F2.1",
+    "id": "F4.3",
     "status": "done"
    }
   ]
@@ -92,13 +96,26 @@ window.DASHBOARD = {
     "F8",
     "F2"
    ],
-   "status": "active",
-   "stage": "",
-   "commit": null,
+   "status": "committed",
+   "stage": null,
+   "commit": {
+    "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
+    "short": "4730870",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(settings): privacy copy, group-by icon, relay chain open and auto layout (F1, F2, F8)",
+    "at": "2026-12-06T03:44:22.948Z",
+    "issues": [
+     "F1",
+     "F2",
+     "F8"
+    ],
+    "batch": "B1"
+   },
    "costUsd": 4.4564,
    "elapsedMs": 10560687,
    "startedAt": "2026-12-06T03:13:19.954Z",
-   "endedAt": null
+   "endedAt": "2026-12-06T03:44:22.948Z"
   },
   {
    "id": "B2",
@@ -106,12 +123,12 @@ window.DASHBOARD = {
     "F3",
     "F4"
    ],
-   "status": "queued",
-   "stage": null,
+   "status": "active",
+   "stage": "",
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null,
-   "startedAt": null,
+   "costUsd": 7.9249,
+   "elapsedMs": 11929564,
+   "startedAt": "2026-12-06T03:44:26.595Z",
    "endedAt": null
   },
   {
@@ -259,7 +276,20 @@ window.DASHBOARD = {
     }
    ],
    "designQa": null,
-   "commit": null,
+   "commit": {
+    "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
+    "short": "4730870",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(settings): privacy copy, group-by icon, relay chain open and auto layout (F1, F2, F8)",
+    "at": "2026-12-06T03:44:22.948Z",
+    "issues": [
+     "F1",
+     "F2",
+     "F8"
+    ],
+    "batch": "B1"
+   },
    "costUsd": 0.6798,
    "elapsedMs": 1832259
   },
@@ -360,7 +390,20 @@ window.DASHBOARD = {
     }
    ],
    "designQa": null,
-   "commit": null,
+   "commit": {
+    "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
+    "short": "4730870",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(settings): privacy copy, group-by icon, relay chain open and auto layout (F1, F2, F8)",
+    "at": "2026-12-06T03:44:22.948Z",
+    "issues": [
+     "F1",
+     "F2",
+     "F8"
+    ],
+    "batch": "B1"
+   },
    "costUsd": 0.6798,
    "elapsedMs": 1832259
   },
@@ -373,7 +416,7 @@ window.DASHBOARD = {
    "area": "import",
    "round": 1,
    "batch": "B2",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -387,6 +430,10 @@ window.DASHBOARD = {
     {
      "by": "planner",
      "text": "Command palette \"Import\" also opens the modal; Relay navigate tool, backup-error link, landing CTA and sitemap entries that pointed at /import are repointed or removed."
+    },
+    {
+     "by": "user",
+     "text": "\"Go to Import\" in the foreign-file backup error closes the Restore-backup dialog and opens the Import modal in place (useUIStore setIsImportOpen(true)) on Settings > Data, with no navigation and no delayed modal on returning to /app. Also update the 3 e2e tests broken by deleting /import: BAKIMP-02 and BAKIMP-09 in e2e relay-v2-backup-import.spec.ts, and feature-pages.spec.ts:111."
     }
    ],
    "dropped": null,
@@ -409,9 +456,9 @@ window.DASHBOARD = {
      "id": "F3.1",
      "title": "Point Ctrl+I and the command palette at the modal",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -427,19 +474,19 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Ctrl/Cmd+I opens the Import modal in place with no navigation",
-       "done": false
+       "done": true
       },
       {
        "text": "Command palette \"Import\" opens the same modal",
-       "done": false
+       "done": true
       },
       {
        "text": "Works with the sidebar collapsed and at mobile width",
-       "done": false
+       "done": true
       },
       {
        "text": "Focus lands in the dialog and Esc closes it",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -450,34 +497,40 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "Ctrl+I on /app opened dialog \"Import\", URL stayed https://requestly.localhost/app, focus inside the dialog, Esc closed it (0 dialogs). Command palette \"Import Collection\" + Enter opened the same modal with no URL change. At 375px Ctrl+I opens the modal too. ImportDialog is hosted in MainLayout (lines 217-221), independent of LeftPanel and the sidebar state. MainLayout/LeftPanel specs pass.",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F3/F3.1-1.png",
+       "caption": "Ctrl+I on /app opens the Import modal in place, URL unchanged",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.5956,
+     "elapsedMs": 1419116
     },
     {
      "id": "F3.2",
      "title": "Add a paste-JSON tab to the Import modal",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -491,11 +544,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The modal has a Paste JSON tab that imports a pasted collection and shows parse errors inline",
-       "done": false
+       "done": true
       },
       {
        "text": "Tabs remain keyboard navigable; layout is unchanged at 375px",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -506,34 +559,45 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "The JSON tab is present (File/URL/cURL/JSON). ArrowRight x3 + Enter selects JSON (keyboard OK). At 375px the dialog is 343px wide with no overflow. A pasted Postman v2.1 collection went to \"Review import · 1 request · Collection: VerifyPasteB2\", was imported and appeared in the sidebar. Invalid paste shows an inline \"Invalid JSON\" error (shot F3.2-1). src/components/import specs pass.",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F3/F3.2-1.png",
+       "caption": "Import modal JSON tab, 1440 dark: invalid paste shows inline \"Invalid JSON\" error",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F3/F3.2-2.png",
+       "caption": "Valid pasted collection reaches the Review import step, 1440 dark",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.8345,
+     "elapsedMs": 1142313
     },
     {
      "id": "F3.3",
      "title": "Delete the /import route and move Restore backup to Settings > Data",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "phase-builder",
      "risk": "medium",
      "surfaces": [
@@ -548,61 +612,88 @@ window.DASHBOARD = {
       "src/components/settings/DataSection.tsx",
       "src/lib/relay/tools/navigationTools.ts",
       "src/components/landing/data/seoPages.ts",
-      "src/app/sitemap.spec.ts"
+      "src/app/sitemap.spec.ts",
+      "e2e/qa/relay/relay-v2-backup-import.spec.ts",
+      "e2e/qa/landing-seo-polish/feature-pages.spec.ts"
      ],
      "acceptance": [
       {
        "text": "/import renders the 404 page and does not redirect",
-       "done": false
+       "done": true
       },
       {
        "text": "No source reference to the \"/import\" route remains",
-       "done": false
+       "done": true
       },
       {
        "text": "Restore backup is reachable in Settings > Data and works as before",
-       "done": false
+       "done": true
       },
       {
-       "text": "The foreign-file backup error link lands on Settings > Data",
-       "done": false
+       "text": "\"Go to Import\" in the foreign-file backup error closes the Restore-backup dialog and opens the Import modal in place via `useUIStore` `setIsImportOpen(true)`, staying on Settings > Data",
+       "done": true
+      },
+      {
+       "text": "No navigation occurs, and no delayed Import modal appears after returning to /app",
+       "done": true
+      },
+      {
+       "text": "The 3 named e2e tests pass (BAKIMP-02, BAKIMP-09, feature-pages.spec.ts:111)",
+       "done": true
       }
      ],
      "verify": [
       "`rg -n \"\\\"/import\\\"|'/import'|IMPORT_PAGE_PATH\" src` prints nothing",
       "bun run test src/app src/components/settings src/lib/backup src/components/landing",
-      "agent-browser: open /import, expect the 404 page; open Settings > Data, screenshot Restore backup"
+      "agent-browser: open /import, expect the 404 page; open Settings > Data, screenshot Restore backup",
+      "PLAYWRIGHT_TEST_BASE_URL=https://requestly.localhost bunx playwright test e2e/qa/relay/relay-v2-backup-import.spec.ts e2e/qa/landing-seo-polish/feature-pages.spec.ts"
      ],
      "reviewers": [
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-code-sonnet-a2.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-ux-sonnet-a2.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a2.md"
      },
-     "evidence": null,
+     "evidence": "/import 404 in browser; Go to Import opens Import modal at /settings (no nav); /app afterwards 0 dialogs; e2e 17/17 (BAKIMP-02, -09, feature-pages:111); typecheck clean; rg for \"/import\" route in src finds none.",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F3/F3.3-1.png",
+       "caption": "/import now renders the 404 page, no redirect, 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F3/F3.3-2.png",
+       "caption": "Settings > Data offers Restore backup, 1440",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F3/F3.3-3.png",
+       "caption": "Go to Import in the foreign-file backup error closes Restore and opens the Import modal in place on Settings (1440 dark)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.2061,
+     "elapsedMs": 1708160
     }
    ],
    "designQa": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 2.6361999999999997,
+   "elapsedMs": 4269589
   },
   {
    "id": "F4",
@@ -613,7 +704,7 @@ window.DASHBOARD = {
    "area": "shortcuts-modal",
    "round": 1,
    "batch": "B2",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -653,9 +744,9 @@ window.DASHBOARD = {
      "id": "F4.1",
      "title": "Arrow-key navigation and active row",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -669,15 +760,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Typing then ArrowDown/ArrowUp moves a visible highlight through rows across groups and wraps",
-       "done": false
+       "done": true
       },
       {
        "text": "The active row scrolls into view; focus never leaves the input; the option is announced",
-       "done": false
+       "done": true
       },
       {
        "text": "The first result is pre-selected after typing; the empty state has no active row",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -688,34 +779,65 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-code-sonnet-a2-f4.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-ux-sonnet-a2-f4.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "unit 5 files 173/173 pass, tsc clean; browser arrow/Home/End navigation with wrap, focus stays on input, aria-activedescendant set, \"imp\" pre-selects Import Collection, no-results has no active row, light and dark readable",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F4/F4.1-1.png",
+       "caption": "Filtered \"imp\": Import Collection highlighted with accent bar and Enter hint, footer legend, 1440 dark (app theme)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.1-2.png",
+       "caption": "Same state at 375 wide, dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.1-3.png",
+       "caption": "Filtered \"imp\" at 1440, light: Import Collection is the active row with the accent bar and Enter hint; footer legend below.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.1-4.png",
+       "caption": "Active row, dark 1440: keycap chips stay visible, hint reads as separate action",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.1-5.png",
+       "caption": "Active row, light 1440: chips stand off the accent row",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.1-6.png",
+       "caption": "Hover on runnable row, light 1440: pointer cursor and run hint",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 2.1283,
+     "elapsedMs": 2683488
     },
     {
      "id": "F4.2",
      "title": "Enter runs the highlighted global shortcut",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 2,
+     "model": null,
      "agent": "ui-builder",
      "risk": "high",
      "surfaces": [
@@ -732,15 +854,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Enter on \"Import Collection\" closes the modal and opens Import",
-       "done": false
+       "done": true
       },
       {
        "text": "Context-bound rows show no Enter hint and Enter does nothing",
-       "done": false
+       "done": true
       },
       {
        "text": "Real keyboard shortcuts behave exactly as before",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -751,48 +873,76 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-code-sonnet-a2-f4.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-ux-sonnet-a2-f4.md"
       },
       {
        "kind": "security",
        "model": "opus",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B2-review-security-opus-a2.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "Enter and click both close the modal and open Import; \"↵ Run\" hint only on runnable rows; Send Request/Run chain show no hint; Run legend hidden in no-results",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F4/F4.2-1.png",
+       "caption": "After Enter: modal closed, Import dialog open, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.2-2.png",
+       "caption": "After Enter on Import Collection at 1440, dark: shortcuts modal closed, Import dialog (with JSON tab) open, URL unchanged.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.2-3.png",
+       "caption": "Footer shows Run legend (same glyph and verb as row hint) when a runnable row is listed, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.2-4.png",
+       "caption": "No results: footer shows only Navigate and Close, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.2-5.png",
+       "caption": "Clicking the runnable row closed the modal and opened Import, 1440 dark",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 2.507,
+     "elapsedMs": 2683489
     },
     {
      "id": "F4.3",
      "title": "E2E: keyboard-only shortcuts flow",
      "kind": "e2e",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "e2e-engineer",
-     "risk": "low",
-     "surfaces": [],
+     "risk": "medium",
+     "surfaces": [
+      "ui"
+     ],
      "files": [],
      "acceptance": [
       {
        "text": "All scenarios pass 3x in a row",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -801,20 +951,36 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B2-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "e2e/shortcuts-modal.spec.ts --repeat-each=3 --workers=1 6/6 pass",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F4/F4.3-1.png",
+       "caption": "Enter on filtered Import row opens Import dialog",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F4/F4.3-2.png",
+       "caption": "Context-bound row shows no Enter hint",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 0.6534,
+     "elapsedMs": 2292998
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "PASS",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-100037.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 5.2887,
+   "elapsedMs": 7659975
   },
   {
    "id": "F5",
@@ -1595,7 +1761,20 @@ window.DASHBOARD = {
     }
    ],
    "designQa": null,
-   "commit": null,
+   "commit": {
+    "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
+    "short": "4730870",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(settings): privacy copy, group-by icon, relay chain open and auto layout (F1, F2, F8)",
+    "at": "2026-12-06T03:44:22.948Z",
+    "issues": [
+     "F1",
+     "F2",
+     "F8"
+    ],
+    "batch": "B1"
+   },
    "costUsd": 3.0968,
    "elapsedMs": 6896169
   },
@@ -2419,8 +2598,41 @@ window.DASHBOARD = {
  ],
  "questions": [],
  "stuck": [],
- "commits": [],
+ "commits": [
+  {
+   "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
+   "short": "4730870",
+   "branch": "feature/ai-agent",
+   "pushed": "yes",
+   "subject": "fix(settings): privacy copy, group-by icon, relay chain open and auto layout (F1, F2, F8)",
+   "at": "2026-12-06T03:44:22.948Z",
+   "issues": [
+    "F1",
+    "F2",
+    "F8"
+   ],
+   "batch": "B1"
+  }
+ ],
  "advisories": [
+  {
+   "at": "2026-12-06T04:05:55.291Z",
+   "task": "F4.3",
+   "text": "qa fixture snap writes to agent_docs/qa/shortcuts-modal instead of the dashboard",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T04:05:55.224Z",
+   "task": "F4.1",
+   "text": "Shortcuts modal query/activeIndex persist across reopen; reset on open",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T04:05:55.148Z",
+   "task": "F3.3",
+   "text": "Verify grep matches Relay slash command name \"/import\" (slashCommands.ts:156), not the route; acceptable",
+   "category": null
+  },
   {
    "at": "2026-12-06T03:41:15.932Z",
    "task": "F1.1",
@@ -2448,420 +2660,8 @@ window.DASHBOARD = {
  ],
  "activity": [
   {
-   "at": "2026-12-06T03:44:07.138Z",
+   "at": "2026-12-06T04:33:16.488Z",
    "type": "deliverable",
-   "tasks": [
-    "F1.1",
-    "F2.1",
-    "F8.1",
-    "F8.2",
-    "F8.3",
-    "F8.4"
-   ],
-   "text": "B1 verified",
-   "batch": "B1"
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F8.4"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F8.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F8.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F2.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:44:02.472Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:41:15.932Z",
-   "type": "advisory",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": "GeneralSection.spec covers the DNT note only; the GPC forced-off note has no test"
-  },
-  {
-   "at": "2026-12-06T03:41:15.864Z",
-   "type": "advisory",
-   "tasks": [
-    "F8.1"
-   ],
-   "text": "systemPrompt.spec has no assertion for the four new open_item/chainId/open-and-run rules; CONV-08 regex loosened (drops open) to allow the required open_item rule"
-  },
-  {
-   "at": "2026-12-06T03:41:15.796Z",
-   "type": "advisory",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "useAutoLayout pause/resumeHistory pushes a snapshot even when no node moves, so opening an already laid-out chain enables Undo with a no-op entry"
-  },
-  {
-   "at": "2026-12-06T03:41:15.632Z",
-   "type": "advisory",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "Headless browser: pressing L with the canvas focused toasts, then the page stops running timers within ~2s; reproduces with autoLayoutOnOpen off, so likely pre-existing in the shortcut path; investigate"
-  },
-  {
-   "at": "2026-12-06T03:21:50.712Z",
-   "type": "verify_started",
-   "tasks": [
-    "F1.1",
-    "F2.1",
-    "F8.1",
-    "F8.2",
-    "F8.3",
-    "F8.4"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:21:50.609Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:21:47.490Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:21:30.077Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.4"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:21:30.077Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:21:25.629Z",
-   "type": "task_built",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "gate on settings hydrated; spec covers unhydrated case; 405 canvas tests pass, tsc clean"
-  },
-  {
-   "at": "2026-12-06T03:21:22.172Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:52.507Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:52.507Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:52.507Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F2.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:52.507Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:52.507Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "-"
-  },
-  {
-   "at": "2026-12-06T03:20:33.685Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:33.685Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:33.685Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F2.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:20:33.685Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.401Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.4"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F8.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F2.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:06.356Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:19:02.475Z",
-   "type": "task_built",
-   "tasks": [
-    "F8.4"
-   ],
-   "text": "10 tests, 100% lines/branches/funcs, shuffle clean"
-  },
-  {
-   "at": "2026-12-06T03:17:50.036Z",
-   "type": "task_started",
-   "tasks": [
-    "F8.4"
-   ],
-   "text": "",
-   "batch": "B1"
-  },
-  {
-   "at": "2026-12-06T03:17:31.378Z",
-   "type": "task_built",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "useAutoLayoutOnOpen + silent option; canvas tests 394 pass"
-  },
-  {
-   "at": "2026-12-06T03:16:23.257Z",
-   "type": "task_started",
-   "tasks": [
-    "F8.2"
-   ],
-   "text": "",
-   "batch": "B1"
-  },
-  {
-   "at": "2026-12-06T03:15:50.826Z",
-   "type": "task_built",
-   "tasks": [
-    "F8.1"
-   ],
-   "text": "Added open_item/chainId/open-and-run rules to prompt"
-  },
-  {
-   "at": "2026-12-06T03:15:50.756Z",
-   "type": "task_built",
-   "tasks": [
-    "F2.1"
-   ],
-   "text": "Group by method now menu item with Layers icon and trailing Check"
-  },
-  {
-   "at": "2026-12-06T03:15:50.687Z",
-   "type": "task_built",
-   "tasks": [
-    "F8.3"
-   ],
-   "text": "autoLayoutOnOpen setting (default true), Settings switch, en/fr/ja"
-  },
-  {
-   "at": "2026-12-06T03:15:50.620Z",
-   "type": "task_built",
-   "tasks": [
-    "F1.1"
-   ],
-   "text": "Removed env-off note, constant, i18n keys"
-  },
-  {
-   "at": "2026-12-06T03:13:30.213Z",
-   "type": "task_started",
-   "tasks": [
-    "F1.1",
-    "F8.3",
-    "F2.1",
-    "F8.1"
-   ],
-   "text": "",
-   "batch": "B1"
-  },
-  {
-   "at": "2026-12-06T03:13:19.954Z",
-   "type": "run_started",
-   "tasks": [
-    "F1.1",
-    "F8.1",
-    "F8.2",
-    "F8.3",
-    "F8.4",
-    "F2.1"
-   ],
-   "text": "",
-   "batch": "B1"
-  },
-  {
-   "at": "2026-12-06T03:13:17.631Z",
-   "type": "batch_planned",
-   "tasks": [
-    "F12.1",
-    "F12.2",
-    "F12.3",
-    "F12.4"
-   ],
-   "text": "",
-   "batch": "B5"
-  },
-  {
-   "at": "2026-12-06T03:13:17.631Z",
-   "type": "batch_planned",
-   "tasks": [
-    "F9.1",
-    "F9.2",
-    "F9.3",
-    "F10.1",
-    "F10.2",
-    "F10.3",
-    "F11.1",
-    "F11.2"
-   ],
-   "text": "",
-   "batch": "B4"
-  },
-  {
-   "at": "2026-12-06T03:13:17.631Z",
-   "type": "batch_planned",
-   "tasks": [
-    "F7.1",
-    "F7.2",
-    "F7.3",
-    "F7.4",
-    "F5.1",
-    "F6.1",
-    "F6.2"
-   ],
-   "text": "",
-   "batch": "B3"
-  },
-  {
-   "at": "2026-12-06T03:13:17.631Z",
-   "type": "batch_planned",
    "tasks": [
     "F3.1",
     "F3.2",
@@ -2870,32 +2670,475 @@ window.DASHBOARD = {
     "F4.2",
     "F4.3"
    ],
+   "text": "Import opens as an in-place modal everywhere (Ctrl+I, palette, backup error), Paste JSON tab, /import page removed; shortcuts modal keyboard nav with Enter/click to run"
+  },
+  {
+   "at": "2026-12-06T04:33:08.672Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:33:08.671Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:30:39.128Z",
+   "type": "review_started",
+   "tasks": [
+    "F4.1",
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:30:31.053Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:30:31.053Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:30:31.052Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:16.311Z",
+   "type": "verify_started",
+   "tasks": [
+    "F4.1",
+    "F4.2",
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:14.275Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:06.936Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:06.934Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:00.812Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:28:00.811Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:27:32.083Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:27:27.416Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:27:27.355Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:27:27.355Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:27:24.818Z",
+   "type": "task_built",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": "row hint now ↵ Run matching footer; clicks share runShortcut; footer Run legend only when a visible row can run"
+  },
+  {
+   "at": "2026-12-06T04:26:07.834Z",
+   "type": "task_started",
+   "tasks": [
+    "F4.2"
+   ],
    "text": "",
    "batch": "B2"
   },
   {
-   "at": "2026-12-06T03:13:17.630Z",
-   "type": "batch_planned",
+   "at": "2026-12-06T04:26:07.736Z",
+   "type": "preflight_passed",
    "tasks": [
-    "F1.1",
-    "F8.1",
-    "F8.2",
-    "F8.3",
-    "F8.4",
-    "F2.1"
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:26:02.637Z",
+   "type": "task_built",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": "active-row keycaps keep contrast, Enter hint separated from chord, runnable rows clickable with press feedback, scroll padding"
+  },
+  {
+   "at": "2026-12-06T04:25:56.838Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:24:16.109Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": "[design] · /app modal, active runnable row, 1440 + 375 (`KeyboardShortcutsModal.tsx:155-157`, `messages/*/shortcuts.json` `runHint: \"Enter\"`) · The hint label passed by the modal is \"Enter\", but the footer legend uses \"↵\" plus \"Run\". The two disagree, and the word \"Enter\" adds to the chord ambiguity. · Pass the run label as \"Run\" (same key as `legendRun`, all locales) so the row hint matches the f"
+  },
+  {
+   "at": "2026-12-06T04:24:16.108Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": "[design] · /app shortcuts modal, any active row, 1440 + 375, dark and light (`src/components/common/ShortcutRow.tsx:44` `aria-selected:bg-accent` vs Kbd `bg-muted`) · On the highlighted row the keycaps lose their chips entirely. Measured row bg equals Kbd bg in both themes (dark `lab(15.73 …)`, light `lab(96.16 …)`), so \"⌘ K\" / \"Ctrl I\" / \"?\" become loose text exactly on the row the user is lookin"
+  },
+  {
+   "at": "2026-12-06T04:17:43.435Z",
+   "type": "review_started",
+   "tasks": [
+    "F4.1",
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:17:34.042Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:13:57.914Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:13:41.115Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:13:17.838Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:13:17.791Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:13:15.468Z",
+   "type": "task_built",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": "DataSection hosts ImportDialog; Go to Import opens modal in place; 3 e2e fixed, 17 passed; settings unit 136 pass; tsc clean"
+  },
+  {
+   "at": "2026-12-06T04:10:37.603Z",
+   "type": "task_failed",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": "AC edited after SPEC_ISSUE: Go to Import must open Import modal in place; 3 e2e tests broken by /import deletion"
+  },
+  {
+   "at": "2026-12-06T04:10:00.990Z",
+   "type": "note",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": "SPEC_ISSUE resolved by user: Go to Import closes the backup dialog and opens the Import modal in place on Settings > Data; update 3 stale e2e tests"
+  },
+  {
+   "at": "2026-12-06T04:08:08.195Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:08:08.195Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:08:08.195Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:08:08.195Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F3.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:08:08.194Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F3.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T04:08:08.194Z",
+   "type": "blocked",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": "[spec-issue] · AC4 \"The foreign-file backup error link lands on Settings > Data\" contradicts F3's intent. Said: \"why doesnt it open the existing modal that gets opened from the plus menu button ... should we have both or only the modal\". Decision: modal only; the backup-error link is \"repointed\". The backup dialog that shows the foreign-file error now lives in Settings > Data, so a link that \"land"
+  },
+  {
+   "at": "2026-12-06T04:05:55.291Z",
+   "type": "advisory",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": "qa fixture snap writes to agent_docs/qa/shortcuts-modal instead of the dashboard"
+  },
+  {
+   "at": "2026-12-06T04:05:55.224Z",
+   "type": "advisory",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": "Shortcuts modal query/activeIndex persist across reopen; reset on open"
+  },
+  {
+   "at": "2026-12-06T04:05:55.148Z",
+   "type": "advisory",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": "Verify grep matches Relay slash command name \"/import\" (slashCommands.ts:156), not the route; acceptable"
+  },
+  {
+   "at": "2026-12-06T03:59:09.223Z",
+   "type": "verify_started",
+   "tasks": [
+    "F3.1",
+    "F3.2",
+    "F3.3",
+    "F4.1",
+    "F4.2",
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:59:09.094Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:59:09.094Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:59:09.094Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:59:09.094Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:59:09.093Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:57.883Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:38.930Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:38.930Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F4.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:38.929Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:38.929Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:38.929Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F3.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:10.280Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:10.232Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:58:10.232Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F3.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T03:57:57.312Z",
+   "type": "task_built",
+   "tasks": [
+    "F4.3"
+   ],
+   "text": "2/2 scenarios, flake x3 clean"
+  },
+  {
+   "at": "2026-12-06T03:52:18.055Z",
+   "type": "task_started",
+   "tasks": [
+    "F4.3"
    ],
    "text": "",
-   "batch": "B1"
+   "batch": "B2"
   },
   {
-   "at": "2026-12-06T03:13:17.476Z",
-   "type": "run_started",
-   "text": "build-fixes"
-  },
-  {
-   "at": "2026-12-06T03:08:22.644Z",
-   "type": "round_added",
-   "text": "F1–F12"
+   "at": "2026-12-06T03:52:15.318Z",
+   "type": "dirty_snapshot",
+   "text": ""
   }
  ]
 };

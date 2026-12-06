@@ -643,4 +643,18 @@ describe("useKeyboardShortcuts", () => {
       expect(otherEvent.defaultPrevented).toBe(false);
     });
   });
+
+  it("exposes the same global actions the key listener runs", () => {
+    const onImportCollection = vi.fn();
+    const { result } = renderHook(() =>
+      useKeyboardShortcuts({ onImportCollection }),
+    );
+
+    result.current.importCollection?.();
+    fireKey({ key: "i", ctrlKey: true });
+
+    expect(onImportCollection).toHaveBeenCalledTimes(2);
+    expect(result.current.registryNewCollection).toBeUndefined();
+    expect(result.current.registrySendRequest).toBeUndefined();
+  });
 });

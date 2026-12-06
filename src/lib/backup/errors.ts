@@ -1,8 +1,5 @@
 import type { BackupSection } from "./constants";
 
-/** Where a foreign file (Postman, Insomnia, OpenAPI) is sent instead. */
-export const IMPORT_PAGE_PATH = "/import";
-
 export type BackupErrorCode =
   | "invalidJson"
   | "invalidFile"

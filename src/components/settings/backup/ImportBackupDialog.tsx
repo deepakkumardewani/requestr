@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertTriangle, FileUp } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,13 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  type BackupError,
-  describeBackupError,
-  IMPORT_PAGE_PATH,
-} from "@/lib/backup/errors";
+import { type BackupError, describeBackupError } from "@/lib/backup/errors";
 import type { RestoreMode, RestoreSummary } from "@/lib/backup/importer";
 import { cn } from "@/lib/utils";
+import { useUIStore } from "@/stores/useUIStore";
 import { BackupPreview } from "./BackupPreview";
 import { ReplaceConfirmDialog } from "./ReplaceConfirmDialog";
 import { useBackupImport } from "./useBackupImport";
@@ -82,7 +78,13 @@ function FileDropZone({ onFile }: { onFile: (file: File) => void }) {
   );
 }
 
-function ErrorNotice({ error }: { error: BackupError }) {
+function ErrorNotice({
+  error,
+  onOpenImport,
+}: {
+  error: BackupError;
+  onOpenImport: () => void;
+}) {
   const t = useTranslations("settings");
   const { key, values } = describeBackupError(error);
   const params = {
@@ -98,13 +100,14 @@ function ErrorNotice({ error }: { error: BackupError }) {
     >
       <p>{t(key, params)}</p>
       {error.code === "foreignFile" && (
-        <Link
-          href={IMPORT_PAGE_PATH}
+        <button
+          type="button"
+          onClick={onOpenImport}
           className="font-medium underline underline-offset-4"
           data-testid="backup-import-link"
         >
           {t("backup.errors.importLink")}
-        </Link>
+        </button>
       )}
     </div>
   );
@@ -182,6 +185,13 @@ function RestoreSummaryView({ summary }: { summary: RestoreSummary }) {
 }
 
 function ImportBody({ onClose }: { onClose: () => void }) {
+  const setIsImportOpen = useUIStore((s) => s.setIsImportOpen);
+
+  function openImport() {
+    onClose();
+    setIsImportOpen(true);
+  }
+
   const t = useTranslations("settings");
   const ct = useTranslations("common");
   const state = useBackupImport();
@@ -201,7 +211,9 @@ function ImportBody({ onClose }: { onClose: () => void }) {
         {state.step === "pick" && (
           <>
             <FileDropZone onFile={state.pickFile} />
-            {state.error && <ErrorNotice error={state.error} />}
+            {state.error && (
+              <ErrorNotice error={state.error} onOpenImport={openImport} />
+            )}
           </>
         )}
         {state.step === "preview" && envelope && (

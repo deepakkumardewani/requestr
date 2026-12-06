@@ -18,6 +18,8 @@ import {
 } from "@/lib/postmanParser";
 import type { HttpTab } from "@/types";
 
+const PASTED_JSON_SOURCE_LABEL = "pasted.json";
+
 export type ImportFormat = "postman" | "insomnia" | "openapi" | "curl";
 
 export type ImportScanSummary = {
@@ -165,6 +167,20 @@ export function scanOpenApiText(text: string): ImportScanResult {
   } catch (err) {
     return scanError(err, "Failed to parse OpenAPI document");
   }
+}
+
+/** Pasted JSON goes through the file pipeline, with a syntax check first so errors name the real problem. */
+export function scanJsonText(text: string): ImportScanResult {
+  const trimmed = text.trim();
+  try {
+    JSON.parse(trimmed);
+  } catch (err) {
+    return {
+      ok: false,
+      error: `Invalid JSON: ${err instanceof Error ? err.message : "could not parse"}`,
+    };
+  }
+  return scanFileContent(trimmed, PASTED_JSON_SOURCE_LABEL);
 }
 
 export function scanCurlText(text: string): ImportScanResult {

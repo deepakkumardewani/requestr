@@ -156,7 +156,7 @@ export const FEATURE_PAGES = [
       alt: "Import dialog listing Postman, Insomnia, OpenAPI and cURL as sources",
     },
     related: ["collections-environments", "backup-restore", "relay"],
-    cta: { href: "/import", label: "Import a collection" },
+    cta: { href: "/app", label: "Import a collection" },
     body: [
       "You do not have to start over. Requestr imports Postman and Insomnia collections, OpenAPI specs and pasted cURL commands.",
       "Imported requests land in collections you can organize, and environment variables come across with them.",

@@ -18,7 +18,6 @@ import { EnvManagerDialog } from "@/components/environment/EnvManagerDialog";
 import { EnvSelector } from "@/components/environment/EnvSelector";
 import { HistoryList } from "@/components/history/HistoryList";
 import { HubTab } from "@/components/hub/HubTab";
-import { ImportDialog } from "@/components/import/ImportDialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -42,7 +41,7 @@ export function LeftPanel() {
   const tFeedback = useTranslations("common.feedback");
   const [isCreatingChain, setIsCreatingChain] = useState(false);
   const [query, setQuery] = useState("");
-  const { isImportOpen, setIsImportOpen } = useUIStore();
+  const { setIsImportOpen } = useUIStore();
   const [activeTab, setActiveTab] = useState("collections");
 
   function handleQueryChange(q: string) {
@@ -288,10 +287,6 @@ export function LeftPanel() {
       </div>
 
       <EnvManagerDialog />
-      <ImportDialog
-        open={isImportOpen}
-        onClose={() => setIsImportOpen(false)}
-      />
     </>
   );
 }

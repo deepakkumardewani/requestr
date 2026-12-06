@@ -20,7 +20,6 @@ function run(name: string, input: unknown, navigate?: (href: string) => void) {
 describe("open_page", () => {
   const ROUTES: Record<string, string> = {
     app: "/app",
-    import: "/import",
     environments: "/environments",
     "json-compare": "/json-compare",
     "json-visualize": "/json-visualize",
@@ -53,15 +52,15 @@ describe("open_page", () => {
   });
 
   it("[success] still answers when no navigate callback is wired", async () => {
-    expect(await run("open_page", { page: "import", section: null })).toMatchObject({
+    expect(await run("open_page", { page: "environments", section: null })).toMatchObject({
       ok: true,
-      data: { href: "/import" },
+      data: { href: "/environments" },
     });
   });
 
   it("[invalid] rejects a section on a page that is not settings", async () => {
     const navigate = vi.fn();
-    const out = await run("open_page", { page: "import", section: "proxy" }, navigate);
+    const out = await run("open_page", { page: "environments", section: "proxy" }, navigate);
     expect(out).toEqual({ ok: false, error: expect.stringContaining("settings") });
     expect(navigate).not.toHaveBeenCalled();
   });

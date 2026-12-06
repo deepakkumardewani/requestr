@@ -61,10 +61,11 @@
 **Decision (user):** Modal only. Ctrl+I opens the existing import modal; paste-JSON becomes a tab in the modal; Restore backup moves to Settings > Data.
 **Decision (user):** Delete the /import route entirely; navigating to /import shows the 404 page (no redirect).
 **Decision (planner):** Command palette "Import" also opens the modal; Relay navigate tool, backup-error link, landing CTA and sitemap entries that pointed at /import are repointed or removed.
+**Decision (user):** "Go to Import" in the foreign-file backup error closes the Restore-backup dialog and opens the Import modal in place (useUIStore setIsImportOpen(true)) on Settings > Data, with no navigation and no delayed modal on returning to /app. Also update the 3 e2e tests broken by deleting /import: BAKIMP-02 and BAKIMP-09 in e2e relay-v2-backup-import.spec.ts, and feature-pages.spec.ts:111.
 **Screenshots:** shots/F3-1.png
 **Try in UI:** Press Ctrl+I on /app ; the Import modal opens in place with no URL change ; modal has a paste JSON tab ; visit /import and see the 404 page ; Settings > Data offers Restore backup
 
-### F3.1 Point Ctrl+I and the command palette at the modal ☐
+### ✅ F3.1 Point Ctrl+I and the command palette at the modal
 - **Kind:** implementation
 - **Files:** `src/components/layout/MainLayout.tsx` (edit), `src/components/common/CommandPalette.tsx` (edit), `src/components/layout/MainLayout.spec.tsx` (edit), `src/components/layout/LeftPanel.tsx` (edit)
 - **Risk:** medium
@@ -79,7 +80,7 @@
   - `bun run test src/components/layout/MainLayout.spec.tsx`
   - agent-browser: press Control+i on /app, expect dialog "Import", URL unchanged
 
-### F3.2 Add a paste-JSON tab to the Import modal ☐
+### ✅ F3.2 Add a paste-JSON tab to the Import modal
 - **Kind:** implementation
 - **Files:** `src/components/import/ImportDialog.tsx` (edit), `src/app/import/page.tsx` (edit)
 - **Risk:** medium
@@ -93,9 +94,9 @@
   - `bun run test src/components/import`
   - agent-browser: open the modal, paste a valid and an invalid collection JSON, screenshot both
 
-### F3.3 Delete the /import route and move Restore backup to Settings > Data ☐
+### ✅ F3.3 Delete the /import route and move Restore backup to Settings > Data
 - **Kind:** implementation
-- **Files:** `src/app/import/page.tsx` (edit), `src/app/import/page.spec.tsx` (edit), `src/lib/backup/errors.ts` (edit), `src/components/settings/backup/ImportBackupDialog.tsx` (edit), `src/components/settings/DataSection.tsx` (edit), `src/lib/relay/tools/navigationTools.ts` (edit), `src/components/landing/data/seoPages.ts` (edit), `src/app/sitemap.spec.ts` (edit)
+- **Files:** `src/app/import/page.tsx` (edit), `src/app/import/page.spec.tsx` (edit), `src/lib/backup/errors.ts` (edit), `src/components/settings/backup/ImportBackupDialog.tsx` (edit), `src/components/settings/DataSection.tsx` (edit), `src/lib/relay/tools/navigationTools.ts` (edit), `src/components/landing/data/seoPages.ts` (edit), `src/app/sitemap.spec.ts` (edit), `e2e/qa/relay/relay-v2-backup-import.spec.ts` (edit), `e2e/qa/landing-seo-polish/feature-pages.spec.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** ui, logic
 - **Depends on:** F3.2
@@ -104,11 +105,14 @@
   - [ ] /import renders the 404 page and does not redirect
   - [ ] No source reference to the "/import" route remains
   - [ ] Restore backup is reachable in Settings > Data and works as before
-  - [ ] The foreign-file backup error link lands on Settings > Data
+  - [ ] "Go to Import" in the foreign-file backup error closes the Restore-backup dialog and opens the Import modal in place via `useUIStore` `setIsImportOpen(true)`, staying on Settings > Data
+  - [ ] No navigation occurs, and no delayed Import modal appears after returning to /app
+  - [ ] The 3 named e2e tests pass (BAKIMP-02, BAKIMP-09, feature-pages.spec.ts:111)
 - **Verify:**
   - `rg -n "\"/import\"|'/import'|IMPORT_PAGE_PATH" src` prints nothing
   - `bun run test src/app src/components/settings src/lib/backup src/components/landing`
   - agent-browser: open /import, expect the 404 page; open Settings > Data, screenshot Restore backup
+  - `PLAYWRIGHT_TEST_BASE_URL=https://requestly.localhost bunx playwright test e2e/qa/relay/relay-v2-backup-import.spec.ts e2e/qa/landing-seo-polish/feature-pages.spec.ts`
 
 ## Issue F4: Keyboard navigation in the Keyboard Shortcuts modal
 **Said:**
@@ -123,7 +127,7 @@
 **Screenshots:** shots/F4-1.png
 **Try in UI:** Press Ctrl+? ; type "imp" ; Down/Up moves a visible highlight ; press Enter and the Import modal opens ; rows tied to an editor or chain show no Enter hint
 
-### F4.1 Arrow-key navigation and active row ☐
+### ✅ F4.1 Arrow-key navigation and active row
 - **Kind:** implementation
 - **Files:** `src/components/layout/KeyboardShortcutsModal.tsx` (edit), `src/components/common/ShortcutRow.tsx` (edit), `src/components/layout/KeyboardShortcutsModal.spec.tsx` (edit)
 - **Risk:** medium
@@ -137,7 +141,7 @@
   - `bun run test src/components/layout/KeyboardShortcutsModal.spec.tsx`
   - agent-browser: Control+?, type "imp", ArrowDown, screenshot light and dark
 
-### F4.2 Enter runs the highlighted global shortcut ☐
+### ✅ F4.2 Enter runs the highlighted global shortcut
 - **Kind:** implementation
 - **Files:** `src/components/layout/KeyboardShortcutsModal.tsx` (edit), `src/hooks/useKeyboardShortcuts.ts` (edit), `src/app/settings/constants.ts` (edit), `src/components/layout/MainLayout.tsx` (edit), `src/hooks/useKeyboardShortcuts.spec.ts` (edit)
 - **Risk:** high
@@ -152,7 +156,7 @@
   - `bun run test src/hooks/useKeyboardShortcuts.spec.ts src/components/layout/KeyboardShortcutsModal.spec.tsx src/app/settings`
   - agent-browser: Control+?, type "imp", Enter, expect the Import dialog open
 
-### F4.3 E2E: keyboard-only shortcuts flow ☐
+### ✅ F4.3 E2E: keyboard-only shortcuts flow
 - **Kind:** e2e
 - **Spec:** `e2e/shortcuts-modal.spec.ts`
 - **Scenarios:** open modal, filter, ArrowDown, Enter runs action @high ; context-bound row has no hint @normal

@@ -144,7 +144,6 @@ export const SETTINGS_SECTIONS = [
 export const OPEN_PAGES = [
   "app",
   "settings",
-  "import",
   "environments",
   "json-compare",
   "json-visualize",
@@ -877,7 +876,7 @@ export const RELAY_TOOL_SCHEMAS = {
   open_page: {
     kind: "auto",
     description:
-      "Take the user to a page of the app: workspace home, settings (optionally one section), import, environments, JSON compare, JSON visualize or transform.",
+      "Take the user to a page of the app: workspace home, settings (optionally one section), environments, JSON compare, JSON visualize or transform.",
     inputSchema: z
       .strictObject({
         page: z.enum(OPEN_PAGES),

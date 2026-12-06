@@ -5,7 +5,6 @@ import {
   BACKUP_ERROR_MESSAGE_KEYS,
   type BackupErrorCode,
   describeBackupError,
-  IMPORT_PAGE_PATH,
 } from "./errors";
 
 const MESSAGES_DIR = path.resolve(__dirname, "../../../messages");
@@ -45,10 +44,6 @@ describe("describeBackupError", () => {
       key: "backup.errors.invalidJson",
       values: { n: undefined, section: undefined },
     });
-  });
-
-  it("points foreign files at the import page", () => {
-    expect(IMPORT_PAGE_PATH).toBe("/import");
   });
 });
 

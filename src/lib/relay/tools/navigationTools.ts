@@ -17,7 +17,6 @@ type OpenPage = RelayToolInput<"open_page">["page"];
 
 const PAGE_ROUTES: Record<Exclude<OpenPage, "settings">, string> = {
   app: WORKSPACE_HOME_ROUTE,
-  import: "/import",
   environments: ENVIRONMENTS_ROUTE,
   "json-compare": "/json-compare",
   "json-visualize": "/json-visualize",

@@ -27,7 +27,6 @@ const KNOWN_CTA_TARGETS = [
   "/json-compare",
   "/json-visualize",
   "/transform",
-  "/import",
   "/environments",
 ];
 const BANNED_TERMS = [
@@ -117,7 +116,7 @@ describe("seoPages data", () => {
     expect(ctaBySlug["json-compare"]).toBe("/json-compare");
     expect(ctaBySlug["json-visualize"]).toBe("/json-visualize");
     expect(ctaBySlug["transform-playground"]).toBe("/transform");
-    expect(ctaBySlug.import).toBe("/import");
+    expect(ctaBySlug.import).toBe("/app");
     expect(ctaBySlug["collections-environments"]).toBe("/environments");
   });
 

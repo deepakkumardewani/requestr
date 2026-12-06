@@ -49,6 +49,15 @@ type ShortcutOptions = {
   hasClipboard?: boolean;
 };
 
+/**
+ * Global bindings by registry `actionKey`. The key listener and the shortcuts
+ * modal both run through this map, so a binding behaves the same either way.
+ * An absent entry means the action is bound to editor or chain context.
+ */
+export type ShortcutActions = Readonly<
+  Partial<Record<string, (() => void) | undefined>>
+>;
+
 type ChainShortcutContext = {
   handlers: ShortcutHandlers;
   hasSelection: boolean;
@@ -183,7 +192,7 @@ function runPlainChainShortcut(
 export function useKeyboardShortcuts(
   handlers: ShortcutHandlers = {},
   options: ShortcutOptions = {},
-) {
+): ShortcutActions {
   const toggleCommandPalette = useUIStore((s) => s.toggleCommandPalette);
   const setKeyboardShortcutsOpen = useUIStore(
     (s) => s.setKeyboardShortcutsOpen,
@@ -194,6 +203,26 @@ export function useKeyboardShortcuts(
     hasSelection = false,
     hasClipboard = false,
   } = options;
+
+  const newRequest = () => {
+    trackShortcut("new_request");
+    if (handlers.onNewRequest) handlers.onNewRequest();
+    else openTab();
+  };
+  const actions: ShortcutActions = {
+    registryCommandPalette: () => {
+      trackShortcut("command_palette");
+      toggleCommandPalette();
+    },
+    newRequest,
+    newTab: newRequest,
+    registryNewCollection: handlers.onNewCollection,
+    manageEnvironments: handlers.onManageEnvironments,
+    openSettings: handlers.onOpenSettings,
+    importCollection: handlers.onImportCollection,
+    transformPlayground: handlers.onTransformPlayground,
+    compareJson: handlers.onCompareJson,
+  };
 
   useEffect(() => {
     const chainContext: ChainShortcutContext = {
@@ -245,29 +274,20 @@ export function useKeyboardShortcuts(
         case "t":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          if (e.shiftKey) {
-            handlers.onTransformPlayground?.();
-          } else {
-            trackShortcut("new_request");
-            handlers.onNewRequest ? handlers.onNewRequest() : openTab();
-          }
+          if (e.shiftKey) actions.transformPlayground?.();
+          else actions.newTab?.();
           break;
 
         case "n":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          if (e.shiftKey) {
-            handlers.onNewCollection?.();
-          } else {
-            trackShortcut("new_request");
-            handlers.onNewRequest ? handlers.onNewRequest() : openTab();
-          }
+          if (e.shiftKey) actions.registryNewCollection?.();
+          else actions.newRequest?.();
           break;
 
         case "k":
           e.preventDefault();
-          trackShortcut("command_palette");
-          toggleCommandPalette();
+          actions.registryCommandPalette?.();
           break;
 
         case "w":
@@ -303,25 +323,25 @@ export function useKeyboardShortcuts(
         case "e":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          handlers.onManageEnvironments?.();
+          actions.manageEnvironments?.();
           break;
 
         case ",":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          handlers.onOpenSettings?.();
+          actions.openSettings?.();
           break;
 
         case "i":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          handlers.onImportCollection?.();
+          actions.importCollection?.();
           break;
 
         case "j":
           if (!isCtrlOnly) break;
           e.preventDefault();
-          handlers.onCompareJson?.();
+          actions.compareJson?.();
           break;
 
         case "/":
@@ -338,6 +358,7 @@ export function useKeyboardShortcuts(
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, [
     handlers,
+    actions,
     toggleCommandPalette,
     setKeyboardShortcutsOpen,
     openTab,
@@ -349,4 +370,6 @@ export function useKeyboardShortcuts(
     hasSelection,
     hasClipboard,
   ]);
+
+  return actions;
 }

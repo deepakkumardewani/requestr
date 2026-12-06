@@ -39,6 +39,7 @@ import {
   SUPPORTED_IMPORT_FORMATS,
   scanCurlText,
   scanFileContent,
+  scanJsonText,
 } from "@/lib/importScanner";
 import { generateId } from "@/lib/utils";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
@@ -63,7 +64,7 @@ const IMPORT_SOURCE_BY_FORMAT: Readonly<
   curl: "curl",
 };
 
-type InputTab = "file" | "url" | "curl";
+type InputTab = "file" | "url" | "curl" | "json";
 type DialogStep = "input" | "review";
 type ScanState = "idle" | "scanning";
 
@@ -81,6 +82,7 @@ function resetInputState() {
     inputTab: "file" as InputTab,
     pendingFile: null as { name: string; text: string } | null,
     curlInput: "",
+    jsonInput: "",
     urlInput: "",
     scanState: "idle" as ScanState,
     scanError: null as string | null,
@@ -322,7 +324,17 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
         return;
       }
       runScan(() => scanCurlText(state.curlInput));
+      return;
     }
+
+    if (!state.jsonInput.trim()) {
+      setState((prev) => ({
+        ...prev,
+        scanError: "Paste a collection JSON to scan.",
+      }));
+      return;
+    }
+    runScan(() => scanJsonText(state.jsonInput));
   }
 
   function handleImport() {
@@ -384,7 +396,8 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
     state.scanState !== "scanning" &&
     ((state.inputTab === "file" && state.pendingFile !== null) ||
       (state.inputTab === "url" && state.urlInput.trim().length > 0) ||
-      (state.inputTab === "curl" && state.curlInput.trim().length > 0));
+      (state.inputTab === "curl" && state.curlInput.trim().length > 0) ||
+      (state.inputTab === "json" && state.jsonInput.trim().length > 0));
   const isFetchingUrl =
     state.inputTab === "url" && state.scanState === "scanning";
 
@@ -433,6 +446,10 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                 <TabsTrigger value="curl" className="flex-1 gap-1.5">
                   <Terminal className="h-3.5 w-3.5" />
                   cURL
+                </TabsTrigger>
+                <TabsTrigger value="json" className="flex-1 gap-1.5">
+                  <Braces className="h-3.5 w-3.5" />
+                  JSON
                 </TabsTrigger>
               </TabsList>
 
@@ -528,6 +545,22 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                     setState((prev) => ({
                       ...prev,
                       curlInput: e.target.value,
+                      scanError: null,
+                    }))
+                  }
+                />
+              </TabsContent>
+
+              <TabsContent value="json" className="mt-3 space-y-2">
+                <Textarea
+                  className="min-h-[180px] font-mono text-xs resize-none break-all"
+                  aria-label="Collection JSON to import"
+                  placeholder="Paste a Postman, Insomnia or OpenAPI JSON document…"
+                  value={state.jsonInput}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      jsonInput: e.target.value,
                       scanError: null,
                     }))
                   }

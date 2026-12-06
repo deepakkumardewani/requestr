@@ -59,6 +59,50 @@ describe("ImportDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("imports a pasted Postman JSON collection", async () => {
+    const user = userEvent.setup();
+    render(<ImportDialog open onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: /JSON/i }));
+    const collection = {
+      info: {
+        name: "Pasted",
+        schema:
+          "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      },
+      item: [
+        {
+          name: "Ping",
+          request: { method: "GET", url: "https://api.example.com/ping" },
+        },
+      ],
+    };
+    fireEvent.change(screen.getByLabelText(/Collection JSON to import/i), {
+      target: { value: JSON.stringify(collection) },
+    });
+
+    await user.click(screen.getByRole("button", { name: /^Scan$/i }));
+    expect(await screen.findByText(/Review import/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Import$/i }));
+
+    await waitFor(() => {
+      expect(useCollectionsStore.getState().collections.length).toBe(1);
+    });
+  });
+
+  it("shows an inline error for invalid pasted JSON", async () => {
+    const user = userEvent.setup();
+    render(<ImportDialog open onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: /JSON/i }));
+    fireEvent.change(screen.getByLabelText(/Collection JSON to import/i), {
+      target: { value: "{ not json" },
+    });
+    await user.click(screen.getByRole("button", { name: /^Scan$/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Invalid JSON/i);
+  });
+
   it("shows cURL parse error after scan when parseCurl throws", async () => {
     const user = userEvent.setup();
     vi.spyOn(curlParser, "parseCurl").mockImplementation(() => {

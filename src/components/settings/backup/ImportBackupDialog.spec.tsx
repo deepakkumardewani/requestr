@@ -11,6 +11,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKUP_SIZE_WARN_BYTES } from "@/lib/backup/constants";
 import type { RestoreSummary } from "@/lib/backup/importer";
+import { useUIStore } from "@/stores/useUIStore";
 import { ImportBackupDialog } from "./ImportBackupDialog";
 
 const mocks = vi.hoisted(() => ({
@@ -146,18 +147,18 @@ describe("ImportBackupDialog", () => {
       expect(mocks.restoreBackup).not.toHaveBeenCalled();
     });
 
-    it("shows the foreign-file message with a link to /import", async () => {
-      render(<ImportBackupDialog open onClose={vi.fn()} />);
+    it("shows the foreign-file message with a button that opens the Import modal", async () => {
+      const onClose = vi.fn();
+      render(<ImportBackupDialog open onClose={onClose} />);
 
       pick(JSON.stringify({ info: { name: "Postman" }, item: [] }));
 
       expect(await screen.findByTestId("backup-import-error")).toHaveTextContent(
         "This is not a Requestr backup. Use Import for Postman, Insomnia or OpenAPI files.",
       );
-      expect(screen.getByTestId("backup-import-link")).toHaveAttribute(
-        "href",
-        "/import",
-      );
+      fireEvent.click(screen.getByTestId("backup-import-link"));
+      expect(onClose).toHaveBeenCalled();
+      expect(useUIStore.getState().isImportOpen).toBe(true);
     });
   });
 

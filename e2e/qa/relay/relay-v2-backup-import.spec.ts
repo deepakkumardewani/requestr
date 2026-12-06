@@ -94,7 +94,7 @@ test.describe("Backup import @qa", () => {
     await snap("01-invalid-json");
   });
 
-  test("[REL-V2-BAKIMP-02] a Postman collection file shows the not-a-Requestr-backup message with a link to /import", { tag: ["@qa", "@critical"] }, async ({ seededPage: page, snap }) => {
+  test("[REL-V2-BAKIMP-02] a Postman collection file shows the not-a-Requestr-backup message with a button that opens the Import modal in place", { tag: ["@qa", "@critical"] }, async ({ seededPage: page, snap }) => {
     await openImportDialog(page);
     const postman = {
       info: {
@@ -113,7 +113,12 @@ test.describe("Backup import @qa", () => {
     await expect(link).toHaveText("Go to Import");
     await snap("02-foreign-file");
     await link.click();
-    await expect(page).toHaveURL(/\/import$/);
+    await expect(page.getByRole("dialog", { name: "Import", exact: true })).toBeVisible();
+    await expect(page.getByTestId("backup-drop-zone")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/\/import/);
+    await page.keyboard.press("Escape");
+    await page.goto("/app");
+    await expect(page.getByRole("dialog", { name: "Import" })).toHaveCount(0);
   });
 
   test("[REL-V2-BAKIMP-03] a newer schemaVersion shows the update-the-app message", { tag: ["@qa", "@high"] }, async ({ seededPage: page, snap }) => {
@@ -314,17 +319,8 @@ test.describe("Backup import @qa", () => {
     await snap("08-chain-placeholder");
   });
 
-  test("[REL-V2-BAKIMP-09] the Import page shows the \"Restore a Requestr backup\" card which opens the restore flow", { tag: ["@qa", "@medium"] }, async ({ seededPage: page, snap }) => {
-    await page.goto("/import");
-
-    const card = page.getByTestId("restore-backup-card");
-    await expect(card).toBeVisible();
-    await expect(card.getByRole("heading", { name: "Restore a Requestr backup" })).toBeVisible();
-    await snap("09-restore-card");
-
-    await page.getByTestId("restore-backup-btn").click();
-
-    await expect(dialog(page)).toBeVisible();
+  test("[REL-V2-BAKIMP-09] Settings > Data offers Restore backup which opens the restore flow", { tag: ["@qa", "@medium"] }, async ({ seededPage: page, snap }) => {
+    await openImportDialog(page);
     await expect(dialog(page).getByRole("heading", { name: "Import backup" })).toBeVisible();
     await expect(page.getByTestId("backup-drop-zone")).toBeVisible();
     await snap("09-restore-dialog");

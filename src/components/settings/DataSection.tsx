@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DESTRUCTIVE_BUTTON_CONTRAST_CLASS } from "@/app/settings/constants";
+import { ImportDialog } from "@/components/import/ImportDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useHistoryStore } from "@/stores/useHistoryStore";
+import { useUIStore } from "@/stores/useUIStore";
 import { ExportBackupDialog } from "./backup/ExportBackupDialog";
 import { ImportBackupDialog } from "./backup/ImportBackupDialog";
 import { ClearHistoryDialog } from "./ClearHistoryDialog";
@@ -65,6 +67,8 @@ export function DataSection() {
   const et = useTranslations("errors");
   const clearHistory = useHistoryStore((s) => s.clearHistory);
   const closeDialog = () => setOpenDialog(null);
+  const isImportOpen = useUIStore((s) => s.isImportOpen);
+  const setIsImportOpen = useUIStore((s) => s.setIsImportOpen);
 
   function handleClearHistory() {
     clearHistory();
@@ -127,6 +131,11 @@ export function DataSection() {
       <ImportBackupDialog
         open={openDialog === "import"}
         onClose={closeDialog}
+      />
+      {/* "Go to Import" in the backup error opens this in place; /app has its own host */}
+      <ImportDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
       />
     </div>
   );
