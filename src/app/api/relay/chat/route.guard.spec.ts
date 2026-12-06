@@ -1,15 +1,26 @@
 /** @vitest-environment node */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RELAY_REQUEST_RATE_MAX } from "@/lib/relay/constants";
+import {
+  RELAY_MAX_MAX_STEPS,
+  RELAY_MAX_STEPS_HEADER,
+  RELAY_MIN_MAX_STEPS,
+  RELAY_RATE_LIMIT_MAX,
+  RELAY_REQUEST_RATE_MAX,
+} from "@/lib/relay/constants";
 import { guardRelayRequest } from "@/lib/relay/server/guard";
 import { POST } from "./route";
 
 const JUNK_BODY = "{not json";
 
-function junkRequest(ip: string, body: BodyInit = JUNK_BODY): Request {
+function junkRequest(
+  ip: string,
+  body: BodyInit = JUNK_BODY,
+  maxSteps?: string,
+): Request {
   return new Request("http://localhost/api/relay/chat", {
     method: "POST",
     headers: {
+      ...(maxSteps === undefined ? {} : { [RELAY_MAX_STEPS_HEADER]: maxSteps }),
       "content-type": "application/json",
       "sec-fetch-site": "same-origin",
       "x-real-ip": ip,
@@ -73,6 +84,35 @@ describe("POST /api/relay/chat meters before parsing (HH-M30)", () => {
     }
     const other = await POST(junkRequest("198.51.100.12"));
     expect(other.status).toBe(400);
+  });
+});
+
+describe("request budget scales from the clamped step setting", () => {
+  async function spendUntilLimited(ip: string, maxSteps: string) {
+    let allowed = 0;
+    for (;;) {
+      const res = await POST(junkRequest(ip, JUNK_BODY, maxSteps));
+      if (res.status === 429) return allowed;
+      allowed += 1;
+    }
+  }
+
+  it("grants the minimum setting a proportionally smaller budget", async () => {
+    expect(await spendUntilLimited("198.51.100.30", "10")).toBe(
+      RELAY_RATE_LIMIT_MAX * RELAY_MIN_MAX_STEPS,
+    );
+  });
+
+  it("clamps an oversized claim to the maximum budget, never beyond", async () => {
+    expect(await spendUntilLimited("198.51.100.31", "100000")).toBe(
+      RELAY_RATE_LIMIT_MAX * RELAY_MAX_MAX_STEPS,
+    );
+  });
+
+  it("uses the default budget when the header is missing or invalid", async () => {
+    expect(await spendUntilLimited("198.51.100.32", "junk")).toBe(
+      RELAY_REQUEST_RATE_MAX,
+    );
   });
 });
 

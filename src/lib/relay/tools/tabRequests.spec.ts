@@ -6,7 +6,7 @@ import { DEFAULT_REDACT_CONTEXT } from "../redact";
 import { TAB_REQUEST_API_KEY, TAB_REQUEST_AUTH_TOKEN } from "../redact.corpus";
 import { createFakeStoreAccess } from "../storeAccess";
 import { createFakeWriteContext } from "../testing/changeLogTestKit";
-import { createRegistry, executeTool } from "./registry";
+import { APPROVAL_REQUIRED, createRegistry, executeTool, grantApproval } from "./registry";
 import { smartTools } from "./smart";
 import { tabRequestTools } from "./tabRequests";
 
@@ -44,6 +44,11 @@ const update = (tabId: string, kind: string, over: Record<string, unknown> = {})
   name: null,
   url: null,
   headers: null,
+  method: null,
+  params: null,
+  body: null,
+  preScript: null,
+  postScript: null,
   query: null,
   variables: null,
   operationName: null,
@@ -233,10 +238,13 @@ describe("update_tab_request", () => {
     expect(errorOf(out)).toContain("tab not found");
   });
 
-  it("points an HTTP tab to update_request", async () => {
-    useTabsStore.getState().openTab({ type: "http" });
-    const out = await run("update_tab_request", update(tabs()[0].tabId, "graphql", { name: "x" }));
+  it("points a saved HTTP tab to update_request and leaves it unchanged", async () => {
+    useTabsStore.getState().openTab({ type: "http", requestId: "r1", name: "Saved" });
+    const before = tabs()[0];
+    const out = await run("update_tab_request", update(before.tabId, "http", { name: "x" }));
     expect(errorOf(out)).toContain("update_request");
+    expect(errorOf(out)).toContain("r1");
+    expect(tabs()[0]).toEqual(before);
   });
 
   it("fails when the kind does not match the tab", async () => {
@@ -473,5 +481,124 @@ describe("branch coverage: refusals the schema lets through", () => {
     expect(out).toMatchObject({ ok: false });
     expect(out).not.toHaveProperty("data");
     expect(tabs()).toHaveLength(0);
+  });
+});
+
+describe("update_tab_request on an unsaved HTTP tab", () => {
+  const openUnsaved = () => {
+    useTabsStore.getState().openTab({ type: "http", name: "New Request", url: "https://api.test/items" });
+    return tabs()[0].tabId;
+  };
+  const httpTab = () => tabs()[0] as Extract<ReturnType<typeof tabs>[number], { type: "http" }>;
+  const runApproved = (input: unknown) =>
+    executeTool(registry, "update_tab_request", input, {
+      store,
+      redact: DEFAULT_REDACT_CONTEXT,
+      write: fake.write,
+      approval: grantApproval(),
+    });
+
+  it("[success][undo] edits the open tab in place without saving, and undo restores it", async () => {
+    const tabId = openUnsaved();
+    const out = await runApproved(
+      update(tabId, "http", {
+        name: "Search",
+        method: "POST",
+        url: "https://api.test/search",
+        headers: [{ key: "X-A", value: "1", enabled: true }],
+        body: { type: "json", content: '{"q":1}' },
+        auth: { ...noAuth, type: "bearer", token: "{{T}}" },
+        preScript: "rq.environment.get('X');",
+      }),
+    );
+    expect(out).toMatchObject({ ok: true });
+    expect(tabs()).toHaveLength(1);
+    expect(httpTab()).toMatchObject({
+      tabId,
+      requestId: null,
+      isDirty: true,
+      name: "Search",
+      method: "POST",
+      url: "https://api.test/search",
+      headers: [{ key: "X-A", value: "1", enabled: true }],
+      body: { type: "json", content: '{"q":1}' },
+      auth: { type: "bearer", token: "{{T}}" },
+      preScript: "rq.environment.get('X');",
+    });
+    const { changeId } = (out as { data: { changeId: string } }).data;
+    expect(await fake.log.undo(changeId)).toMatchObject({ ok: true });
+    expect(httpTab()).toMatchObject({
+      name: "New Request",
+      method: "GET",
+      url: "https://api.test/items",
+      headers: [],
+      preScript: "",
+    });
+  });
+
+  it("[success] params replace the query rows and rewrite the URL query", async () => {
+    const tabId = openUnsaved();
+    await run(
+      "update_tab_request",
+      update(tabId, "http", {
+        params: [
+          { key: "q", value: "phone", enabled: true },
+          { key: "limit", value: "5", enabled: true },
+        ],
+      }),
+    );
+    expect(httpTab().url).toBe("https://api.test/items?q=phone&limit=5");
+    expect(httpTab().params.map(({ key, value }) => [key, value])).toEqual([
+      ["q", "phone"],
+      ["limit", "5"],
+    ]);
+  });
+
+  it("[success] a URL with a query string becomes the params rows", async () => {
+    const tabId = openUnsaved();
+    await run("update_tab_request", update(tabId, "http", { url: "https://api.test/items?page=2" }));
+    expect(httpTab().params.map(({ key, value }) => [key, value])).toEqual([["page", "2"]]);
+  });
+
+  it("[invalid] refuses a literal secret in a script and leaves the tab unchanged", async () => {
+    const tabId = openUnsaved();
+    const before = tabs()[0];
+    const out = await runApproved(
+      update(tabId, "http", { postScript: 'const t = "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdefghijklmnop";' }),
+    );
+    expect(errorOf(out)).toContain("script_contains_secret");
+    expect(tabs()[0]).toEqual(before);
+  });
+
+  it("[invalid] holds a script write until the user approves it", async () => {
+    const tabId = openUnsaved();
+    const out = await run("update_tab_request", update(tabId, "http", { preScript: "a()" }));
+    expect(errorOf(out)).toBe(APPROVAL_REQUIRED);
+    expect(httpTab().preScript).toBe("");
+  });
+
+  it("[invalid] refuses a literal secret in a query param", async () => {
+    const tabId = openUnsaved();
+    const out = await run(
+      "update_tab_request",
+      update(tabId, "http", { params: [{ key: "api_key", value: "sk-live-1234567890abcdef", enabled: true }] }),
+    );
+    expect(out).toMatchObject({ ok: false });
+    expect(httpTab().params).toEqual([]);
+  });
+
+  it("[invalid] rejects a GraphQL-only field on an HTTP tab", async () => {
+    const tabId = openUnsaved();
+    const out = await run("update_tab_request", update(tabId, "http", { query: "{ a }" }));
+    expect(errorOf(out)).toContain("query does not apply to a http tab");
+  });
+
+  it("[success] the card shows every script being written in full", () => {
+    const tabId = openUnsaved();
+    const tool = registry.get("update_tab_request");
+    const preview = tool?.describe?.(update(tabId, "http", { preScript: "a()", postScript: "b()" }), store);
+    expect(preview).toMatchObject({ targets: ["New Request"], count: 1 });
+    expect(preview?.detail).toContain("a()");
+    expect(preview?.detail).toContain("b()");
   });
 });

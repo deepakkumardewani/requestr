@@ -270,12 +270,12 @@ describe("isRelayFlagOff", () => {
 });
 
 describe("request limit boundary", () => {
-  it("allows the 360th request and rejects the 361st with a retry hint", async () => {
+  it("allows the last budgeted request and rejects the next with a retry hint", async () => {
     configured();
     const counter = createMemoryCounter();
     const call = () =>
       guardRelayRequest({ req: request({ "x-real-ip": "7.7.7.7" }) }, { counter });
-    for (let i = 0; i < 360; i += 1) {
+    for (let i = 0; i < RELAY_REQUEST_RATE_MAX; i += 1) {
       expect(await call()).toEqual({ ok: true });
     }
     expect(await call()).toEqual({
@@ -294,7 +294,7 @@ describe("IPv6 clients", () => {
     const spy = vi.spyOn(counter, "incrWithExpiry");
     const a = "2001:db8::1";
     const b = "2001:db8::2";
-    for (let i = 0; i < 360; i += 1) {
+    for (let i = 0; i < RELAY_REQUEST_RATE_MAX; i += 1) {
       await guardRelayRequest({ req: request({ "x-real-ip": a }) }, { counter });
     }
     expect(

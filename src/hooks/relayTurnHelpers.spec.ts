@@ -1,7 +1,7 @@
 import type { UIMessage } from "ai";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { KEPT_CHANGE_IDS_KEY } from "@/lib/relay/changeGroups";
-import { RELAY_MAX_STEPS } from "@/lib/relay/constants";
+import { RELAY_DEFAULT_MAX_STEPS } from "@/lib/relay/constants";
 import {
   TOOL_INTERRUPTED_ERROR,
   TOOL_MAYBE_APPLIED_ERROR,
@@ -124,8 +124,8 @@ describe("step cap", () => {
   });
 
   it("hitStepCap is true at the cap and false under it or without finished tools", () => {
-    expect(hitStepCap([user(), steps(RELAY_MAX_STEPS)])).toBe(true);
-    expect(hitStepCap([user(), steps(RELAY_MAX_STEPS - 1)])).toBe(false);
+    expect(hitStepCap([user(), steps(RELAY_DEFAULT_MAX_STEPS)])).toBe(true);
+    expect(hitStepCap([user(), steps(RELAY_DEFAULT_MAX_STEPS - 1)])).toBe(false);
     expect(hitStepCap([user(), assistant([text("done")])])).toBe(false);
   });
 
@@ -138,8 +138,21 @@ describe("step cap", () => {
     expect(shouldContinueToolLoop({ messages })).toBe(false);
   });
 
+  it("follows the user's step setting for both the cap and the loop", () => {
+    const CUSTOM_STEPS = 15;
+    useRelayStore.setState({ maxSteps: CUSTOM_STEPS });
+    try {
+      expect(hitStepCap([user(), steps(CUSTOM_STEPS)])).toBe(true);
+      expect(hitStepCap([user(), steps(CUSTOM_STEPS - 1)])).toBe(false);
+      expect(shouldContinueToolLoop({ messages: [user(), steps(CUSTOM_STEPS - 1)] })).toBe(true);
+      expect(shouldContinueToolLoop({ messages: [user(), steps(CUSTOM_STEPS)] })).toBe(false);
+    } finally {
+      useRelayStore.setState({ maxSteps: RELAY_DEFAULT_MAX_STEPS });
+    }
+  });
+
   it("shouldContinueToolLoop stops at the cap", () => {
-    expect(shouldContinueToolLoop({ messages: [user(), steps(RELAY_MAX_STEPS)] })).toBe(false);
+    expect(shouldContinueToolLoop({ messages: [user(), steps(RELAY_DEFAULT_MAX_STEPS)] })).toBe(false);
   });
 });
 
@@ -433,7 +446,7 @@ describe("derivePhase", () => {
 
   it("is capped at the step cap and idle otherwise", () => {
     const capped = assistant([
-      ...Array.from({ length: RELAY_MAX_STEPS }, () => stepStart),
+      ...Array.from({ length: RELAY_DEFAULT_MAX_STEPS }, () => stepStart),
       doneRead("g1"),
     ]);
     expect(derivePhase({ ...base, messages: [user(), capped] })).toBe("capped");

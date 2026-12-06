@@ -30,6 +30,35 @@ const NON_TEXT_BODY_TYPES: ReadonlySet<BodyConfig["type"]> = new Set([
   "urlencoded",
 ]);
 
+/**
+ * Fence languages that hold scripts or shell commands. Relay quotes these when
+ * explaining a script or a curl call; they are never a body, variables or a
+ * message, so offering to apply them would paste code into the payload.
+ */
+const PROGRAM_LANGUAGES: ReadonlySet<string> = new Set([
+  "javascript",
+  "js",
+  "jsx",
+  "mjs",
+  "cjs",
+  "typescript",
+  "ts",
+  "tsx",
+  "bash",
+  "sh",
+  "shell",
+  "zsh",
+  "console",
+  "powershell",
+  "python",
+  "py",
+]);
+
+/** Whether a code block with this fence label may offer an apply action. */
+export function isApplicableLanguage(language: string | null): boolean {
+  return !language || !PROGRAM_LANGUAGES.has(language.trim().toLowerCase());
+}
+
 export function isValidJson(code: string): boolean {
   try {
     JSON.parse(code);

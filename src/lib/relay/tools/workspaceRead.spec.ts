@@ -398,6 +398,21 @@ describe("searchWorkspaceItems on a large workspace", () => {
     expect(out.truncated).toBe(true);
     expect(elapsed).toBeLessThan(500);
   });
+
+  it("[success] ranks an exact name above URL-only matches before the cap", () => {
+    const urlOnly = Array.from({ length: 30 }, (_, i) =>
+      request(`imp-${i}`, { name: `Get item ${i}`, url: `https://x.test/products/${i}` }),
+    );
+    const named = [
+      request("contains", { name: "Search products", url: "https://x.test/s" }),
+      request("prefix", { name: "Products list", url: "https://x.test/l" }),
+      request("exact", { name: "Products", url: "https://x.test/p" }),
+    ];
+    const { access, redact } = setup({ requests: [...urlOnly, ...named] });
+    const out = searchWorkspaceItems(access, { query: "Products", limit: 3, redact });
+    expect(out.hits.map((hit) => hit.id)).toEqual(["exact", "prefix", "contains"]);
+    expect(out.total).toBe(33);
+  });
 });
 
 describe("tool bodies when the live recheck is bypassed", () => {

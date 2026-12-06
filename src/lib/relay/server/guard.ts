@@ -1,11 +1,13 @@
 import {
+  clampRelayMaxSteps,
   RELAY_DAILY_MESSAGE_CAP,
-  RELAY_DAILY_REQUEST_CAP,
   RELAY_DAILY_WINDOW_SEC,
+  RELAY_MAX_STEPS_HEADER,
   RELAY_RATE_LIMIT_MAX,
   RELAY_RATE_LIMIT_WINDOW_SEC,
-  RELAY_REQUEST_RATE_MAX,
   RELAY_USER_HEADER,
+  relayDailyRequestCap,
+  relayRequestRateMax,
 } from "@/lib/relay/constants";
 import type { RelayErrorCode } from "@/lib/relay/errors";
 import { isRelayEnabled } from "@/lib/relay/flag";
@@ -59,18 +61,26 @@ export type GuardDeps = {
 /** A meter's short burst window and its day-long soft cap. */
 type Meter = { burst: RateLimitWindow; daily: RateLimitWindow };
 
-const REQUESTS_METER: Meter = {
-  burst: {
-    prefix: "relay:ratelimit:requests:",
-    max: RELAY_REQUEST_RATE_MAX,
-    windowSec: RELAY_RATE_LIMIT_WINDOW_SEC,
-  },
-  daily: {
-    prefix: "relay:daily:requests:",
-    max: RELAY_DAILY_REQUEST_CAP,
-    windowSec: RELAY_DAILY_WINDOW_SEC,
-  },
-};
+/** Sized from the clamped step setting, so a longer turn gets a proportionally larger budget. */
+function requestsMeter(maxSteps: number): Meter {
+  return {
+    burst: {
+      prefix: "relay:ratelimit:requests:",
+      max: relayRequestRateMax(maxSteps),
+      windowSec: RELAY_RATE_LIMIT_WINDOW_SEC,
+    },
+    daily: {
+      prefix: "relay:daily:requests:",
+      max: relayDailyRequestCap(maxSteps),
+      windowSec: RELAY_DAILY_WINDOW_SEC,
+    },
+  };
+}
+
+/** The effective step cap of a request: its header, clamped. Absent or invalid means the default. */
+export function requestMaxSteps(req: Request): number {
+  return clampRelayMaxSteps(req.headers.get(RELAY_MAX_STEPS_HEADER));
+}
 
 const TURNS_METER: Meter = {
   burst: {
@@ -103,7 +113,7 @@ const AI_METER: Meter = {
 };
 
 type RouteProfile = {
-  meter: Meter;
+  meter: (req: Request) => Meter;
   /** Relay build flag; inline AI predates it and must keep working without it. */
   requiresFlag: boolean;
   /** The LLM key; speech-to-text uses a different provider key. */
@@ -111,9 +121,17 @@ type RouteProfile = {
 };
 
 const ROUTE_PROFILES: Record<GuardRoute, RouteProfile> = {
-  chat: { meter: REQUESTS_METER, requiresFlag: true, requiresLlmKey: true },
-  stt: { meter: REQUESTS_METER, requiresFlag: true, requiresLlmKey: false },
-  ai: { meter: AI_METER, requiresFlag: false, requiresLlmKey: true },
+  chat: {
+    meter: (req) => requestsMeter(requestMaxSteps(req)),
+    requiresFlag: true,
+    requiresLlmKey: true,
+  },
+  stt: {
+    meter: (req) => requestsMeter(requestMaxSteps(req)),
+    requiresFlag: true,
+    requiresLlmKey: false,
+  },
+  ai: { meter: () => AI_METER, requiresFlag: false, requiresLlmKey: true },
 };
 
 let warnedMissingIp = false;
@@ -203,7 +221,7 @@ export async function guardRelayRequest(
   }
   const counter = await resolveCounter(deps);
   const rejection = await chargeMeter(
-    profile.meter,
+    profile.meter(req),
     [boundedScope("ip", clientIp(req))],
     counter,
   );

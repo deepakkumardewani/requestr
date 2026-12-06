@@ -1,3 +1,4 @@
+import { isAuthHeaderOverridden } from "@/lib/requestHeaders";
 import type { AuthConfig, BodyConfig, HttpMethod, KVPair } from "@/types";
 import {
   containsSecretLiteral,
@@ -402,7 +403,10 @@ export function buildCurl(
   )) {
     parts.push("-H", shellQuote(`${header.key}: ${header.value}`));
   }
-  parts.push(...authParts(request.auth, context));
+  // An enabled header row overrides the auth tab's header (HEADER_ROW_PRECEDENCE).
+  if (!isAuthHeaderOverridden(request)) {
+    parts.push(...authParts(request.auth, context));
+  }
   if (request.body.type !== "none" && request.body.content) {
     parts.push(
       "--data-raw",

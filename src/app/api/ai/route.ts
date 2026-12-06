@@ -61,17 +61,6 @@ const assertionsSchema = z.array(
   }),
 );
 
-const requestSchema = z.object({
-  method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]),
-  url: z.string(),
-  headers: z.array(z.object({ key: z.string(), value: z.string() })),
-  params: z.array(z.object({ key: z.string(), value: z.string() })),
-  bodyType: z
-    .enum(["none", "json", "xml", "text", "form-data", "urlencoded"])
-    .optional(),
-  bodyContent: z.string().optional(),
-});
-
 const headersSchema = z.array(z.object({ key: z.string(), value: z.string() }));
 
 async function generatePlainText(prompt: string): Promise<string> {
@@ -115,8 +104,6 @@ const ACTION_HANDLERS: {
   "generate-body": async (p) => ({
     content: await generatePlainText(ACTION_PROMPTS["generate-body"](p)),
   }),
-  "build-request": (p) =>
-    generateStructured(requestSchema, ACTION_PROMPTS["build-request"](p)),
   "suggest-jsonpath": async (p) => ({
     expression: (
       await generatePlainText(ACTION_PROMPTS["suggest-jsonpath"](p))

@@ -136,6 +136,39 @@ function matchCandidates(
   ];
 }
 
+/** Lower is better; an exact name beats a hit that only matched a URL. */
+const MATCH_RANK = {
+  exactName: 0,
+  namePrefix: 1,
+  nameContains: 2,
+  otherField: 3,
+} as const;
+
+function matchRank(name: string, needle: string): number {
+  const lower = name.toLowerCase();
+  if (lower === needle) return MATCH_RANK.exactName;
+  if (lower.startsWith(needle)) return MATCH_RANK.namePrefix;
+  if (lower.includes(needle)) return MATCH_RANK.nameContains;
+  return MATCH_RANK.otherField;
+}
+
+/**
+ * Ranks before the result cap is applied: unranked store order let a request
+ * named exactly "Products" fall past the cap behind ~100 imported requests
+ * whose URLs merely contain "products", so Relay said it did not exist.
+ * `Array.prototype.sort` is stable, so equal ranks keep store/kind order.
+ */
+function rankCandidates(candidates: Candidate[], needle: string): Candidate[] {
+  if (!needle) return candidates;
+  return candidates
+    .map((candidate) => ({
+      candidate,
+      rank: matchRank(candidate.name, needle),
+    }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ candidate }) => candidate);
+}
+
 function toHit(candidate: Candidate, redact: RedactContext): SearchHit {
   const { request, ...hit } = candidate;
   return request
@@ -168,11 +201,10 @@ export function searchWorkspaceItems(
     redact,
   } = options;
   const wanted = kinds?.length ? new Set<string>(kinds) : null;
-  const matched = matchCandidates(
-    store,
-    query.trim().toLowerCase(),
-    wanted,
-    includeFolders,
+  const needle = query.trim().toLowerCase();
+  const matched = rankCandidates(
+    matchCandidates(store, needle, wanted, includeFolders),
+    needle,
   );
   return {
     hits: matched.slice(0, limit).map((candidate) => toHit(candidate, redact)),

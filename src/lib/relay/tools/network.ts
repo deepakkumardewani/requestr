@@ -19,7 +19,15 @@ import {
 import { sliceChain } from "@/lib/chainSlice";
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { runRequest } from "@/lib/requestRunner";
+import {
+  runPostResponseScript,
+  runPreRequestScript,
+  type ScriptPhaseReport,
+  scriptConsoleLines,
+  toScriptPhaseReport,
+} from "@/lib/requestScripts";
 import { resolveHttpRequestTemplate } from "@/lib/resolveRequest";
+import { readActiveEnvVars, runScriptOnActiveEnv } from "@/lib/scriptEnv";
 import {
   generateId,
   interpolateVariables,
@@ -37,10 +45,16 @@ import { useUIStore } from "@/stores/useUIStore";
 import type { RequestModel, ResponseData } from "@/types";
 import type { ChainNodeState, ChainRunState } from "@/types/chain";
 import { createZustandWorkspaceWriter } from "../changeLog";
-import { type RedactContext, redactValue } from "../redact";
+import {
+  buildRedactContext,
+  type RedactContext,
+  redactDeep,
+  redactValue,
+} from "../redact";
+import { relayChangedScriptsInActiveThread } from "../scriptGate";
 import type { StoreAccess } from "../storeAccess";
 import type { ConfirmPreview, ToolImpl, ToolOutcome } from "./registry";
-import { hasAllowedScheme } from "./requestWrite";
+import { hasAllowedScheme, scriptsDetail } from "./requestWrite";
 import {
   describeBody,
   describeResponseSummary,
@@ -58,6 +72,9 @@ const FAILED_STEPS_MAX = 5;
 const STEP_ERROR_CHARS = 200;
 const NETWORK_UNAVAILABLE = "the network is not available right now";
 const STOPPED = "stopped by the user";
+const UNRESOLVED_VARIABLES_PREFIX = "unresolved variables: ";
+const NOTHING_SENT_SUFFIX =
+  " (no value in the active environment; nothing was sent)";
 const SCHEME_REFUSED =
   "the address does not resolve to an http, https, ws or wss URL, so it was not sent";
 const NO_BASE_URL =
@@ -80,9 +97,20 @@ export type ChainRunReport = {
   failed: { nodeId: string; label: string; error: string }[];
 };
 
+/** What the request's saved scripts did; a phase is absent when it has no script. */
+export type SendScriptsReport = {
+  pre?: ScriptPhaseReport;
+  post?: ScriptPhaseReport;
+};
+
+export type SendOutcome = {
+  response: ResponseData;
+  scripts: SendScriptsReport;
+};
+
 export interface NetworkPort {
-  /** Sends a saved request the way the Send button would and records the response. */
-  send(requestId: string, signal?: AbortSignal): Promise<ResponseData>;
+  /** Sends a saved request the way the Send button would (scripts included) and records the response. */
+  send(requestId: string, signal?: AbortSignal): Promise<SendOutcome>;
   runChain(options: {
     chainId: string;
     fromNodeId: string | null;
@@ -143,9 +171,72 @@ function describeSend(request: RequestModel, store: StoreAccess) {
   return { host, previousHost, environment: activeEnvironmentName(store) };
 }
 
+/**
+ * Script logs can print values the script just wrote, which the turn's redact
+ * context predates; secrets are re-read from the live environments first.
+ */
+function redactScriptsReport(
+  scripts: SendScriptsReport,
+  store: StoreAccess,
+  redact: RedactContext,
+): SendScriptsReport {
+  return redactDeep(
+    scripts,
+    buildRedactContext([...store.environments()], redact.shareValues),
+  );
+}
+
+/** The send card shows the scripts in full when Relay wrote them in this conversation. */
+function relayScriptDetail(request: RequestModel): Partial<ConfirmPreview> {
+  if (!relayChangedScriptsInActiveThread(request.id)) return {};
+  const present = (script: string) => (script.trim() ? script : null);
+  return {
+    detail: scriptsDetail(
+      present(request.preScript),
+      present(request.postScript),
+    ),
+  };
+}
+
+/**
+ * Variables the saved request needs that the active environment cannot fill.
+ * A pre-request script may set them at send time, so a request that has one is
+ * left to the send-time check instead of being refused here.
+ */
+function unresolvedBeforeSend(
+  request: RequestModel,
+  store: StoreAccess,
+): string[] {
+  if (request.preScript.trim()) return [];
+  const vars = activeVariables(store);
+  const settings = useSettingsStore.getState();
+  const { unresolvedVars } = resolveHttpRequestTemplate(
+    {
+      url: request.url,
+      headers: request.headers,
+      params: request.params,
+      body: request.body,
+      auth: request.auth,
+      globalHeaders: settings.globalHeaders,
+      globalBaseUrl: settings.globalBaseUrl,
+    },
+    (text) => interpolateVariables(text, vars),
+  );
+  return unresolvedVars;
+}
+
 const sendRequest: ToolImpl<"send_request"> = {
   name: "send_request",
   refs: ({ requestId }) => [{ kind: "request", id: requestId }],
+  // Refuse before the Approve card: approving a send that cannot resolve wastes
+  // the user's click and only then reports the missing variable.
+  validate: ({ requestId }, { store }) => {
+    const request = store.requests().find((item) => item.id === requestId);
+    const missing = request ? unresolvedBeforeSend(request, store) : [];
+    return missing.length > 0
+      ? `${UNRESOLVED_VARIABLES_PREFIX}${missing.join(", ")}${NOTHING_SENT_SUFFIX}`
+      : null;
+  },
   describe: ({ requestId }, store): ConfirmPreview => {
     const request = store.requests().find((item) => item.id === requestId);
     if (!request) {
@@ -163,6 +254,7 @@ const sendRequest: ToolImpl<"send_request"> = {
       ...(hostDiffers ? { previousHost: previousHost ?? undefined } : {}),
       hostDiffers,
       environment,
+      ...relayScriptDetail(request),
     };
   },
   run: async ({ requestId }, { network, signal, redact, store }) => {
@@ -172,7 +264,7 @@ const sendRequest: ToolImpl<"send_request"> = {
     const target = saved ? resolveSendTarget(saved, store) : null;
     if (target && !target.ok) return fail(target.error);
     try {
-      const response = await network.send(requestId, signal);
+      const { response, scripts } = await network.send(requestId, signal);
       return {
         ok: true,
         data: {
@@ -181,6 +273,7 @@ const sendRequest: ToolImpl<"send_request"> = {
           notice: UNTRUSTED_NOTICE,
           ...describeResponseSummary(response, redact),
           body: describeBody(response, redact),
+          scripts: redactScriptsReport(scripts, store, redact),
         },
       };
     } catch (error) {
@@ -260,61 +353,117 @@ function requireRequest(requestId: string): RequestModel {
   return request;
 }
 
+/**
+ * Runs the pre-request script, then resolves the result with the shared
+ * resolver exactly as the Send button does. Throws when a variable is still
+ * unresolved or the script pointed the request at a refused scheme.
+ */
+function prepareSavedRequest(request: RequestModel) {
+  // The store resolver reads live state, so a pre-script's env write is seen.
+  const resolve = useEnvironmentsStore.getState().resolveVariables;
+  const settings = useSettingsStore.getState();
+  const pre = runPreRequestScript({
+    script: request.preScript,
+    request,
+    resolve,
+    run: runScriptOnActiveEnv,
+  });
+  const { resolvedRequest, unresolvedVars } = resolveHttpRequestTemplate(
+    {
+      ...pre.fields,
+      params: request.params,
+      auth: request.auth,
+      globalHeaders: settings.globalHeaders,
+      globalBaseUrl: settings.globalBaseUrl,
+    },
+    resolve,
+  );
+  if (unresolvedVars.length > 0) {
+    throw new Error(
+      `${UNRESOLVED_VARIABLES_PREFIX}${unresolvedVars.join(", ")}`,
+    );
+  }
+  // A pre-request script can rewrite the URL, so the scheme is checked again here.
+  if (!hasAllowedScheme(resolvedRequest.url)) throw new Error(SCHEME_REFUSED);
+  return { resolvedRequest, preResult: pre.result };
+}
+
 /** The response goes where the Send button puts it: the request's tab and history. */
 async function sendSavedRequest(
   requestId: string,
   signal?: AbortSignal,
-): Promise<ResponseData> {
+): Promise<SendOutcome> {
   const request = requireRequest(requestId);
-  const { resolveVariables } = useEnvironmentsStore.getState();
   const settings = useSettingsStore.getState();
-  const { resolvedRequest, unresolvedVars } = resolveHttpRequestTemplate(
-    {
-      url: request.url,
-      headers: request.headers,
-      params: request.params,
-      body: request.body,
-      globalHeaders: settings.globalHeaders,
-      globalBaseUrl: settings.globalBaseUrl,
-    },
-    resolveVariables,
-  );
-  if (unresolvedVars.length > 0) {
-    throw new Error(`unresolved variables: ${unresolvedVars.join(", ")}`);
-  }
-  // Scripts are not run: the model must not be able to execute code by sending.
+  // Saved scripts run like a manual Send; Relay-written ones are shown on the card first.
+  const { resolvedRequest, preResult } = prepareSavedRequest(request);
   const response = await runRequest(
     {
       method: request.method,
       url: resolvedRequest.url,
       headers: resolvedRequest.headers,
       body: resolvedRequest.body,
-      auth: request.auth,
+      auth: resolvedRequest.auth,
       sslVerify: request.sslVerify ?? settings.sslVerify,
       followRedirects: request.followRedirects ?? settings.followRedirects,
       timeoutMs: request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
     },
     signal,
   );
+  const postResult = runPostResponseScript({
+    script: request.postScript,
+    response,
+    run: runScriptOnActiveEnv,
+  });
+  const consoleLines = [preResult, postResult].flatMap((result) =>
+    result ? scriptConsoleLines(result) : [],
+  );
+  recordSentResponse({
+    request,
+    url: resolvedRequest.url,
+    response,
+    scriptLogs: consoleLines,
+  });
+  return {
+    response,
+    scripts: {
+      ...(preResult ? { pre: toScriptPhaseReport(preResult) } : {}),
+      ...(postResult ? { post: toScriptPhaseReport(postResult) } : {}),
+    },
+  };
+}
+
+/** Shows the response and script console in the request's tab and adds a history entry. */
+function recordSentResponse({
+  request,
+  url,
+  response,
+  scriptLogs,
+}: {
+  request: RequestModel;
+  url: string;
+  response: ResponseData;
+  scriptLogs: string[];
+}): void {
   const tabId = createZustandWorkspaceWriter().openRequest(request);
-  useResponseStore.getState().setResponse(tabId, response);
+  const responses = useResponseStore.getState();
+  responses.setResponse(tabId, response);
+  responses.setScriptLogs(tabId, scriptLogs);
   const tab = useTabsStore
     .getState()
     .tabs.find((item) => item.tabId === tabId && item.type === "http");
-  if (tab?.type === "http") {
-    useHistoryStore.getState().addEntry({
-      id: generateId(),
-      method: request.method,
-      url: resolvedRequest.url,
-      status: response.status,
-      duration: response.duration,
-      size: response.size,
-      timestamp: response.timestamp,
-      request: tab,
-      response,
-    });
-  }
-  return response;
+  if (tab?.type !== "http") return;
+  useHistoryStore.getState().addEntry({
+    id: generateId(),
+    method: request.method,
+    url,
+    status: response.status,
+    duration: response.duration,
+    size: response.size,
+    timestamp: response.timestamp,
+    request: tab,
+    response,
+  });
 }
 
 function emptyCounts(): RunCounts {
@@ -429,16 +578,14 @@ async function runSavedChain({
     },
   });
 
-  const environments = useEnvironmentsStore.getState();
   try {
     await runChain({
       ...graph,
       nodeAssertions: chain.nodeAssertions,
-      resolveVariables: environments.resolveVariables,
-      envVars: buildActiveEnvVars(
-        environments.environments,
-        environments.activeEnvId,
-      ),
+      resolveVariables: useEnvironmentsStore.getState().resolveVariables,
+      // Live reads, so a script's env write reaches every later node.
+      getEnvVars: readActiveEnvVars,
+      runScript: runScriptOnActiveEnv,
       concurrency: useUIStore.getState().chainConcurrency,
       resolveSubChainGraph,
       onUpdate,

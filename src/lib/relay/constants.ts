@@ -75,7 +75,25 @@ export const RELAY_THREAD_OVERLAY_INSET_PX = 8;
 export const RELAY_THREAD_OVERLAY_SIDE_OFFSET_PX = 6;
 
 /** Tool-call steps allowed in one user turn (FR-21). Parallel calls in one step count once. */
-export const RELAY_MAX_STEPS = 12;
+export const RELAY_DEFAULT_MAX_STEPS = 40;
+/** Bounds of the user's step setting; the server clamps to them and never trusts the client. */
+export const RELAY_MIN_MAX_STEPS = 10;
+export const RELAY_MAX_MAX_STEPS = 100;
+/** Carries the client's step setting so the guard can size the budgets before the body is read. */
+export const RELAY_MAX_STEPS_HEADER = "x-relay-max-steps";
+
+/** The step cap in force: an integer in range, or the default for anything else. */
+export function clampRelayMaxSteps(value: unknown): number {
+  const parsed =
+    typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof parsed !== "number" || !Number.isFinite(parsed)) {
+    return RELAY_DEFAULT_MAX_STEPS;
+  }
+  return Math.min(
+    RELAY_MAX_MAX_STEPS,
+    Math.max(RELAY_MIN_MAX_STEPS, Math.round(parsed)),
+  );
+}
 
 /** Newest tool results of the current turn sent in full; older ones become stubs (HH-M26). */
 export const RELAY_KEEP_TOOL_RESULTS = 6;
@@ -112,11 +130,20 @@ export const RELAY_RATE_LIMIT_WINDOW_SEC = 600;
 /**
  * Every model request (a turn plus its tool round trips) is metered by IP,
  * since a client controls how many round trips it sends. Sized so a full turn
- * of `RELAY_MAX_STEPS` steps fits inside the per-turn budgets.
+ * of `maxSteps` steps fits inside the per-turn budgets. Pass the clamped value.
  */
-export const RELAY_REQUEST_RATE_MAX = RELAY_RATE_LIMIT_MAX * RELAY_MAX_STEPS;
-export const RELAY_DAILY_REQUEST_CAP =
-  RELAY_DAILY_MESSAGE_CAP * RELAY_MAX_STEPS;
+export function relayRequestRateMax(maxSteps: number): number {
+  return RELAY_RATE_LIMIT_MAX * maxSteps;
+}
+export function relayDailyRequestCap(maxSteps: number): number {
+  return RELAY_DAILY_MESSAGE_CAP * maxSteps;
+}
+export const RELAY_REQUEST_RATE_MAX = relayRequestRateMax(
+  RELAY_DEFAULT_MAX_STEPS,
+);
+export const RELAY_DAILY_REQUEST_CAP = relayDailyRequestCap(
+  RELAY_DEFAULT_MAX_STEPS,
+);
 
 /** Output cap for one inline AI action (`/api/ai`). */
 export const AI_MAX_OUTPUT_TOKENS = 4000;

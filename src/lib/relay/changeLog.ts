@@ -491,9 +491,21 @@ const tabAdapter: Adapter = {
   },
 };
 
-/** What Relay writes on each tab kind; also what Undo restores, with `isDirty` so a tab-only edit goes back to its clean or dirty state (L-14). HTTP tabs are saved requests, so only their assertions are Relay-written. */
+/** What Relay writes on each tab kind; also what Undo restores, with `isDirty` so a tab-only edit goes back to its clean or dirty state (L-14). HTTP tabs get assertions (generate_tests) and in-place edits of an unsaved tab. */
 const TAB_REQUEST_FIELDS = {
-  http: ["assertions", "isDirty"],
+  http: [
+    "name",
+    "method",
+    "url",
+    "params",
+    "headers",
+    "auth",
+    "body",
+    "preScript",
+    "postScript",
+    "assertions",
+    "isDirty",
+  ],
   graphql: [
     "name",
     "url",
@@ -866,6 +878,8 @@ export type ChangeLog = {
   /** Loads a change (for example after a reload) and caches it for `getView`. */
   load(changeId: string): Promise<ChangeView | null>;
   getView(changeId: string): ChangeView | null;
+  /** Every change applied or loaded in this session (the same cache `getView` reads). */
+  cachedViews(): ChangeView[];
   subscribe(listener: () => void): () => void;
 };
 
@@ -1065,6 +1079,7 @@ export function createChangeLog({
     rekey,
     load,
     getView: (changeId) => views.get(changeId) ?? null,
+    cachedViews: () => [...views.values()],
     subscribe(listener) {
       listeners.add(listener);
       return () => {

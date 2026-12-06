@@ -46,6 +46,19 @@ function findChain(store: StoreAccess, chainId: string): Chain | undefined {
 
 /* ---------------------------------- reads ---------------------------------- */
 
+/**
+ * Internal block types whose tool-facing kind differs. Reads must speak the
+ * same vocabulary as add_chain_node, or Relay cannot match what it built.
+ */
+const TOOL_KIND_BY_BLOCK_TYPE: Partial<Record<ChainBlock["type"], string>> = {
+  display: "extract",
+  validate: "assertion",
+};
+
+function toolKind(type: ChainBlock["type"]): string {
+  return TOOL_KIND_BY_BLOCK_TYPE[type] ?? type;
+}
+
 /** Everything a block exposes to the model; request-bearing snapshots drop headers, auth and body. */
 function describeBlock(block: ChainBlock, redact: RedactContext) {
   switch (block.type) {
@@ -74,7 +87,7 @@ function describeBlock(block: ChainBlock, redact: RedactContext) {
         inputBindings: Object.keys(block.inputBindings),
       };
     default:
-      return { ...block };
+      return { ...block, type: toolKind(block.type) };
   }
 }
 
@@ -154,7 +167,8 @@ const getChain: ToolImpl<"get_chain"> = {
 
 function nodeName(chain: Chain, store: StoreAccess, nodeId: string): string {
   const block = chain.blocks.find((item) => item.id === nodeId);
-  if (block) return block.type === "history" ? block.name : block.type;
+  if (block)
+    return block.type === "history" ? block.name : toolKind(block.type);
   return store.requests().find((item) => item.id === nodeId)?.name ?? nodeId;
 }
 
@@ -643,7 +657,9 @@ function patchBranches(
 function applyPatch(block: ChainBlock, patch: PatchInput): Patched {
   const bad = unsupportedFields(block.type, patch);
   if (bad.length > 0) {
-    return { error: `${bad.join(", ")} cannot be set on a ${block.type} node` };
+    return {
+      error: `${bad.join(", ")} cannot be set on a ${toolKind(block.type)} node`,
+    };
   }
   switch (block.type) {
     case "delay":
@@ -689,7 +705,9 @@ function applyPatch(block: ChainBlock, patch: PatchInput): Patched {
       };
     }
     default:
-      return { error: `a ${block.type} node has no settings to update` };
+      return {
+        error: `a ${toolKind(block.type)} node has no settings to update`,
+      };
   }
 }
 

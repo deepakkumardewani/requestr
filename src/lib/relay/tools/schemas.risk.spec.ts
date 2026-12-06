@@ -45,6 +45,13 @@ describe("risk(): table rows", () => {
     expect(risk("set_request_scripts", { requestId: "r1", pre: null, post: "x" }, EMPTY)).toBe("escalate");
   });
 
+  it("escalates update_tab_request only when it writes a script", () => {
+    expect(risk("update_tab_request", { kind: "http", preScript: "", postScript: null }, EMPTY)).toBe("escalate");
+    expect(risk("update_tab_request", { kind: "http", preScript: null, postScript: "x" }, EMPTY)).toBe("escalate");
+    expect(risk("update_tab_request", { kind: "http", preScript: null, postScript: null }, EMPTY)).toBe("low");
+    expect(risk("update_tab_request", { kind: "graphql", query: "{ a }" }, EMPTY)).toBe("low");
+  });
+
   it.each([
     [{ sslVerify: false, followRedirects: null }, "escalate"],
     [{ sslVerify: true, followRedirects: null }, "low"],
@@ -249,6 +256,11 @@ describe("update_tab_request input rules", () => {
     name: null,
     url: null,
     headers: null,
+    method: null,
+    params: null,
+    body: null,
+    preScript: null,
+    postScript: null,
     query: null,
     variables: null,
     operationName: null,

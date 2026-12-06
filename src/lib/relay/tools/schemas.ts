@@ -3,6 +3,12 @@ import {
   RELAY_DEFAULT_PERMISSION_MODE,
   type RelayPermissionMode,
 } from "@/lib/relay/permission";
+import {
+  ENV_SCRIPT_API,
+  POST_SCRIPT_API,
+  PRE_SCRIPT_API,
+  SCRIPT_RULES,
+} from "@/lib/relay/prompts";
 
 /**
  * Tool contracts shared by the client registry and the chat route. This file
@@ -55,6 +61,18 @@ const LOADABLE_TOPIC_LIST = LOADABLE_TOPICS.map(
 
 /** Confirm tools ask in Review and Always-ask only, so no description may promise a card in every mode (L-01). */
 const APPROVAL_NOTE = "The user approves first, except in Skip mode,";
+
+/** The exact script API, so the model never guesses a Postman-style one. */
+const SCRIPT_API_HELP = `Script API (the only globals are rq and console):
+Pre-request:
+${PRE_SCRIPT_API}
+Post-response (runs whatever the status):
+${POST_SCRIPT_API}
+Both:
+${ENV_SCRIPT_API}. The variable is saved to the active environment and the next request or chain node sees it; with no active environment the write is dropped.
+Rules:
+${SCRIPT_RULES}
+- Never put a literal secret (token, password, API key) in a script; a script holding one is refused. Read it with rq.environment.get("KEY") instead.`;
 
 /** Prefix of the error a tool returns when its group was not enabled for the turn. */
 export const LOAD_TOOLS_FIRST_CODE = "load_tools_first";
@@ -217,6 +235,12 @@ const CHAIN_BLOCK_KINDS = [
   "extract",
 ] as const;
 const CHAIN_TARGET_FIELDS = ["url", "path", "header", "body"] as const;
+/**
+ * The chain auth precedence rule, quoted by the node tools and the system
+ * prompt so Relay explains exactly what chainRunner/headerInjection enforces.
+ */
+export const EXTRACT_AUTH_PRECEDENCE =
+  'An extract into the header the next request\'s own auth writes (Authorization for Bearer or Basic auth, or an API-key header name) wins for that run: with Bearer auth the value becomes the token (a leading "Bearer " is dropped, so it is never doubled), with an API key it becomes the key value, and with Basic auth the header is sent exactly as extracted.';
 const MAX_DELAY_MS = 300_000;
 const MAX_LOOP_ITERATIONS = 1_000;
 const MAX_CONDITION_BRANCHES = 10;
@@ -285,13 +309,23 @@ const draft = z.string().max(MAX_DRAFT_CHARS);
 const eventName = z.string().min(1).max(MAX_NAME_CHARS);
 const wsUrl = urlFor(WS_URL, WS_URL_GUIDANCE);
 
+/** Tabs update_tab_request edits: the tab-only kinds plus unsaved HTTP tabs, which have no saved request to edit. */
+export const UPDATABLE_TAB_KINDS = [...TAB_REQUEST_KINDS, "http"] as const;
+type UpdatableTabKind = (typeof UPDATABLE_TAB_KINDS)[number];
+
 /** Which update fields each tab kind owns; the rest must be null. */
-const UPDATE_FIELDS_BY_KIND: Record<TabRequestKind, readonly string[]> = {
+const UPDATE_FIELDS_BY_KIND: Record<UpdatableTabKind, readonly string[]> = {
   graphql: ["query", "variables", "operationName", "auth"],
   websocket: ["draft"],
   socketio: ["draft", "eventName"],
+  http: ["method", "params", "body", "auth", "preScript", "postScript"],
 };
 const UPDATE_KIND_FIELDS = [
+  "method",
+  "params",
+  "body",
+  "preScript",
+  "postScript",
   "query",
   "variables",
   "operationName",
@@ -299,19 +333,26 @@ const UPDATE_KIND_FIELDS = [
   "draft",
   "eventName",
 ] as const;
-const URL_RULES: Record<TabRequestKind, [RegExp, string]> = {
+/** HTTP URLs are checked by the handler's urlProblem, the same rule create_request uses. */
+const URL_RULES: Partial<Record<UpdatableTabKind, [RegExp, string]>> = {
   graphql: [GRAPHQL_URL, GRAPHQL_URL_GUIDANCE],
   websocket: [WS_URL, WS_URL_GUIDANCE],
   socketio: [SOCKETIO_URL, SOCKETIO_URL_GUIDANCE],
 };
+const script = z.string().max(MAX_SCRIPT_CHARS);
 
 const updateTabRequestInput = z
   .strictObject({
     tabId: id,
-    kind: z.enum(TAB_REQUEST_KINDS),
+    kind: z.enum(UPDATABLE_TAB_KINDS),
     name: name.nullable(),
     url: url.nullable(),
     headers: pairs.nullable(),
+    method: method.nullable(),
+    params: pairs.nullable(),
+    body: body.nullable(),
+    preScript: script.nullable(),
+    postScript: script.nullable(),
     query: z.string().max(MAX_GRAPHQL_QUERY_CHARS).nullable(),
     variables: z.string().max(MAX_BODY_CHARS).nullable(),
     operationName: z.string().max(MAX_NAME_CHARS).nullable(),
@@ -330,9 +371,9 @@ const updateTabRequestInput = z
         });
       }
     }
-    const [pattern, guidance] = URL_RULES[input.kind];
-    if (input.url !== null && !pattern.test(input.url.trim())) {
-      ctx.addIssue({ code: "custom", path: ["url"], message: guidance });
+    const rule = URL_RULES[input.kind];
+    if (rule && input.url !== null && !rule[0].test(input.url.trim())) {
+      ctx.addIssue({ code: "custom", path: ["url"], message: rule[1] });
     }
     if (input.variables !== null && !isJsonObjectText(input.variables)) {
       ctx.addIssue({
@@ -511,8 +552,7 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   add_chain_node: {
     kind: "auto",
-    description:
-      "Add a node to a chain and, when after is given, wire it from that node. block.kind: request (set requestId, a saved request id), assertion (JSON Schema in schema, applied at sourceJsonPath), delay (delayMs), loop (sourceJsonPath to an array, itemAlias, maxIterations; a paired Collect is added), condition (variable and branches; an else branch is added), extract (sourceJsonPath, targetField, targetKey: copies a response value into the next request). Set only the fields of that kind; omit the rest or leave them null. afterHandle is required when after is a condition (branch label) or loop (body or done) node; use fail for a request's failure path. Do not use it to edit a node; use update_chain_node.",
+    description: `Add a node to a chain and, when after is given, wire it from that node. block.kind: request (set requestId, a saved request id), assertion (JSON Schema in schema, applied at sourceJsonPath), delay (delayMs), loop (sourceJsonPath to an array, itemAlias, maxIterations; a paired Collect is added), condition (variable and branches; an else branch is added), extract (sourceJsonPath, targetField, targetKey: copies a response value into the next request). ${EXTRACT_AUTH_PRECEDENCE} Set only the fields of that kind; omit the rest or leave them null. afterHandle is required when after is a condition (branch label) or loop (body or done) node; use fail for a request's failure path. Do not use it to edit a node; use update_chain_node.`,
     inputSchema: z.strictObject({
       chainId: id,
       block: chainBlock,
@@ -522,8 +562,7 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   update_chain_node: {
     kind: "auto",
-    description:
-      "Change the settings of one non-request node in a chain. patch uses the same fields as add_chain_node's block; set only the fields that node kind has (delay: delayMs; loop: sourceJsonPath, itemAlias, maxIterations; condition: variable, branches; extract: sourceJsonPath, targetField, targetKey; assertion: schema, sourceJsonPath) and omit the rest or leave them null. Request nodes have no settings to patch.",
+    description: `Change the settings of one non-request node in a chain. patch uses the same fields as add_chain_node's block; set only the fields that node kind has (delay: delayMs; loop: sourceJsonPath, itemAlias, maxIterations; condition: variable, branches; extract: sourceJsonPath, targetField, targetKey; assertion: schema, sourceJsonPath) and omit the rest or leave them null. Request nodes have no settings to patch. ${EXTRACT_AUTH_PRECEDENCE}`,
     inputSchema: z.strictObject({ chainId: id, nodeId: id, patch: chainPatch }),
   },
   connect_chain_nodes: {
@@ -541,7 +580,7 @@ export const RELAY_TOOL_SCHEMAS = {
   create_request: {
     kind: "auto",
     description:
-      "Create a saved request in a collection (and optionally a folder). Use {{var}} references for secrets, never literal tokens. url must be http, https or ws(s), optionally starting with {{baseUrl}}. Do not use it to change an existing request; use update_request.",
+      "Create a saved request in a collection (and optionally a folder). Use {{var}} references for secrets, never literal tokens. url must be http, https or ws(s), optionally starting with {{baseUrl}}. Do not use it to change an existing request; use update_request. Do not use it to fill in an attached unsaved HTTP tab unless the user asks to save it; use update_tab_request.",
     inputSchema: z.strictObject({
       collectionId: id,
       folderId: id.nullable(),
@@ -605,7 +644,7 @@ export const RELAY_TOOL_SCHEMAS = {
   update_tab_request: {
     kind: "auto",
     description:
-      "Change only the given fields of an open GraphQL, WebSocket or Socket.IO tab (the tab must be attached; take its tabId from get_active_context, or from the tabId that create_graphql_request, create_websocket_request or create_socketio_request returned). kind must match the tab. Null fields stay as they are; headers replaces the whole header list. graphql owns query, variables, operationName and auth; websocket owns draft; socketio owns draft and eventName. Set the fields of other kinds to null. Nothing is sent. Use update_request for saved HTTP requests.",
+      "Change only the given fields of an open GraphQL, WebSocket or Socket.IO tab, or of an unsaved HTTP tab (an attached tab whose requestId is null), in place (the tab must be attached; take its tabId from get_active_context, or from the tabId that create_graphql_request, create_websocket_request or create_socketio_request returned). kind must match the tab. Null fields stay as they are; headers and params each replace the whole list. http owns method, params (query parameters; the URL query follows them), body, auth, preScript and postScript; graphql owns query, variables, operationName and auth; websocket owns draft; socketio owns draft and eventName. Set the fields of other kinds to null. Nothing is saved to a collection and nothing is sent. Script writes wait for the user's approval like set_request_scripts. Use update_request and the set_request_* tools for saved HTTP requests.",
     inputSchema: updateTabRequestInput,
   },
   get_tab_request: {
@@ -657,12 +696,23 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   set_request_scripts: {
     kind: "auto",
-    description:
-      "Set a request's pre-request and/or post-response script text. Null leaves a script as it is. Scripts run when the request is sent, so the user approves every script write in Review mode. Never put a literal secret in a script: use a {{variable}} reference, because a script holding a token is refused.",
+    description: `Set a request's pre-request and/or post-response script (JavaScript). Null leaves a script as it is. Scripts run on every send: the Send button, send_request and chain runs. The user approves every script write in Review mode, and the next send_request card shows the script. ${SCRIPT_API_HELP}`,
     inputSchema: z.strictObject({
       requestId: id,
-      pre: z.string().max(MAX_SCRIPT_CHARS).nullable(),
-      post: z.string().max(MAX_SCRIPT_CHARS).nullable(),
+      pre: z
+        .string()
+        .max(MAX_SCRIPT_CHARS)
+        .nullable()
+        .describe(
+          "Pre-request script, using only rq.request and rq.environment.",
+        ),
+      post: z
+        .string()
+        .max(MAX_SCRIPT_CHARS)
+        .nullable()
+        .describe(
+          "Post-response script, using only rq.response and rq.environment.",
+        ),
     }),
   },
   bulk_update_requests: {
@@ -771,12 +821,12 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   send_request: {
     kind: "confirm",
-    description: `Send a saved request over the network using the active environment and return its status, timing and a redacted response. ${APPROVAL_NOTE} before it is sent. Do not use it to read the previous response; use get_last_response.`,
+    description: `Send a saved request over the network using the active environment and return its status, timing and a redacted response. Its saved pre-request and post-response scripts run too; the result's scripts field holds each script's logs, the environment keys it wrote (never the values) and its error. ${APPROVAL_NOTE} before it is sent; when you changed the request's scripts in this conversation the card shows them. Do not use it to read the previous response; use get_last_response.`,
     inputSchema: z.strictObject({ requestId: id }),
   },
   run_chain: {
     kind: "confirm",
-    description: `Run a chain, optionally starting at fromNodeId, and return a short run summary. ${APPROVAL_NOTE} and can stop the run.`,
+    description: `Run a chain, optionally starting at fromNodeId, and return a short run summary. Each request node runs its saved scripts, and a variable a script sets is visible to the nodes after it. ${APPROVAL_NOTE} and can stop the run.`,
     inputSchema: z.strictObject({ chainId: id, fromNodeId: id.nullable() }),
   },
   get_app_settings: {
@@ -1072,6 +1122,16 @@ function globalVariablesRisk(
 const RISK_TABLE: Partial<Record<RelayToolName, RiskRule>> = {
   // Always escalates, even for an unchanged script: no diffing shortcut (HH-H03).
   set_request_scripts: () => "escalate",
+  // An unsaved HTTP tab's scripts run on its Send just like a saved request's (HH-H03).
+  update_tab_request: (input) => {
+    const { preScript, postScript } = input as {
+      preScript?: unknown;
+      postScript?: unknown;
+    };
+    return typeof preScript === "string" || typeof postScript === "string"
+      ? "escalate"
+      : "low";
+  },
   // Turning TLS verification off weakens every later send (HH-M06); turning it on is safe.
   update_proxy_settings: (input) =>
     (input as { sslVerify?: unknown }).sslVerify === false ? "escalate" : "low",

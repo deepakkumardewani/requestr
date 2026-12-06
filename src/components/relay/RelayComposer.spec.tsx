@@ -10,6 +10,7 @@ import { useRelayRecentStore } from "@/stores/useRelayRecentStore";
 import { useRelayStore } from "@/stores/useRelayStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import { SLASH_COMMANDS } from "@/lib/relay/slashCommands";
+import { ATTACHMENT_PILL_NODE } from "./editorTypes";
 import { RelayComposer } from "./RelayComposer";
 
 const runCommand = SLASH_COMMANDS.find((command) => command.id === "run")!;
@@ -436,6 +437,46 @@ describe("RelayComposer", () => {
       expect(screen.getAllByTestId("relay-composer-pill")).toHaveLength(1);
       expect(useRelayStore.getState().composerDraft).toBeNull();
       expect(useRelayStore.getState().attachedItems).toEqual([chip]);
+    });
+
+    it("shows a hint after the pill that is never part of the message (A5)", async () => {
+      seedWorkspace();
+      const { box, onSend } = setup();
+      await act(async () =>
+        useRelayStore.getState().openWithDraft({
+          segments: [{ type: "attachment", chip }],
+          hint: "Build it",
+        }),
+      );
+      expect(screen.getByTestId("relay-composer-hint")).toHaveTextContent(
+        "Build it",
+      );
+      expect(useRelayStore.getState().composerDraftHint).toBeNull();
+      fireEvent.keyDown(box, { key: "Enter" });
+      expect(onSend).toHaveBeenCalledWith("@Get users");
+    });
+
+    it("hides the hint once the user types and drops it with its pills", async () => {
+      seedWorkspace();
+      const { box } = setup();
+      await act(async () =>
+        useRelayStore.getState().openWithDraft({
+          segments: [{ type: "attachment", chip }],
+          hint: "Build it",
+        }),
+      );
+      await act(async () => {
+        editorOf(box).commands.insertContent(" add a header");
+      });
+      expect(screen.queryByTestId("relay-composer-hint")).toBeNull();
+      expect(textOf(box)).toBe("@Get users add a header");
+      await act(async () => {
+        editorOf(box).commands.clearContent(true);
+        editorOf(box).commands.insertContent([
+          { type: ATTACHMENT_PILL_NODE, attrs: chip },
+        ]);
+      });
+      expect(screen.queryByTestId("relay-composer-hint")).toBeNull();
     });
 
     it("clears like any other content once sent", async () => {

@@ -54,6 +54,7 @@ import { useRelayStore } from "@/stores/useRelayStore";
 import { AttachmentPillNode } from "./AttachmentPillNode";
 import { CommandPillNode } from "./CommandPillNode";
 import { ComposerTip } from "./ComposerTip";
+import { DraftHintExtension, setDraftHint } from "./DraftHintExtension";
 import type {
   PromptEditorHandle,
   PromptSegment,
@@ -165,6 +166,7 @@ export function RelayComposer({
       CommandPillNode,
       createMentionExtension(setMentionSession),
       createSlashExtension(setSlashSession),
+      DraftHintExtension,
     ],
     [],
   );
@@ -185,9 +187,14 @@ export function RelayComposer({
   );
 
   const replaceSegments = useCallback(
-    (segments: readonly PromptSegment[], focusEnd = true) => {
+    (
+      segments: readonly PromptSegment[],
+      focusEnd = true,
+      hint: string | null = null,
+    ) => {
       if (!editor) return;
       editor.commands.setContent(segmentsToDoc(segments), { emitUpdate: true });
+      editor.view.dispatch(setDraftHint(editor.state.tr, hint));
       if (focusEnd) editor.commands.focus("end");
     },
     [editor],
@@ -207,10 +214,13 @@ export function RelayComposer({
   const composerDraft = useRelayStore((s) => s.composerDraft);
   useEffect(() => {
     if (!composerDraft || !editor) return;
+    const { composerDraftHint } = useRelayStore.getState();
     useRelayStore.getState().clearComposerDraft();
     // Tiptap renders pill node views with flushSync, which React forbids inside an effect.
     // A draft that comes with a target picker leaves focus to the picker's search field.
-    queueMicrotask(() => replaceSegments(composerDraft, !storeMentionRequest));
+    queueMicrotask(() =>
+      replaceSegments(composerDraft, !storeMentionRequest, composerDraftHint),
+    );
   }, [composerDraft, editor, replaceSegments, storeMentionRequest]);
 
   // Starting a new conversation empties the editor, pills included.

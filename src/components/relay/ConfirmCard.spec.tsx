@@ -355,6 +355,7 @@ describe("ConfirmCard risk copy and detail", () => {
     ["export_postman", {}, "downloadTitle"],
     ["set_global_variables", { baseUrl: "https://x.test" }, "baseUrlTitle"],
     ["set_global_variables", { headers: [{ key: "X-A", value: "1" }] }, "headerTitle"],
+    ["update_tab_request", { kind: "http", preScript: "a()", postScript: null }, "scriptTitle"],
   ] as const)("titles %s with %s", (tool, input, titleKey) => {
     const risk = confirmRiskFor(tool, input, scriptPreview);
     render(<ConfirmCard preview={scriptPreview} risk={risk} onApprove={vi.fn()} onDecline={vi.fn()} />);
@@ -367,6 +368,7 @@ describe("ConfirmCard risk copy and detail", () => {
     ["update_proxy_settings", { sslVerify: true }],
     ["update_proxy_settings", { followRedirects: true }],
     ["set_global_variables", { headers: [] }],
+    ["update_tab_request", { kind: "http", preScript: null, postScript: null }],
   ] as const)("keeps the generic title for non-escalating %s %j", (tool, input) => {
     expect(confirmRiskFor(tool, input, scriptPreview)).toBeNull();
   });

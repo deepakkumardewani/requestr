@@ -37,6 +37,7 @@ import { confirmRiskFor } from "./confirmRisk";
 import { ExportBackupConfirm } from "./ExportBackupConfirm";
 import { ImportBackupConfirm } from "./ImportBackupConfirm";
 import { RelayMarkdown } from "./RelayMarkdown";
+import { ResponseBodiesProvider } from "./ResponseBodiesContext";
 import { isToolPart, ToolRow, type ToolRowPart } from "./ToolRow";
 import { TurnChangeBar } from "./TurnChangeBar";
 import {
@@ -406,7 +407,18 @@ function GroupBlocks({
  * "Worked for" row and only the final answer stays visible (CONV-03). Keys are
  * part indexes, which never shift while streaming.
  */
-export const MessageParts = memo(function MessageParts({
+/** A message's parts, with its response bodies available to its code blocks. */
+export const MessageParts = memo(function MessageParts(
+  props: MessagePartsProps,
+) {
+  return (
+    <ResponseBodiesProvider parts={props.message.parts}>
+      <MessagePartsContent {...props} />
+    </ResponseBodiesProvider>
+  );
+});
+
+function MessagePartsContent({
   message,
   turnId,
   settled,
@@ -469,4 +481,4 @@ export const MessageParts = memo(function MessageParts({
       {changeBar}
     </>
   );
-});
+}

@@ -3,6 +3,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodeBlock } from "./CodeBlock";
+import { ResponseBodiesProvider } from "./ResponseBodiesContext";
+import { UNTRUSTED_BODY_CLOSE, UNTRUSTED_BODY_OPEN } from "@/lib/relay/fence";
 
 vi.mock("next-intl", async () => (await import("./relayIntlMock")).relayIntlMock());
 vi.mock("@/lib/idb", () => ({ getDB: () => null }));
@@ -142,5 +144,46 @@ describe("CodeBlock", () => {
   it("renders the apply action for the same code", () => {
     render(<CodeBlock code="payload" language="json" />);
     expect(screen.getByTestId("apply-stub")).toHaveAttribute("data-code", "payload");
+  });
+
+  it("offers no apply action for a script or shell block", () => {
+    render(<CodeBlock code="rq.response.json()" language="javascript" />);
+    expect(screen.queryByTestId("apply-stub")).toBeNull();
+  });
+
+  describe("quoted server responses (A4)", () => {
+    const SERVER_BODY = '{"id":1,"title":"Essence Mascara","price":9.99}';
+    const parts = [
+      {
+        type: "tool-send_request",
+        toolCallId: "c1",
+        state: "output-available",
+        input: {},
+        output: {
+          ok: true,
+          data: {
+            body: { text: `${UNTRUSTED_BODY_OPEN}\n${SERVER_BODY}\n${UNTRUSTED_BODY_CLOSE}` },
+          },
+        },
+      },
+    ] as never;
+
+    function renderInMessage(code: string) {
+      render(
+        <ResponseBodiesProvider parts={parts}>
+          <CodeBlock code={code} language="json" />
+        </ResponseBodiesProvider>,
+      );
+    }
+
+    it("hides apply for JSON quoted from a response in the same message", () => {
+      renderInMessage('{\n  "id": 1,\n  "title": "Essence Mascara"\n}');
+      expect(screen.queryByTestId("apply-stub")).toBeNull();
+    });
+
+    it("keeps apply for JSON Relay authored as a proposal", () => {
+      renderInMessage('{"title": "Renamed mascara"}');
+      expect(screen.getByTestId("apply-stub")).toBeInTheDocument();
+    });
   });
 });

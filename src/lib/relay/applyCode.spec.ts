@@ -3,6 +3,7 @@ import type { TabState } from "@/types";
 import {
   buildApplyBefore,
   buildApplyPatch,
+  isApplicableLanguage,
   isValidJson,
   resolveApplyAction,
 } from "./applyCode";
@@ -125,5 +126,19 @@ describe("buildApplyBefore", () => {
       headers: [],
       draft: "hi",
     });
+  });
+});
+
+describe("isApplicableLanguage", () => {
+  it("allows payload fences and unlabelled blocks", () => {
+    for (const language of [null, "json", "xml", "text", "graphql", "html"]) {
+      expect(isApplicableLanguage(language)).toBe(true);
+    }
+  });
+
+  it("refuses script and shell fences, whatever the case", () => {
+    for (const language of ["javascript", "JS", "ts", "bash", "sh", "python", " Shell "]) {
+      expect(isApplicableLanguage(language)).toBe(false);
+    }
   });
 });

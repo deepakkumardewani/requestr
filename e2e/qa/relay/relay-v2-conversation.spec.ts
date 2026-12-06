@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { RELAY_MAX_STEPS } from "../../../src/lib/relay/constants";
+import { RELAY_DEFAULT_MAX_STEPS } from "../../../src/lib/relay/constants";
 import { expect, test } from "../../fixtures/qa";
 import { openRelay, sendMessage } from "../../fixtures/relayE2eHelpers";
 import {
@@ -349,7 +349,7 @@ test.describe("Relay v2 conversation", () => {
         ],
         text: FINAL_ANSWER,
       },
-      { kind: "stepCap", steps: RELAY_MAX_STEPS },
+      { kind: "stepCap", steps: RELAY_DEFAULT_MAX_STEPS },
     ]);
 
     await sendMessage(page, "two steps");

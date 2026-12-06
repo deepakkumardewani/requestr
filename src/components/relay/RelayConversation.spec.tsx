@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RelayChatStatus } from "@/hooks/useRelayChat";
 import type { ChangeLog, ChangeView } from "@/lib/relay/changeLog";
-import { RELAY_MAX_STEPS, RELAY_VIRTUALIZE_THRESHOLD } from "@/lib/relay/constants";
+import { RELAY_DEFAULT_MAX_STEPS, RELAY_VIRTUALIZE_THRESHOLD } from "@/lib/relay/constants";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useRelayStore } from "@/stores/useRelayStore";
 import { useTabsStore } from "@/stores/useTabsStore";
@@ -781,26 +781,37 @@ describe("RelayConversation step limit (CONV-06)", () => {
   });
 
   it("shows the notice once the cap ended the turn", () => {
-    setup(turn(RELAY_MAX_STEPS), "ready");
+    setup(turn(RELAY_DEFAULT_MAX_STEPS), "ready");
     expect(screen.getByTestId("relay-step-limit")).toBeInTheDocument();
   });
 
   it("stays hidden under the cap, while generating, and after a final answer", () => {
-    const { unmount } = setup(turn(RELAY_MAX_STEPS - 1), "ready");
+    const { unmount } = setup(turn(RELAY_DEFAULT_MAX_STEPS - 1), "ready");
     expect(screen.queryByTestId("relay-step-limit")).toBeNull();
     unmount();
-    const live = setup(turn(RELAY_MAX_STEPS), "streaming");
+    const live = setup(turn(RELAY_DEFAULT_MAX_STEPS), "streaming");
     expect(screen.queryByTestId("relay-step-limit")).toBeNull();
     live.unmount();
     setup(
-      turn(RELAY_MAX_STEPS, [{ type: "step-start" }, { type: "text", text: "Done." }]),
+      turn(RELAY_DEFAULT_MAX_STEPS, [{ type: "step-start" }, { type: "text", text: "Done." }]),
       "ready",
     );
     expect(screen.queryByTestId("relay-step-limit")).toBeNull();
   });
 
+  it("keys the notice off the user's step setting, not the default", () => {
+    const CUSTOM_STEPS = 15;
+    useRelayStore.setState({ maxSteps: CUSTOM_STEPS });
+    try {
+      setup(turn(CUSTOM_STEPS), "ready");
+      expect(screen.getByTestId("relay-step-limit")).toBeInTheDocument();
+    } finally {
+      useRelayStore.setState({ maxSteps: RELAY_DEFAULT_MAX_STEPS });
+    }
+  });
+
   it("counts only the current turn", () => {
-    setup([...turn(RELAY_MAX_STEPS), msg("u2", "user", "next")], "ready");
+    setup([...turn(RELAY_DEFAULT_MAX_STEPS), msg("u2", "user", "next")], "ready");
     expect(screen.queryByTestId("relay-step-limit")).toBeNull();
   });
 });

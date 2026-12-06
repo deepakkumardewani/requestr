@@ -202,6 +202,7 @@ describe("tab-only request schemas", () => {
     RELAY_TOOL_SCHEMAS[name].inputSchema.safeParse(input);
   const update = {
     tabId: "t1", kind: "graphql", name: null, url: null, headers: null, query: null,
+    method: null, params: null, body: null, preScript: null, postScript: null,
     variables: null, operationName: null, auth: null, draft: null, eventName: null,
   };
 

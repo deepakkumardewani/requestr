@@ -1,5 +1,5 @@
 /**
- * Prompt text for the eight one-shot AI actions served by `/api/ai`. Shared so
+ * Prompt text for the seven one-shot AI actions served by `/api/ai`. Shared so
  * the actions and Relay draw on one source of truth (AC-20). Wording is kept
  * verbatim from the original route.
  */
@@ -29,11 +29,6 @@ export type GenerateBodyInput = {
   method?: string;
 };
 
-export type BuildRequestInput = {
-  description?: string;
-  currentUrl?: string;
-};
-
 export type SuggestJsonpathInput = {
   description?: string;
   bodySnippet?: string;
@@ -59,6 +54,25 @@ Body (first 2000 chars): ${bodySnippet ?? ""}
 Return 2-5 specific, useful assertions. Prefer JSONPath assertions for response body fields.`;
 }
 
+/**
+ * The script API exactly as `runScript` exposes it. Shared by the write-script
+ * action and Relay's script tool so the model is never left to guess one.
+ */
+export const PRE_SCRIPT_API = `- rq.request.method (read-only string)
+- rq.request.url.get() / rq.request.url.set(url)
+- rq.request.headers.get(name) / .set(name, value) / .delete(name)
+- rq.request.body.get() / rq.request.body.set(text)`;
+
+export const POST_SCRIPT_API = `- rq.response.status (number), rq.response.statusText
+- rq.response.headers.get(name) (case-insensitive)
+- rq.response.text() (raw body), rq.response.json() (parsed body)`;
+
+export const ENV_SCRIPT_API = `- rq.environment.get("KEY") returns the active environment's value ("" if unset)
+- rq.environment.set("KEY", value) saves to the active environment`;
+
+export const SCRIPT_RULES = `- Use only the rq API above. There is no \`pm\`, \`res\`, \`response\` or \`environment\` global
+- Scripts run synchronously: no await, fetch or timers`;
+
 export function writeScriptPrompt({
   scriptType,
   description,
@@ -69,8 +83,12 @@ export function writeScriptPrompt({
 Description: ${description ?? ""}
 Context: ${JSON.stringify(context ?? {})}
 
+Script API (the only globals available are \`rq\` and \`console\`):
+${scriptType === "pre" ? PRE_SCRIPT_API : POST_SCRIPT_API}
+${ENV_SCRIPT_API}
+
 Requirements:
-- Use the rq object (rq.request for pre-scripts, rq.response for post-scripts)
+${SCRIPT_RULES}
 - Return only valid JavaScript code, no markdown fences
 - Keep it concise and focused on the described task`;
 }
@@ -104,24 +122,9 @@ Description: ${description ?? ""}
 Return only the raw body content (no markdown fences, no explanations). For JSON, return valid JSON.`;
 }
 
-export function buildRequestPrompt({
-  description,
-  currentUrl,
-}: BuildRequestInput): string {
-  return `Build an HTTP request from this description.
-
-Description: ${description ?? ""}
-Current URL hint: ${currentUrl ?? ""}
-
-Generate a complete, realistic API request with appropriate method, URL, headers, query params, and body.
-IMPORTANT: If the description explicitly provides a URL or domain, you MUST use that instead of the "Current URL hint". The hint is only a fallback.`;
-}
-
 /** Stand in for the description when Open in Relay is used before the user typed one. */
 export const JSONPATH_DEFAULT_DESCRIPTION =
   "the value I want to extract from this response";
-export const BUILD_REQUEST_DEFAULT_DESCRIPTION =
-  "a request for the URL in my current request";
 export const GENERATE_BODY_DEFAULT_DESCRIPTION =
   "a realistic body for my current request";
 export const WRITE_SCRIPT_DEFAULT_DESCRIPTION =
@@ -174,7 +177,6 @@ export const ACTION_PROMPTS = {
   "write-script": writeScriptPrompt,
   "explain-error": explainErrorPrompt,
   "generate-body": generateBodyPrompt,
-  "build-request": buildRequestPrompt,
   "suggest-jsonpath": suggestJsonpathPrompt,
   "summarize-response": summarizeResponsePrompt,
   "suggest-headers": suggestHeadersPrompt,

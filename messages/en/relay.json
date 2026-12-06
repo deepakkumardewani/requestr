@@ -3,6 +3,7 @@
   "toggleLabel": "Relay",
   "toggleTooltip": "Toggle Relay",
   "openInRelay": "Open in Relay",
+  "buildWithRelay": "Build with Relay",
   "settings": {
     "title": "Relay",
     "description": "Your assistant for requests, collections and environments.",
@@ -13,6 +14,10 @@
     "shareValues": {
       "label": "Share variable values with Relay",
       "description": "Let Relay see the values of non-secret variables. Off by default."
+    },
+    "maxSteps": {
+      "label": "Max tool steps per turn",
+      "description": "How many tool steps Relay may take before it stops and asks you to continue. {min} to {max}, {default} by default."
     },
     "clearHistory": {
       "label": "Relay conversations",

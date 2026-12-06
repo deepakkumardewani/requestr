@@ -170,7 +170,7 @@ function mergePairs(
   return rows;
 }
 
-function toBody({ type, content }: BodyInput): BodyConfig {
+export function toBody({ type, content }: BodyInput): BodyConfig {
   if (type === "none") return { type, content: "" };
   if (type === "form-data") {
     return { type, content, formData: parseFormDataFromContent(content) };
@@ -425,16 +425,27 @@ const setRequestAuth: ToolImpl<"set_request_auth"> = {
 };
 
 const SCRIPT_CONTAINS_SECRET =
-  "script_contains_secret: a script cannot hold a literal secret. Use a {{variable}} reference instead.";
+  'script_contains_secret: a script cannot hold a literal secret. Read it from the environment with rq.environment.get("KEY") instead.';
 
 /** The full text of every script being written, so the card hides nothing. */
-function scriptsDetail(pre: string | null, post: string | null): string {
+export function scriptsDetail(pre: string | null, post: string | null): string {
   return [
     pre === null ? null : `Pre-request script:\n${pre}`,
     post === null ? null : `Post-response script:\n${post}`,
   ]
     .filter((part): part is string => part !== null)
     .join("\n\n");
+}
+
+/** Refuses a script being written that holds a literal secret; null scripts are left alone. */
+export function scriptsProblem(
+  pre: string | null,
+  post: string | null,
+): string | null {
+  const leaks = [pre, post].some(
+    (script) => script !== null && containsSecretLiteral(script),
+  );
+  return leaks ? SCRIPT_CONTAINS_SECRET : null;
 }
 
 const setRequestScripts: ToolImpl<"set_request_scripts"> = {
@@ -448,13 +459,8 @@ const setRequestScripts: ToolImpl<"set_request_scripts"> = {
     }),
   run: async ({ requestId, pre, post }, context) => {
     if (pre === null && post === null) return fail(NOTHING_TO_CHANGE);
-    if (
-      [pre, post].some(
-        (script) => script !== null && containsSecretLiteral(script),
-      )
-    ) {
-      return fail(SCRIPT_CONTAINS_SECRET);
-    }
+    const problem = scriptsProblem(pre, post);
+    if (problem) return fail(problem);
     return editRequest(
       context,
       requestId,

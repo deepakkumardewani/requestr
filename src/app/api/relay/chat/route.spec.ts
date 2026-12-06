@@ -3,7 +3,13 @@ import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { MockLanguageModelV3 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildAttachmentMetadata } from "@/lib/relay/attachments";
-import { RELAY_MAX_STEPS } from "@/lib/relay/constants";
+import {
+  RELAY_DEFAULT_MAX_STEPS,
+  RELAY_MAX_MAX_STEPS,
+  RELAY_MAX_STEPS_HEADER,
+  RELAY_MIN_MAX_STEPS,
+} from "@/lib/relay/constants";
+import { TOOL_INVALID_CALL_ERROR } from "@/lib/relay/errors";
 import { prepareOutgoingMessages } from "@/lib/relay/outgoingMessages";
 import { buildRedactContext } from "@/lib/relay/redact";
 import { createFakeStoreAccess } from "@/lib/relay/storeAccess";
@@ -184,16 +190,47 @@ describe("step cap", () => {
 
   it("bounds a request at the fixed step budget", async () => {
     await (await POST(chatRequest({ messages: [userMessage()] }))).text();
-    expect(holder.stepCaps).toEqual([RELAY_MAX_STEPS]);
+    expect(holder.stepCaps).toEqual([RELAY_DEFAULT_MAX_STEPS]);
   });
 
   it("does not derive the cap from client step-start parts", async () => {
-    const messages = [userMessage(), assistantWithSteps(RELAY_MAX_STEPS)];
+    const messages = [userMessage(), assistantWithSteps(RELAY_DEFAULT_MAX_STEPS)];
     const res = await POST(chatRequest({ messages }));
     await res.text();
     expect(res.status).toBe(200);
-    expect(holder.stepCaps).toEqual([RELAY_MAX_STEPS]);
+    expect(holder.stepCaps).toEqual([RELAY_DEFAULT_MAX_STEPS]);
   });
+});
+
+describe("step cap setting", () => {
+  const capFor = async (header?: string) => {
+    holder.stepCaps.length = 0;
+    const headers: Record<string, string> =
+      header === undefined ? {} : { [RELAY_MAX_STEPS_HEADER]: header };
+    await (
+      await POST(chatRequest({ messages: [userMessage()] }, { headers }))
+    ).text();
+    return holder.stepCaps;
+  };
+
+  it("uses the client's value when it is in range", async () => {
+    expect(await capFor("25")).toEqual([25]);
+  });
+
+  it.each([
+    ["1", RELAY_MIN_MAX_STEPS],
+    ["9999", RELAY_MAX_MAX_STEPS],
+    ["-5", RELAY_MIN_MAX_STEPS],
+  ])("clamps %s into the allowed range", async (sent, expected) => {
+    expect(await capFor(sent)).toEqual([expected]);
+  });
+
+  it.each(["abc", "", "NaN", "Infinity"])(
+    "falls back to the default for %j",
+    async (sent) => {
+      expect(await capFor(sent)).toEqual([RELAY_DEFAULT_MAX_STEPS]);
+    },
+  );
 });
 
 describe("rejections return a mapped Relay code only", () => {
@@ -403,6 +440,38 @@ describe("tools and context", () => {
     const text = await (await POST(chatRequest({ messages: [userMessage()] }))).text();
     expect(text).toContain('"type":"tool-input-available"');
     expect(text).not.toContain("tool-output-available");
+  });
+
+  it("reports a malformed tool call as one that never ran, not as an outage", async () => {
+    holder.model = new MockLanguageModelV3({
+      doStream: async () => ({
+        stream: new ReadableStream({
+          start(controller) {
+            const parts = [
+              { type: "stream-start", warnings: [] },
+              {
+                type: "tool-call",
+                toolCallId: "bad1",
+                toolName: "get_workspace_summary",
+                // Unquoted value: the provider sent arguments that are not JSON.
+                input: '{"name": New Request}',
+              },
+              {
+                ...FINISH,
+                finishReason: { unified: "tool-calls" as const, raw: "tool_calls" },
+              },
+            ] as LanguageModelV3StreamPart[];
+            for (const part of parts) controller.enqueue(part);
+            controller.close();
+          },
+        }),
+      }),
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const text = await (await POST(chatRequest({ messages: [userMessage()] }))).text();
+    expect(text).toContain('"type":"tool-output-error"');
+    expect(text).toContain(TOOL_INVALID_CALL_ERROR);
+    expect(text).not.toContain("relay_unavailable");
   });
 
   it("puts the snapshot in the system prompt as fenced data", async () => {

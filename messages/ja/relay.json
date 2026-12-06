@@ -3,6 +3,7 @@
   "toggleLabel": "Relay",
   "toggleTooltip": "Relay を切り替え",
   "openInRelay": "Relay で開く",
+  "buildWithRelay": "Relay で作成",
   "settings": {
     "title": "Relay",
     "description": "リクエスト、コレクション、環境をサポートするアシスタントです。",
@@ -13,6 +14,10 @@
     "shareValues": {
       "label": "変数の値を Relay と共有",
       "description": "秘密ではない変数の値を Relay が参照できるようにします。既定ではオフです。"
+    },
+    "maxSteps": {
+      "label": "1ターンあたりの最大ツールステップ数",
+      "description": "Relay が停止して続行を求めるまでに実行できるツールステップ数です。{min}〜{max}、既定は {default} です。"
     },
     "clearHistory": {
       "label": "Relay の履歴をすべて消去",

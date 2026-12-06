@@ -24,10 +24,7 @@ import {
   type ToolResolution,
 } from "@/hooks/useRelayChat";
 import { deriveActivity } from "@/lib/relay/activity";
-import {
-  RELAY_MAX_STEPS,
-  RELAY_VIRTUALIZE_THRESHOLD,
-} from "@/lib/relay/constants";
+import { RELAY_VIRTUALIZE_THRESHOLD } from "@/lib/relay/constants";
 import { deriveFollowUps } from "@/lib/relay/followUps";
 import { messageText } from "@/lib/relay/messageText";
 import { useRelayStore } from "@/stores/useRelayStore";
@@ -67,10 +64,10 @@ const JUMP_PILL_CLASS =
 const MESSAGE_LIST_BOTTOM_GUTTER_CLASS = "pb-14";
 
 /** True once the step cap, not the model, ended the turn (CONV-06). */
-function hitStepLimit(messages: UIMessage[]): boolean {
+function hitStepLimit(messages: UIMessage[], maxSteps: number): boolean {
   return (
     lastAssistantMessageIsCompleteWithToolCalls({ messages }) &&
-    countStepsSinceLastUser(messages) >= RELAY_MAX_STEPS
+    countStepsSinceLastUser(messages) >= maxSteps
   );
 }
 
@@ -217,6 +214,7 @@ export function RelayConversation({
   const activity = deriveActivity(messages, status);
   // Set for the whole turn, including while a card waits and the chat reads "ready".
   const turnInFlight = useRelayStore((s) => s.liveTurn !== null);
+  const maxSteps = useRelayStore((s) => s.maxSteps);
   const followUps = generating ? [] : deriveFollowUps(messages);
 
   const renderItem = (index: number) => {
@@ -255,7 +253,7 @@ export function RelayConversation({
           ) : (
             messages.map((_, index) => renderItem(index))
           )}
-          {!generating && !turnInFlight && hitStepLimit(messages) ? (
+          {!generating && !turnInFlight && hitStepLimit(messages, maxSteps) ? (
             <p
               className="text-xs text-muted-foreground"
               data-testid="relay-step-limit"

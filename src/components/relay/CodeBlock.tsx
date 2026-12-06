@@ -4,11 +4,14 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { isApplicableLanguage } from "@/lib/relay/applyCode";
 import {
   type HighlightSegment,
   highlightCode,
 } from "@/lib/relay/codeHighlight";
+import { isResponseQuote } from "@/lib/relay/responseQuote";
 import { ApplyCodeAction } from "./ApplyCodeAction";
+import { useResponseBodies } from "./ResponseBodiesContext";
 
 const COPIED_RESET_MS = 1500;
 
@@ -53,6 +56,10 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   );
   useEffect(() => () => clearTimeout(resetTimer.current), []);
   const segments = useHighlightedSegments(code, language);
+  const responseBodies = useResponseBodies();
+  // A quoted server response is evidence, not a proposal: never offer to apply it.
+  const canApply =
+    isApplicableLanguage(language) && !isResponseQuote(code, responseBodies);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -101,7 +108,7 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
           {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
         </Button>
       </div>
-      <ApplyCodeAction code={code} />
+      {canApply && <ApplyCodeAction code={code} />}
     </div>
   );
 }

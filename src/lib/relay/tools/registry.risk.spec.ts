@@ -184,9 +184,9 @@ describe("set_request_scripts across modes (HH-H03)", () => {
   it("the description no longer claims scripts are never run, and says approval is needed", () => {
     const { description } = RELAY_TOOL_SCHEMAS.set_request_scripts;
     expect(description).not.toMatch(/never run/i);
-    expect(description).toMatch(/run when the request is sent/i);
+    expect(description).toMatch(/Scripts run on every send/i);
     expect(description).toMatch(/Review mode/);
-    expect(description).toMatch(/\{\{variable\}\}/);
+    expect(description).toMatch(/rq\.environment\.get\("KEY"\)/);
   });
 
   it("the card carries the full script text and the request name", () => {

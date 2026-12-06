@@ -1,6 +1,8 @@
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  InvalidToolInputError,
+  NoSuchToolError,
   stepCountIs,
   streamText,
   type ToolSet,
@@ -10,8 +12,11 @@ import {
   zodSchema,
 } from "ai";
 import { z } from "zod";
-import { RELAY_MAX_STEPS } from "@/lib/relay/constants";
-import { mapProviderError, type RelayErrorCode } from "@/lib/relay/errors";
+import {
+  mapProviderError,
+  type RelayErrorCode,
+  TOOL_INVALID_CALL_ERROR,
+} from "@/lib/relay/errors";
 import {
   hasUnredactedHistorySecret,
   hasUnredactedSecret,
@@ -22,6 +27,7 @@ import {
   guardRelayRequest,
   guardRelayTurn,
   isSameOrigin,
+  requestMaxSteps,
 } from "@/lib/relay/server/guard";
 import { getRelayModel, relayProviderOptions } from "@/lib/relay/server/model";
 import { buildSystemPrompt } from "@/lib/relay/server/systemPrompt";
@@ -170,7 +176,43 @@ function stripProviderMetadata(): TransformStream<
   });
 }
 
+/**
+ * The SDK follows a rejected call's input error with an output error that
+ * carries only the message string, which onStreamError cannot tell from an
+ * outage; this gives that output error the input error's wording.
+ */
+function keepInvalidCallText(): TransformStream<
+  UIMessageChunk,
+  UIMessageChunk
+> {
+  const invalidCallIds = new Set<string>();
+  return new TransformStream({
+    transform(chunk, controller) {
+      if (chunk.type === "tool-input-error") {
+        invalidCallIds.add(chunk.toolCallId);
+      } else if (
+        chunk.type === "tool-output-error" &&
+        invalidCallIds.has(chunk.toolCallId)
+      ) {
+        controller.enqueue({ ...chunk, errorText: TOOL_INVALID_CALL_ERROR });
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+  });
+}
+
 function onStreamError(error: unknown): string {
+  // A call the SDK rejected before it ran is the model's slip, not an outage.
+  if (
+    InvalidToolInputError.isInstance(error) ||
+    NoSuchToolError.isInstance(error)
+  ) {
+    console.warn("[api/relay/chat] model sent an invalid tool call", {
+      toolName: error.toolName,
+    });
+    return TOOL_INVALID_CALL_ERROR;
+  }
   const { code } = mapProviderError(error);
   console.error("[api/relay/chat] stream failed", { code });
   return code;
@@ -205,7 +247,8 @@ export async function POST(req: Request): Promise<Response> {
         { ignoreIncompleteToolCalls: true },
       ),
       // The client owns the per-turn step budget; this only bounds one request.
-      stopWhen: stepCountIs(RELAY_MAX_STEPS),
+      // The setting is clamped, never trusted as sent.
+      stopWhen: stepCountIs(requestMaxSteps(req)),
       providerOptions: relayProviderOptions,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
@@ -216,6 +259,7 @@ export async function POST(req: Request): Promise<Response> {
         sendReasoning: false,
         sendSources: false,
       })
+      .pipeThrough(keepInvalidCallText())
       .pipeThrough(stripProviderMetadata());
     return createUIMessageStreamResponse({ stream });
   } catch (error) {

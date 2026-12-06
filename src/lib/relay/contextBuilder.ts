@@ -37,14 +37,33 @@ export type ContextInput = {
   permissionMode?: RelayPermissionMode;
 };
 
+/** Keeps a huge environment from crowding the snapshot; `variableCount` still tells the model there are more. */
+export const SNAPSHOT_VARIABLE_NAMES_MAX = 50;
+
+/** Names only, never values: enough for the model to reuse {{NAME}} instead of proposing to create it. */
+function variableNamesById(store: StoreAccess): Map<string, string[]> {
+  return new Map(
+    store
+      .environments()
+      .map((env) => [
+        env.id,
+        env.variables
+          .map((variable) => variable.key)
+          .slice(0, SNAPSHOT_VARIABLE_NAMES_MAX),
+      ]),
+  );
+}
+
 /** The active environment is reported by its chip, so the summary must not leak it once removed. */
 function summarizeWorkspace(store: StoreAccess) {
   const summary = buildWorkspaceSummary(store);
+  const namesById = variableNamesById(store);
   return {
     ...summary,
-    environments: summary.environments.map(
-      ({ active: _active, ...env }) => env,
-    ),
+    environments: summary.environments.map(({ active: _active, ...env }) => ({
+      ...env,
+      variableNames: namesById.get(env.id) ?? [],
+    })),
   };
 }
 

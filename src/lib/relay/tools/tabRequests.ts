@@ -1,13 +1,22 @@
+import { buildUrlWithParams, syncParamsFromUrl } from "@/lib/utils";
 import { useTabsStore } from "@/stores/useTabsStore";
-import type { AuthConfig, KVPair, TabState } from "@/types";
+import type { AuthConfig, HttpTab, KVPair, TabState } from "@/types";
 import { commitChange, snapshotTabRequest } from "../changeLog";
 import { RELAY_MESSAGE_LOG_CAP } from "../constants";
 import { fenceUntrustedBody } from "../fence";
 import { redactBody, redactUrl } from "../redact";
-import type { ToolContext, ToolImpl, ToolOutcome } from "./registry";
+import type {
+  ConfirmPreview,
+  ToolContext,
+  ToolImpl,
+  ToolOutcome,
+} from "./registry";
 import {
+  scriptsDetail,
+  scriptsProblem,
   secretPairProblem,
   toAuthConfig,
+  toBody,
   toPair,
   urlProblem,
 } from "./requestWrite";
@@ -20,7 +29,8 @@ import {
 } from "./workspaceRead";
 
 /**
- * GraphQL, WebSocket and Socket.IO tools. They only open and edit tabs: nothing
+ * GraphQL, WebSocket and Socket.IO tools, plus in-place edits of unsaved HTTP
+ * tabs. They only open and edit tabs: nothing
  * is saved to a collection, connected or sent, so the user stays in control of
  * the first network call (FR-140..145).
  */
@@ -31,6 +41,7 @@ const KIND_LABEL = {
   graphql: "GraphQL",
   websocket: "WebSocket",
   socketio: "Socket.IO",
+  http: "HTTP",
 } as const;
 
 const fail = (error: string): ToolOutcome => ({ ok: false, error });
@@ -135,25 +146,61 @@ const createSocketioRequest: ToolImpl<"create_socketio_request"> = {
 
 type UpdateInput = RelayToolInput<"update_tab_request">;
 
+/** URL, secrets in headers, params and auth, and literal secrets in scripts. */
+function updateProblem(input: UpdateInput): string | null {
+  if (input.name?.trim() === "") return "name must not be empty";
+  return (
+    commonProblem(input) ??
+    secretPairProblem(input.params ?? []) ??
+    scriptsProblem(input.preScript, input.postScript)
+  );
+}
+
+/** Keeps an HTTP tab's URL query and params rows in step, as the URL bar and params table do. */
+function syncUrlAndParams(
+  tab: HttpTab,
+  input: UpdateInput,
+): Pick<HttpTab, "url" | "params"> | null {
+  if (input.url === null && input.params === null) return null;
+  let url = input.url?.trim() ?? tab.url;
+  let params = tab.params;
+  if (input.url !== null) {
+    const { pathParams, queryParams } = syncParamsFromUrl(url, params);
+    params = [...pathParams, ...queryParams];
+  }
+  if (input.params !== null) {
+    const query = input.params.map((pair) => toPair(pair, "query"));
+    url = buildUrlWithParams(url, query);
+    params = [...params.filter((pair) => pair.type === "path"), ...query];
+  }
+  return { url, params };
+}
+
 /** Only the fields that were given; null means "leave as it is". */
-function buildPatch(input: UpdateInput): Record<string, unknown> | string {
-  const name = input.name?.trim();
-  if (name === "") return "name must not be empty";
-  const problem = commonProblem(input);
+function buildPatch(
+  tab: TabState,
+  input: UpdateInput,
+): Record<string, unknown> | string {
+  const problem = updateProblem(input);
   if (problem) return problem;
   const auth = input.auth === null ? undefined : toAuthConfig(input.auth);
   if (typeof auth === "string") return auth;
 
   const patch: Record<string, unknown> = {
-    name,
+    name: input.name?.trim(),
     url: input.url?.trim(),
     headers: input.headers === null ? undefined : toPairs(input.headers),
+    method: input.method ?? undefined,
+    body: input.body === null ? undefined : toBody(input.body),
+    preScript: input.preScript ?? undefined,
+    postScript: input.postScript ?? undefined,
     query: input.query ?? undefined,
     variables: input.variables?.trim() || undefined,
     operationName: input.operationName ?? undefined,
     auth,
     draft: input.draft ?? undefined,
     eventName: input.eventName ?? undefined,
+    ...(tab.type === "http" ? syncUrlAndParams(tab, input) : {}),
   };
   return Object.fromEntries(
     Object.entries(patch).filter(([, value]) => value !== undefined),
@@ -161,22 +208,38 @@ function buildPatch(input: UpdateInput): Record<string, unknown> | string {
 }
 
 function kindMismatch(tab: TabState, input: UpdateInput): string | null {
-  if (tab.type === "http") {
-    return "that tab is an HTTP request; use update_request for saved requests";
+  if (tab.type !== input.kind) {
+    return `tab ${input.tabId} is a ${tab.type} tab, not ${input.kind}`;
   }
-  return tab.type === input.kind
-    ? null
-    : `tab ${input.tabId} is a ${tab.type} tab, not ${input.kind}`;
+  // A saved request is edited through the request tools, which also settle its unsaved tab edits.
+  return tab.type === "http" && tab.requestId
+    ? `tab ${input.tabId} holds the saved request ${tab.requestId}; use update_request and the set_request_* tools with that requestId`
+    : null;
+}
+
+/** The card names the live tab, and shows every script being written in full (HH-H03). */
+function describeTabUpdate(input: UpdateInput): ConfirmPreview {
+  const writesScripts = input.preScript !== null || input.postScript !== null;
+  return {
+    action: "change",
+    severity: "caution",
+    targets: [findTab(input.tabId)?.name ?? input.tabId],
+    count: 1,
+    ...(writesScripts
+      ? { detail: scriptsDetail(input.preScript, input.postScript) }
+      : {}),
+  };
 }
 
 const updateTabRequest: ToolImpl<"update_tab_request"> = {
   name: "update_tab_request",
+  describe: describeTabUpdate,
   run: async (input, { write }) => {
     const tab = findTab(input.tabId);
     if (!tab) return fail(`tab not found: ${input.tabId}`);
     const mismatch = kindMismatch(tab, input);
     if (mismatch) return fail(mismatch);
-    const patch = buildPatch(input);
+    const patch = buildPatch(tab, input);
     if (typeof patch === "string") return fail(patch);
     if (Object.keys(patch).length === 0) return fail(NOTHING_TO_CHANGE);
 

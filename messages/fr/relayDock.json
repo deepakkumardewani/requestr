@@ -899,7 +899,7 @@
     "footer": {
       "title": "Ce que Relay peut voir",
       "attached": "Les éléments que vous joignez avec + ou @",
-      "index": "Les noms, ids et nombres de vos requêtes, collections, environnements et chaînes",
+      "index": "Les noms, ids et nombres de vos requêtes, collections, environnements et chaînes, et les noms de vos variables",
       "valuesOn": "Les valeurs des variables, car le partage des valeurs est activé",
       "valuesOff": "Les valeurs des variables, seulement si vous activez le partage des valeurs",
       "secrets": "Les valeurs secrètes, jamais",

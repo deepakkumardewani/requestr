@@ -25,6 +25,8 @@ export function confirmRiskFor(
   const { baseUrl, headers } = (input ?? {}) as RiskInput;
   switch (toolName) {
     case "set_request_scripts":
+    // Escalates only for a script write on an unsaved HTTP tab.
+    case "update_tab_request":
       return { kind: "script", subject: preview.targets[0] };
     case "update_proxy_settings":
       return { kind: "tlsOff" };

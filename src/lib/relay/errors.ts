@@ -202,6 +202,10 @@ export function toUserFacingToolError(
   return TOOL_NAME_SHAPE_PATTERN.test(text) ? undefined : text;
 }
 
+/** Result recorded for a call the SDK rejected before it ran: malformed arguments or an unknown tool. */
+export const TOOL_INVALID_CALL_ERROR =
+  "the call was malformed (invalid arguments or an unknown tool), so nothing ran";
+
 /** Result recorded for a call that never returned: nothing is known about what it did (HH-L03). */
 export const TOOL_INTERRUPTED_ERROR =
   "interrupted before it finished; the outcome is unknown";

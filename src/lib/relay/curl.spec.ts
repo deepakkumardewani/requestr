@@ -290,6 +290,16 @@ describe("buildCurl", () => {
     );
   });
 
+  it("omits the auth tab when an enabled header row sets the same header (A1)", () => {
+    const out = buildCurl({
+      ...base,
+      headers: [kv("authorization", "{{TOKEN}}")],
+      auth: { type: "bearer", token: "tok-live-123456" },
+    });
+    expect(out.match(/authorization/gi)).toHaveLength(1);
+    expect(out).not.toContain("Bearer");
+  });
+
   it("renders every auth type without its secret", () => {
     expect(buildCurl({ ...base, auth: { type: "bearer", token: "tok-live-123456" } })).toBe(
       `curl -X GET 'https://a.test/x' -H 'Authorization: Bearer ${REDACTED}'`,

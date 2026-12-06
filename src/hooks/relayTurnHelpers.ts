@@ -3,7 +3,6 @@ import {
   type UIMessage,
 } from "ai";
 import { KEPT_CHANGE_IDS_KEY } from "@/lib/relay/changeGroups";
-import { RELAY_MAX_STEPS } from "@/lib/relay/constants";
 import {
   type MappedRelayError,
   parseRelayErrorMessage,
@@ -68,10 +67,13 @@ export function countStepsSinceLastUser(messages: UIMessage[]): number {
 }
 
 /** True once the step cap, not the model, ended the turn (CONV-06). */
-export function hitStepCap(messages: UIMessage[]): boolean {
+export function hitStepCap(
+  messages: UIMessage[],
+  maxSteps: number = useRelayStore.getState().maxSteps,
+): boolean {
   return (
     lastAssistantMessageIsCompleteWithToolCalls({ messages }) &&
-    countStepsSinceLastUser(messages) >= RELAY_MAX_STEPS
+    countStepsSinceLastUser(messages) >= maxSteps
   );
 }
 
@@ -88,7 +90,7 @@ export function shouldContinueToolLoop({
   if (useRelayTurnStore.getState().phase === "stopped") return false;
   return (
     lastAssistantMessageIsCompleteWithToolCalls({ messages }) &&
-    countStepsSinceLastUser(messages) < RELAY_MAX_STEPS
+    countStepsSinceLastUser(messages) < useRelayStore.getState().maxSteps
   );
 }
 

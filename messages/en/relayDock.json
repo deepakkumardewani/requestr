@@ -899,7 +899,7 @@
     "footer": {
       "title": "What Relay can see",
       "attached": "Items you attach with + or @",
-      "index": "The names, ids and counts of your requests, collections, environments and chains",
+      "index": "The names, ids and counts of your requests, collections, environments and chains, and your variable names",
       "valuesOn": "Variable values, because Share variable values is on",
       "valuesOff": "Variable values, only when you turn on Share variable values",
       "secrets": "Secret values, never",

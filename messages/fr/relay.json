@@ -3,6 +3,7 @@
   "toggleLabel": "Relay",
   "toggleTooltip": "Basculer Relay",
   "openInRelay": "Ouvrir dans Relay",
+  "buildWithRelay": "Créer avec Relay",
   "settings": {
     "title": "Relay",
     "description": "Votre assistant pour les requêtes, collections et environnements.",
@@ -13,6 +14,10 @@
     "shareValues": {
       "label": "Partager les valeurs des variables avec Relay",
       "description": "Permettre à Relay de voir les valeurs des variables non secrètes. Désactivé par défaut."
+    },
+    "maxSteps": {
+      "label": "Étapes d'outils max. par tour",
+      "description": "Nombre d'étapes d'outils que Relay peut enchaîner avant de s'arrêter et de vous demander de continuer. De {min} à {max}, {default} par défaut."
     },
     "clearHistory": {
       "label": "Effacer tout l'historique Relay",

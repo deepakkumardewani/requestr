@@ -243,28 +243,6 @@ describe("POST /api/ai", () => {
       expect(typeof data.content).toBe("string");
     });
 
-    it("build-request returns structured object", async () => {
-      mockGenerateText.mockResolvedValueOnce({
-        output: {
-          method: "GET",
-          url: "https://api.example.com/users",
-          headers: [],
-          params: [{ key: "page", value: "1" }],
-          bodyType: "none",
-        },
-      } as any);
-
-      const res = await POST(
-        makeRequest({
-          action: "build-request",
-          payload: { description: "get users page 1" },
-        }),
-      );
-      expect(res.status).toBe(200);
-      const data = (await res.json()) as { method: string };
-      expect(data.method).toBeDefined();
-    });
-
     it("suggest-jsonpath returns { expression }", async () => {
       mockGenerateText.mockResolvedValueOnce({ text: "$.data[0].email" } as any);
 

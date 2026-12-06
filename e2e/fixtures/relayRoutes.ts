@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { type Page, type Request, type Route, test } from "@playwright/test";
 import { CAPABILITY_CATEGORY_BY_TOOL } from "../../src/lib/relay/capabilities";
-import { RELAY_MAX_STEPS } from "../../src/lib/relay/constants";
+import { RELAY_DEFAULT_MAX_STEPS } from "../../src/lib/relay/constants";
 import {
   CORE_TOPIC,
   type RelayToolName,
@@ -371,7 +371,7 @@ function scriptBody(
       // Empty steps never reach the client: the SDK only publishes the
       // assistant message on a content chunk, so each step carries a tool call.
       return stepsChunks(
-        Array.from({ length: script.steps ?? RELAY_MAX_STEPS }, () => ({
+        Array.from({ length: script.steps ?? RELAY_DEFAULT_MAX_STEPS }, () => ({
           ...STEP_CAP_FILLER,
         })),
       );

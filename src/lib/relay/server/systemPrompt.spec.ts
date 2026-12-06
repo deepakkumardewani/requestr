@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { CAPABILITY_CATEGORIES } from "../capabilities";
 import { RELAY_PERMISSION_MODES } from "../permission";
+import { ENV_SCRIPT_API, POST_SCRIPT_API, PRE_SCRIPT_API } from "../prompts";
+import { EXTRACT_AUTH_PRECEDENCE, RELAY_TOOL_SCHEMAS } from "../tools/schemas";
 import { getRegisteredToolNames } from "../tools/testUtils";
-import { buildSystemPrompt, CONTEXT_CLOSE, CONTEXT_OPEN } from "./systemPrompt";
+import {
+  buildSystemPrompt,
+  CONTEXT_CLOSE,
+  CONTEXT_OPEN,
+  EXISTING_SETUP_RULES,
+} from "./systemPrompt";
 
 const BANNED = /deepseek|openai|anthropic|claude|gpt/i;
 
@@ -53,8 +60,86 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toMatch(/Chains are standalone; never create a collection just to hold a chain/);
   });
 
+  it("states the extract-vs-auth precedence the chain runner enforces (scenario e)", () => {
+    expect(prompt).toContain(EXTRACT_AUTH_PRECEDENCE);
+    expect(prompt).toMatch(/post-response script on the login request/);
+    for (const tool of ["add_chain_node", "update_chain_node"] as const) {
+      expect(RELAY_TOOL_SCHEMAS[tool].description).toContain(EXTRACT_AUTH_PRECEDENCE);
+    }
+  });
+
+  it("resolves a named item without asking for an attachment", () => {
+    expect(prompt).toMatch(/An item the user names[^\n]*find it by name with a read tool/);
+  });
+
+  it("reports only what tool results or the snapshot show", () => {
+    expect(prompt).toMatch(
+      /never say something already existed[^\n]*unless a tool result or the snapshot says so/,
+    );
+  });
+
+  it("checks existing variables, auth, headers and scripts before proposing setup (A3)", () => {
+    expect(prompt).toContain(EXISTING_SETUP_RULES);
+    expect(EXISTING_SETUP_RULES).toMatch(/variable names/);
+    expect(EXISTING_SETUP_RULES).toMatch(/auth, headers and scripts/);
+    expect(EXISTING_SETUP_RULES).toMatch(/reuse it[^\n]*instead of telling the user to add it/);
+  });
+
+  it("writes an existing base URL variable instead of its literal value", () => {
+    expect(EXISTING_SETUP_RULES).toMatch(
+      /Before you write a literal URL[^\n]*write \{\{VAR\}\}\/path, also when you rewrite an imported or existing URL/,
+    );
+  });
+
+  it("claims a send or run only when a tool result shows it went out", () => {
+    expect(prompt).toMatch(
+      /Say you sent a request or ran a chain only when a send or run result[^\n]*otherwise say it was not sent/,
+    );
+  });
+
+  it("lists the whole rq script API so no method is guessed", () => {
+    for (const api of [PRE_SCRIPT_API, POST_SCRIPT_API, ENV_SCRIPT_API]) {
+      expect(prompt).toContain(api);
+    }
+    expect(prompt).toContain("there is no rq.request.setHeader");
+  });
+
+  it("names only read tools that exist in its existing-setup rule", () => {
+    const registered = getRegisteredToolNames();
+    for (const tool of [
+      "list_environments",
+      "get_environment",
+      "get_request",
+      "get_tab_request",
+      "get_app_settings",
+    ]) {
+      expect(EXISTING_SETUP_RULES).toContain(tool);
+      expect(registered).toContain(tool);
+    }
+  });
+
   it("forbids writing literal secrets", () => {
     expect(prompt).toMatch(/Never write a literal secret/);
+  });
+
+  it("documents the existing secret rules for scripts and environments", () => {
+    expect(prompt).toContain('in a script read it with rq.environment.get("API_TOKEN")');
+    expect(prompt).toMatch(/A script or auth holding a literal secret is refused/);
+    expect(prompt).toMatch(/secret variables are created empty for the user to fill in/);
+  });
+
+  it("says saved scripts run on every send, write to the active env and are shown on the card", () => {
+    expect(prompt).toMatch(/Request scripts:/);
+    expect(prompt).toMatch(/run on every send: the user's Send button, your sends and chain runs/);
+    expect(prompt).toMatch(/only two globals, rq and console/);
+    expect(prompt).toMatch(/rq\.environment\.set writes to the active environment/);
+    expect(prompt).toMatch(/variable names it wrote \(never the values\)/);
+    expect(prompt).toMatch(/send card that asks for approval shows them/);
+  });
+
+  it("gives the model no Postman-style script globals to guess", () => {
+    // rq.response.json() is the real API; only a bare response.json is a guess.
+    expect(prompt).not.toMatch(/\bpm\.|\bres\.|(?<!rq\.)\bresponse\.json|\brequestly\./);
   });
 
   it("tells the model to call delete and run tools directly", () => {

@@ -2,7 +2,7 @@ import type { UIMessage } from "ai";
 import { afterEach, describe, expect, it } from "vitest";
 import { useRelayPermissionStore } from "@/stores/useRelayPermissionStore";
 import { RELAY_DEFAULT_PERMISSION_MODE } from "./permission";
-import { RELAY_KEEP_TOOL_RESULTS, RELAY_MAX_STEPS } from "./constants";
+import { RELAY_KEEP_TOOL_RESULTS, RELAY_DEFAULT_MAX_STEPS } from "./constants";
 import {
   type AttachmentMeta,
   ATTACHMENT_DETAIL_CLOSE,
@@ -12,7 +12,11 @@ import {
   buildAttachmentMetadata,
   RELAY_ATTACHMENT_DETAIL_MAX_CHARS,
 } from "./attachments";
-import { buildChatPayload, buildRelayContext } from "./contextBuilder";
+import {
+  buildChatPayload,
+  buildRelayContext,
+  SNAPSHOT_VARIABLE_NAMES_MAX,
+} from "./contextBuilder";
 import { prepareOutgoingMessages } from "./outgoingMessages";
 import { buildRedactContext } from "./redact";
 import {
@@ -112,6 +116,30 @@ describe("buildRelayContext", () => {
     for (const secret of [JWT_SECRET, ENV_SECRET_VALUE, SESSION_COOKIE, BASIC_CREDENTIALS]) {
       expect(text).not.toContain(secret);
     }
+  });
+
+  it("lists each environment's variable names but never their values (A3)", () => {
+    const { store, redact } = seeded();
+    const context = buildRelayContext({ store, redact });
+    expect(context.workspace.environments).toEqual([
+      expect.objectContaining({ id: "e1", variableNames: ["host", "apiKey"] }),
+    ]);
+    const text = JSON.stringify(context);
+    for (const value of ["api.test", ENV_SECRET_VALUE]) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it("caps the variable names per environment", () => {
+    const variables = Array.from({ length: SNAPSHOT_VARIABLE_NAMES_MAX + 5 }, (_, i) => ({
+      ...env.variables[0],
+      id: `v${i}`,
+      key: `VAR_${i}`,
+    }));
+    const { store, redact } = seeded({ environments: [{ ...env, variables }] });
+    const [summary] = buildRelayContext({ store, redact }).workspace.environments;
+    expect(summary.variableNames).toHaveLength(SNAPSHOT_VARIABLE_NAMES_MAX);
+    expect(summary.variableCount).toBe(SNAPSHOT_VARIABLE_NAMES_MAX + 5);
   });
 });
 
@@ -426,7 +454,7 @@ describe("older tool results in the payload (HH-M26)", () => {
     const { store, redact } = seeded();
     const messages = [
       message("u1", "user", "build it"),
-      ...Array.from({ length: RELAY_MAX_STEPS }, (_, i) => step(i + 1)),
+      ...Array.from({ length: RELAY_DEFAULT_MAX_STEPS }, (_, i) => step(i + 1)),
     ];
     const rawBytes = Buffer.byteLength(JSON.stringify({ messages }));
     expect(rawBytes).toBeGreaterThan(RELAY_MAX_BODY_BYTES);
@@ -436,7 +464,7 @@ describe("older tool results in the payload (HH-M26)", () => {
     expect(sentBytes).toBeLessThan(RELAY_MAX_BODY_BYTES);
 
     const outputs = payload.messages.slice(1).map((m) => (m.parts[1] as { output: { stubbed?: boolean } }).output);
-    expect(outputs.filter((o) => o.stubbed)).toHaveLength(RELAY_MAX_STEPS - RELAY_KEEP_TOOL_RESULTS);
+    expect(outputs.filter((o) => o.stubbed)).toHaveLength(RELAY_DEFAULT_MAX_STEPS - RELAY_KEEP_TOOL_RESULTS);
     expect(outputs.slice(-RELAY_KEEP_TOOL_RESULTS).some((o) => o.stubbed)).toBe(false);
   });
 

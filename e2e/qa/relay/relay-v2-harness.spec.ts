@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { IDB_STORE_NAMES } from "../../../src/lib/idbSchema";
-import { RELAY_MAX_STEPS } from "../../../src/lib/relay/constants";
+import { RELAY_DEFAULT_MAX_STEPS } from "../../../src/lib/relay/constants";
 import { expect, test } from "../../fixtures/qa";
 import {
   expandWorkedGroups,
@@ -30,7 +30,7 @@ import {
 const WORKSPACE_PATH = "/app";
 const STT_PATH = "/api/relay/stt";
 const STT_STATUS_PATH = "/api/relay/stt/status";
-const STEP_CAP = RELAY_MAX_STEPS;
+const STEP_CAP = RELAY_DEFAULT_MAX_STEPS;
 const SCRIPT_METADATA = { harness: "metadata-roundtrip" };
 const EXPORT_FILENAME = "harness-export.json";
 const EXPORT_PAYLOAD = { harness: true, rows: [1, 2, 3] };

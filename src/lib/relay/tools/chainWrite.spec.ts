@@ -917,3 +917,37 @@ describe("branch coverage: descriptions, defaults and refusals", () => {
     expect(blocks[1]).toMatchObject({ delayMs: 100 });
   });
 });
+
+describe("chain reads use the add_chain_node vocabulary", () => {
+  const blocks = [
+    {
+      id: "x1",
+      type: "display",
+      sourceJsonPath: "$.accessToken",
+      targetField: "header",
+      targetKey: "Authorization",
+    },
+    { id: "v1", type: "validate", schema: "{}", sourceJsonPath: "$" },
+  ] as never;
+
+  it("[success] get_chain reports display and validate blocks as extract and assertion", async () => {
+    const { run, data } = setup(baseChain({ blocks }));
+    const nodes = data(await run("get_chain", { chainId: "ch1" })).nodes as {
+      id: string;
+      type: string;
+    }[];
+    expect(nodes.filter((node) => node.id === "x1" || node.id === "v1")).toEqual([
+      expect.objectContaining({ id: "x1", type: "extract", targetKey: "Authorization" }),
+      expect.objectContaining({ id: "v1", type: "assertion" }),
+    ]);
+  });
+
+  it("[success] get_chain_run names an extract node extract, not display", async () => {
+    const { run, data, state } = setup(baseChain({ blocks }));
+    state.chainRunState = { ch1: { x1: { state: "passed", extractedValues: {} } } };
+    const result = data(await run("get_chain_run", { chainId: "ch1" })) as {
+      nodes: { name: string }[];
+    };
+    expect(result.nodes.map((node) => node.name)).toEqual(["extract"]);
+  });
+});
