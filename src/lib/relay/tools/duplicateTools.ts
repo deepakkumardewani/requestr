@@ -1,9 +1,9 @@
 import { generateId } from "@/lib/utils";
 import { copyChain } from "@/stores/useChainStore";
+import { copyEnvironment } from "@/stores/useEnvironmentsStore";
 import type {
   CollectionFolderModel,
   CollectionModel,
-  EnvironmentModel,
   RequestModel,
 } from "@/types";
 import type { Chain } from "@/types/chain";
@@ -133,23 +133,6 @@ const duplicateChain: ToolImpl<"duplicate_chain"> = {
     );
   },
 };
-
-/** A secret value stays with its source; the copy asks the user to fill it in. */
-function copyEnvironment(source: EnvironmentModel): EnvironmentModel {
-  const now = Date.now();
-  return {
-    ...source,
-    id: generateId(),
-    name: copyName(source.name),
-    variables: source.variables.map((variable) => ({
-      ...variable,
-      id: generateId(),
-      ...(variable.isSecret ? { initialValue: "", currentValue: "" } : {}),
-    })),
-    createdAt: now,
-    updatedAt: now,
-  };
-}
 
 const duplicateEnvironment: ToolImpl<"duplicate_environment"> = {
   name: "duplicate_environment",

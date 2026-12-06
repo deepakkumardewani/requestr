@@ -117,4 +117,38 @@ describe("EnvManagerDialog", () => {
       );
     });
   });
+
+  function seedHeaderEnv() {
+    useEnvironmentsStore.setState({
+      environments: [
+        { id: "e-f", name: "Focus", variables: [], createdAt: 1, updatedAt: 1 },
+      ],
+      activeEnvId: "e-f",
+    });
+    useUIStore.setState({ envManagerOpen: true });
+    render(<EnvManagerDialog />);
+  }
+
+  it("focuses the name input when the pencil starts a rename", async () => {
+    const user = userEvent.setup();
+    seedHeaderEnv();
+
+    await user.click(screen.getByTestId("env-name-display"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("env-name-input")).toHaveFocus();
+    });
+  });
+
+  it("focuses the name input after Rename from the header menu", async () => {
+    const user = userEvent.setup();
+    seedHeaderEnv();
+
+    await user.click(screen.getByTestId("env-header-more-btn"));
+    await user.click(await screen.findByTestId("env-item-rename-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("env-name-input")).toHaveFocus();
+    });
+  });
 });

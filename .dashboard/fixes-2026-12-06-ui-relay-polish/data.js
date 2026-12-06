@@ -1,7 +1,7 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T15:39:33.161Z",
+ "generatedAt": "2026-12-06T17:50:01.397Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
@@ -32,78 +32,56 @@ window.DASHBOARD = {
    "building": 0,
    "failed": 0,
    "waiting": 0,
-   "passed": 0,
-   "queued": 1,
+   "passed": 1,
+   "queued": 0,
    "todo": 0
   }
  },
- "costUsd": 39.8335,
- "elapsedMs": 68697635,
+ "costUsd": 53.7489,
+ "elapsedMs": 76116808,
  "costByRole": {
+  "reviewer-code": 2.1764,
+  "ui-builder": 6.5913,
+  "reviewer-security": 1.132,
+  "reviewer-ux": 1.5841,
+  "design-qa": 13.8994,
+  "phase-verifier": 7.3006,
+  "unit": 0.8159,
+  "verifier": 15.6436,
   "scout": 1.143,
   "issue-writer": 0.4823,
-  "ui-builder": 4.2563,
   "builder": 2.5929,
-  "unit": 0.639,
-  "reviewer-ux": 1.2081,
-  "reviewer-security": 0.461,
-  "design-qa": 10.8194,
-  "reviewer-code": 1.6562,
   "unit-test-engineer": 0.1277,
-  "verifier": 9.9201,
-  "phase-verifier": 6.2678,
   "e2e": 0.2595
  },
  "current": {
-  "batch": "B4",
+  "batch": "B5",
   "issues": [
-   "F9",
-   "F10",
-   "F11"
+   "F12"
   ],
   "stage": "",
   "headline": null,
   "headlineSince": null,
-  "since": "2026-12-06T10:11:45.828Z",
+  "since": "2026-12-06T15:41:44.630Z",
   "tasks": [
    {
-    "id": "F9.1",
-    "status": "done",
+    "id": "F12.1",
+    "status": "passed",
     "since": null
    },
    {
-    "id": "F9.2",
-    "status": "done",
+    "id": "F12.2",
+    "status": "passed",
     "since": null
    },
    {
-    "id": "F9.3",
-    "status": "done",
+    "id": "F12.3",
+    "status": "passed",
     "since": null
    },
    {
-    "id": "F10.1",
-    "status": "done",
-    "since": null
-   },
-   {
-    "id": "F10.2",
-    "status": "done",
-    "since": null
-   },
-   {
-    "id": "F10.3",
-    "status": "done",
-    "since": null
-   },
-   {
-    "id": "F11.1",
-    "status": "done",
-    "since": null
-   },
-   {
-    "id": "F11.2",
-    "status": "done",
+    "id": "F12.4",
+    "status": "passed",
     "since": null
    }
   ]
@@ -217,15 +195,26 @@ window.DASHBOARD = {
     "F10",
     "F11"
    ],
-   "status": "active",
-   "stage": "",
-   "headline": null,
-   "headlineSince": null,
-   "commit": null,
+   "status": "committed",
+   "stage": null,
+   "commit": {
+    "sha": "58c01e7be6cd1bbdec7b6636bac42bfe8d27c52c",
+    "short": "58c01e7",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(relay): open what relay runs, fold bulk change cards, color env vars (F9, F10, F11)",
+    "at": "2026-12-06T15:39:55.978Z",
+    "issues": [
+     "F9",
+     "F10",
+     "F11"
+    ],
+    "batch": "B4"
+   },
    "costUsd": 12.4808,
    "elapsedMs": null,
    "startedAt": "2026-12-06T10:11:45.828Z",
-   "endedAt": null,
+   "endedAt": "2026-12-06T15:39:55.978Z",
    "summary": {
     "parts": [],
     "whole": false,
@@ -238,17 +227,19 @@ window.DASHBOARD = {
    "issues": [
     "F12"
    ],
-   "status": "queued",
-   "stage": null,
+   "status": "active",
+   "stage": "",
+   "headline": null,
+   "headlineSince": null,
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null,
-   "startedAt": null,
+   "costUsd": 13.9153,
+   "elapsedMs": 24903897,
+   "startedAt": "2026-12-06T15:41:44.630Z",
    "endedAt": null,
    "summary": {
     "parts": [],
     "whole": false,
-    "verified": 0,
+    "verified": 4,
     "total": 4
    }
   }
@@ -2461,7 +2452,20 @@ window.DASHBOARD = {
     }
    ],
    "designQa": null,
-   "commit": null,
+   "commit": {
+    "sha": "58c01e7be6cd1bbdec7b6636bac42bfe8d27c52c",
+    "short": "58c01e7",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(relay): open what relay runs, fold bulk change cards, color env vars (F9, F10, F11)",
+    "at": "2026-12-06T15:39:55.978Z",
+    "issues": [
+     "F9",
+     "F10",
+     "F11"
+    ],
+    "batch": "B4"
+   },
    "costUsd": 3.2824,
    "elapsedMs": null,
    "summary": {
@@ -2723,7 +2727,20 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r1-20261206-162906.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "58c01e7be6cd1bbdec7b6636bac42bfe8d27c52c",
+    "short": "58c01e7",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(relay): open what relay runs, fold bulk change cards, color env vars (F9, F10, F11)",
+    "at": "2026-12-06T15:39:55.978Z",
+    "issues": [
+     "F9",
+     "F10",
+     "F11"
+    ],
+    "batch": "B4"
+   },
    "costUsd": 3.3384,
    "elapsedMs": null,
    "summary": {
@@ -2981,7 +2998,20 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-164455.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "58c01e7be6cd1bbdec7b6636bac42bfe8d27c52c",
+    "short": "58c01e7",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(relay): open what relay runs, fold bulk change cards, color env vars (F9, F10, F11)",
+    "at": "2026-12-06T15:39:55.978Z",
+    "issues": [
+     "F9",
+     "F10",
+     "F11"
+    ],
+    "batch": "B4"
+   },
    "costUsd": 5.86,
    "elapsedMs": null,
    "summary": {
@@ -3000,7 +3030,7 @@ window.DASHBOARD = {
    "area": "env-manager",
    "round": 1,
    "batch": "B5",
-   "status": "queued",
+   "status": "passed",
    "needsYou": false,
    "decisions": [
     {
@@ -3040,10 +3070,10 @@ window.DASHBOARD = {
      "id": "F12.1",
      "title": "Fix modal and table overflow and the action row",
      "kind": "implementation",
-     "status": "todo",
+     "status": "passed",
      "since": null,
-     "attempts": 0,
-     "model": "sonnet",
+     "attempts": 3,
+     "model": null,
      "agent": "ui-builder",
      "risk": "low",
      "surfaces": [
@@ -3057,15 +3087,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "At the default modal size there is no horizontal clipping; the Key column and info box are fully visible",
-       "done": false
+       "done": true
       },
       {
        "text": "Import and Add buttons are inside the pane; 375px viewport is usable",
-       "done": false
+       "done": true
       },
       {
        "text": "Long values truncate instead of stretching the row",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -3076,35 +3106,81 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a6.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a6.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B5-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "1440 light+dark: dialog 272-1168, 5 header cells within 489-1151, table scrollWidth 662 = clientWidth 662, Add Variable 488-816 and Import .env 824-1152 inside the pane, doc scrollWidth 1440, long BASE_URL truncates (scrollWidth 835 > clientWidth 163, text-overflow ellipsis), rows 37px; 375 light+dark (reached by resizing with the dialog open, since the app shows the md:hidden mobile notice below ",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F12/F12.1-1.png",
+       "caption": "Manage environments, 1440 dark: table fits pane, Import and Add inside",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-2.png",
+       "caption": "Manage environments, 375 dark: stacked list, table scrolls inside its frame",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-3.png",
+       "caption": "Env manager 375px light: Variable, Current, Secret and Delete all reachable, selected env Preview scrolled into view",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-4.png",
+       "caption": "Env manager 375px dark: no clipping, Secret and Delete visible, selected env in view",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-5.png",
+       "caption": "Env manager 1440px dark: three-column table with Initial and Current values",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-6.png",
+       "caption": "Env manager 1440px light: Secret checkbox visible",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-7.png",
+       "caption": "TRUE LIGHT: env manager 375px light, all columns incl. Secret and Delete reachable, Preview scrolled into view",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-8.png",
+       "caption": "TRUE LIGHT: env manager 1440px light, Secret checkbox visible (replaces earlier mislabelled light shots)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.1-9.png",
+       "caption": "TRUE LIGHT: env manager 375px light, Variable/Current/Secret/Delete reachable, Preview scrolled into view",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 4.3064,
+     "elapsedMs": 7419172
     },
     {
      "id": "F12.2",
      "title": "Consistent secret column and reveal control",
      "kind": "implementation",
-     "status": "todo",
+     "status": "passed",
      "since": null,
-     "attempts": 0,
-     "model": "sonnet",
+     "attempts": 2,
+     "model": null,
      "agent": "ui-builder",
      "risk": "low",
      "surfaces": [
@@ -3117,15 +3193,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Toggling Secret does not shift the checkbox or neighbouring cells",
-       "done": false
+       "done": true
       },
       {
        "text": "The eye has an accessible name, pressed state and focus ring",
-       "done": false
+       "done": true
       },
       {
        "text": "No hardcoded English remains in the component; fr/ja keys exist",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -3136,35 +3212,61 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a6.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a6.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B5-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "tick/untick Secret on ORG_ID at 1440 light+dark: checkbox x1039, Delete x1115, Current Value x848, row height 37 identical before, ticked and unticked; eye appears at x1067 only when ticked; eye aria-label \"Show secret value\", aria-pressed \"false\", computed transition-property none / 0s and the 2px focus ring is present right after keyboard Tab focus with 0 running animations (ring appears instant",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F12/F12.2-1.png",
+       "caption": "Secret column, 1440 light: checkbox and eye slots fixed",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.2-2.png",
+       "caption": "Secret unticked, 1440 dark: checkbox and delete in place, eye slot empty",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.2-3.png",
+       "caption": "Secret ticked, 1440 dark: eye fills the reserved slot, checkbox and delete unmoved",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.2-4.png",
+       "caption": "1440 light: unticked Secret checkboxes now have a visible border",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.2-5.png",
+       "caption": "1440 dark: Secret column unchanged",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 3.2612,
+     "elapsedMs": 7419173
     },
     {
      "id": "F12.3",
      "title": "Per-environment actions: Rename, Duplicate, Export, Set active, Delete",
      "kind": "implementation",
-     "status": "todo",
+     "status": "passed",
      "since": null,
-     "attempts": 0,
-     "model": "sonnet",
+     "attempts": 3,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -3185,15 +3287,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "The menu offers Rename, Duplicate, Export, Set active and Delete, each working",
-       "done": false
+       "done": true
       },
       {
        "text": "Duplicate creates \"<name> copy\" with new ids and keeps the secret flags",
-       "done": false
+       "done": true
       },
       {
        "text": "Export masks secret values by default and includes them only with the checkbox",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -3204,49 +3306,125 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-code-sonnet-a6.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-ux-sonnet-a6.md"
       },
       {
        "kind": "security",
        "model": "opus",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/fixes-2026-12-06-ui-relay-polish-review-security-opus-a6.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B5-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "header \"...\" menu > Export at 1440 light+dark: checkbox unticked on open and again on reopen, hint \"Off by default. Secret values are masked in the file.\"; download staging-eu-west-1.env.json masks STRIPE_SECRET_KEY and WEBHOOK_SIGNING_SECRET as \"••••••\"; ticked: hint becomes \"2 secret values will be saved in plain text\" in destructive colour, row border destructive/50 and bg destructive/5, downlo",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F12/F12.3-1.png",
+       "caption": "Per-env menu, 1440 dark: Rename, Duplicate, Export, Active, Delete",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-2.png",
+       "caption": "Export dialog with include-secrets opt-in, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-3.png",
+       "caption": "Export dialog, include secrets unticked by default; masked.json has API_KEY values ••••••",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-4.png",
+       "caption": "Duplicate of Staging selected as \"Staging copy\" with Secret flag kept on API_KEY",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-5.png",
+       "caption": "Export from header menu, 1440 dark: \"Include secret values\" unticked by default; downloaded masked.json shows API_KEY as ••••••",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-6.png",
+       "caption": "Header Rename, 1440 dark: name input focused and selected, typing replaces name",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-7.png",
+       "caption": "Header \"...\" menu Rename, 1440 dark: name input focused with \"Staging\" fully selected, typing replaces it",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-8.png",
+       "caption": "Pencil rename, 1440 dark: clicking the env name focuses the input with \"Prod\" selected",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-9.png",
+       "caption": "Export dialog, secrets ticked: plaintext warning and red-tinted row, 375px dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-10.png",
+       "caption": "Export dialog, secrets ticked: plaintext warning, 375px light",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-11.png",
+       "caption": "Export dialog default: masked hint, 375px light",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-12.png",
+       "caption": "TRUE LIGHT: export dialog default masked hint, 375px light",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-13.png",
+       "caption": "TRUE LIGHT: export dialog secrets ticked, plaintext warning and tinted row, 375px light",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-14.png",
+       "caption": "Light 375px: export dialog default, masked hint (supersedes F12.3-11/12)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F12/F12.3-15.png",
+       "caption": "Light 375px: secrets ticked, plaintext warning with tinted row (supersedes F12.3-10/13)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 5.0448,
+     "elapsedMs": 7419173
     },
     {
      "id": "F12.4",
      "title": "Unit: duplicateEnv and export serializer",
      "kind": "unit",
-     "status": "todo",
+     "status": "passed",
      "since": null,
-     "attempts": 0,
-     "model": "sonnet",
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
-     "risk": "low",
+     "risk": "medium",
      "surfaces": [],
      "files": [],
      "acceptance": [
       {
        "text": "Duplicate yields new ids and a name suffix; export masks secrets by default and includes them when opted in",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -3255,24 +3433,29 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B5-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "bun run test src/lib/environmentExport.spec.ts 13/13 pass (mask default, empty secret stays empty, non-secret untouched, opt-in real values, no ids, filename mapping, download+cleanup); duplicateEnv 3 tests in useEnvironmentsStore.spec.ts (new ids, \" copy\" suffix, flags kept, unknown id null); environmentExport.ts 100% stmts 17/17, branches 10/10, funcs 5/5, lines 16/16 (skipFull=false run), useEn",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "costUsd": 1.3029,
+     "elapsedMs": 2646379
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "PASS",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-F12.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null,
+   "costUsd": 13.9153,
+   "elapsedMs": 24903897,
    "summary": {
     "parts": [],
     "whole": false,
-    "verified": 0,
+    "verified": 4,
     "total": 4
    }
   }
@@ -3280,6 +3463,20 @@ window.DASHBOARD = {
  "questions": [],
  "stuck": [],
  "commits": [
+  {
+   "sha": "58c01e7be6cd1bbdec7b6636bac42bfe8d27c52c",
+   "short": "58c01e7",
+   "branch": "feature/ai-agent",
+   "pushed": "yes",
+   "subject": "fix(relay): open what relay runs, fold bulk change cards, color env vars (F9, F10, F11)",
+   "at": "2026-12-06T15:39:55.978Z",
+   "issues": [
+    "F9",
+    "F10",
+    "F11"
+   ],
+   "batch": "B4"
+  },
   {
    "sha": "b1f5d973b9e48abcd50b309ed19e3aa2597711fd",
    "short": "b1f5d97",
@@ -3323,6 +3520,48 @@ window.DASHBOARD = {
   }
  ],
  "advisories": [
+  {
+   "at": "2026-12-06T17:44:40.062Z",
+   "task": "F12.1",
+   "text": "Compact env list does not re-scroll the selected env into view after a 1440->375 resize (only reachable via resize; <768 is gated)",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:56:50.361Z",
+   "task": "F12.3",
+   "text": "Escape with the header env menu open closed the whole Manage Environments dialog in an agent-browser session; not reproduced in Playwright",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:56:50.265Z",
+   "task": "F12.3",
+   "text": "Duplicate keeps secret flags but blanks secret values; confirm with the user",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:42:43.265Z",
+   "task": "F12.3",
+   "text": "Escape inside the header rename input closes the whole manager dialog (pre-existing behaviour)",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:42:43.145Z",
+   "task": "F12.4",
+   "text": "duplicateEnv tests live in useEnvironmentsStore.spec.ts outside the Spec file; engineer report says 14 tests, vitest counts 13",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:42:43.040Z",
+   "task": "F12.2",
+   "text": "Files lists EnvVariableTable.spec.tsx (edit) but it is untouched; no spec asserts the fixed eye slot or aria-pressed",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T16:42:42.903Z",
+   "task": "F12.3",
+   "text": "Duplicate keeps secret flags but blanks secret values (copy API_KEY initial/current empty); Decision only says flags are kept, so confirm with the user",
+   "category": null
+  },
   {
    "at": "2026-12-06T15:39:25.267Z",
    "task": "F11.2",
@@ -3458,482 +3697,488 @@ window.DASHBOARD = {
  ],
  "activity": [
   {
-   "at": "2026-12-06T15:39:28.875Z",
-   "type": "deliverable",
+   "at": "2026-12-06T17:50:01.344Z",
+   "type": "reviewer_verdict",
    "tasks": [
-    "F9.1",
-    "F9.2",
-    "F9.3",
-    "F10.1",
-    "F10.2",
-    "F10.3",
-    "F11.1",
-    "F11.2"
-   ],
-   "text": "B4: Relay opens what it runs; bulk change cards folded/capped; env var colouring"
-  },
-  {
-   "at": "2026-12-06T15:39:25.267Z",
-   "type": "advisory",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "Env var overlay clips at input border box, not content box: long URLs with {{var}} touch the border (no 10px padding gap)"
-  },
-  {
-   "at": "2026-12-06T15:39:25.164Z",
-   "type": "design_qa_waived",
-   "tasks": [
-    "F11.2"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T11:17:20.045Z",
+   "at": "2026-12-06T17:50:01.344Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F11.2"
+    "F12.2"
    ],
-   "text": "[design] · src/components/common/EnvAutocompleteInput.tsx:70-71,328 (URL bar, 1440, dark and light; B4-r2/url-long-highlight-scrolled.png vs B4-r2/url-long-plain-scrolled.png, B4-r2/light-hover-missing.png, B4-r2/light-long-scrolled.png) · The overlay is `absolute inset-0 overflow-hidden` with the input's padding applied as overlay padding. So it clips at the input's border box (measured: x 419.8–"
+   "text": ""
   },
   {
-   "at": "2026-12-06T11:12:00.931Z",
+   "at": "2026-12-06T17:50:01.343Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:45:34.026Z",
    "type": "review_started",
    "tasks": [
-    "F11.2"
+    "F12.1",
+    "F12.2",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T11:11:58.442Z",
+   "at": "2026-12-06T17:45:31.636Z",
    "type": "verify_passed",
    "tasks": [
-    "F11.2"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T11:11:34.990Z",
+   "at": "2026-12-06T17:45:31.636Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:45:31.635Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:44:40.062Z",
    "type": "advisory",
    "tasks": [
-    "F11.2"
+    "F12.1"
    ],
-   "text": "EnvAutocompleteInput.tsx:328 overlay clips at the input border box (inset-0), so a scrolled URL paints text into the left/right padding (flush at x=420) where native input text clips at the content box; inset the clip by border+padding"
+   "text": "Compact env list does not re-scroll the selected env into view after a 1440->375 resize (only reachable via resize; <768 is gated)"
   },
   {
-   "at": "2026-12-06T11:02:17.597Z",
+   "at": "2026-12-06T17:40:32.173Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F11.2"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T11:02:14.488Z",
+   "at": "2026-12-06T17:40:32.173Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F11.2"
+    "F12.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T11:01:46.955Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T11:01:46.901Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T11:01:44.840Z",
-   "type": "task_built",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "tooltip closes on scroll/input/keydown/popup; dotted/wavy cue"
-  },
-  {
-   "at": "2026-12-06T11:01:35.094Z",
-   "type": "task_built",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "tooltip closes on scroll/input/keydown and while suggestions open; wavy/dotted cue for red/amber; 15 specs pass"
-  },
-  {
-   "at": "2026-12-06T10:59:57.102Z",
+   "at": "2026-12-06T17:40:32.173Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F10.2"
+    "F12.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:59:57.101Z",
+   "at": "2026-12-06T17:40:32.076Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F10.1"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:59:57.100Z",
+   "at": "2026-12-06T17:40:28.461Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F11.2"
+    "F12.3"
    ],
-   "text": "[design] · src/components/common/EnvAutocompleteInput.tsx:144,155-159,187-202 (URL bar, 1440, dark; B4/F11-dark-hover-before-typing.png → B4/F11-dark-typing-t150.png → B4/F11-dark-typing-tooltip.png) · The bug: `hoveredToken` only updates on mousemove. Reproduce it: hover the red `{{regon}}` (tooltip opens, x=465), leave the pointer still, then press End and type until the field scrolls. The toolt"
+   "text": ""
   },
   {
-   "at": "2026-12-06T10:50:48.562Z",
+   "at": "2026-12-06T17:40:28.461Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:40:28.460Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:39:49.771Z",
    "type": "review_started",
    "tasks": [
-    "F10.1",
-    "F10.2",
-    "F11.2"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:50:44.836Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:39:49.691Z",
+   "type": "review_started",
    "tasks": [
-    "F9.3"
+    "F12.1",
+    "F12.2",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:50:15.844Z",
+   "at": "2026-12-06T17:39:49.609Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.1",
+    "F12.2",
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:39:46.346Z",
    "type": "preflight_passed",
    "tasks": [
-    "F9.3"
+    "F12.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:50:07.370Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F9.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:50:07.369Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:40:13.435Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F9.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:40:13.434Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:40:06.730Z",
-   "type": "verify_inconclusive",
-   "tasks": [
-    "F9.2"
-   ],
-   "text": "unparseable-report"
-  },
-  {
-   "at": "2026-12-06T10:40:06.729Z",
-   "type": "verify_inconclusive",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": "unparseable-report"
-  },
-  {
-   "at": "2026-12-06T10:39:56.323Z",
-   "type": "verify_inconclusive",
-   "tasks": [
-    "F9.2"
-   ],
-   "text": "unparseable-report"
-  },
-  {
-   "at": "2026-12-06T10:39:56.322Z",
-   "type": "verify_inconclusive",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": "unparseable-report"
-  },
-  {
-   "at": "2026-12-06T10:39:53.300Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F9.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:39:53.299Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:39:11.032Z",
+   "at": "2026-12-06T17:39:41.447Z",
    "type": "dirty_snapshot",
    "text": ""
   },
   {
-   "at": "2026-12-06T10:39:10.978Z",
+   "at": "2026-12-06T17:39:41.382Z",
    "type": "preflight_passed",
    "tasks": [
-    "F9.2"
+    "F12.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:39:10.978Z",
-   "type": "preflight_passed",
+   "at": "2026-12-06T17:38:49.718Z",
+   "type": "task_started",
    "tasks": [
-    "F9.1"
+    "F12.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:38:49.432Z",
+   "at": "2026-12-06T17:38:49.631Z",
+   "type": "build_started",
+   "tasks": [
+    "F12.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:38:47.486Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:38:47.427Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:38:47.427Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T17:38:27.021Z",
    "type": "task_built",
    "tasks": [
-    "F9.1",
-    "F9.2"
+    "F12.1"
    ],
-   "text": "Canvas mirrors outside (Relay) run via store; send_request navigates to /app; unit tests added"
+   "text": "375 table fits (Initial hidden <sm), env list max-h-44 + scrollIntoView, verified in browser"
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:33:18.824Z",
+   "type": "task_started",
    "tasks": [
-    "F11.2"
+    "F12.1",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:33:18.735Z",
+   "type": "build_started",
    "tasks": [
-    "F11.1"
+    "F12.1",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:33:13.875Z",
+   "type": "task_failed",
    "tasks": [
-    "F10.3"
+    "F12.1"
+   ],
+   "text": "design-qa 375 clipping not re-checked: agent-browser session requestly-B5 hung; no 375/1440 proofs recorded"
+  },
+  {
+   "at": "2026-12-06T17:11:49.970Z",
+   "type": "task_started",
+   "tasks": [
+    "F12.1",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:11:49.884Z",
+   "type": "build_started",
    "tasks": [
-    "F10.2"
+    "F12.1",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
-   "type": "verify_passed",
+   "at": "2026-12-06T17:11:47.532Z",
+   "type": "reviewer_verdict",
    "tasks": [
-    "F10.1"
+    "F12.3"
+   ],
+   "text": "[design] · Export dialog, 1440 light, \"Include secret values\" ticked (`export-checked-1440-light.png`) · The risky opt-in state is not designed. When ticked, the hint still says \"Off by default. Secret values are masked in the file.\", which contradicts the action, and nothing warns that plaintext secrets are about to be written to disk · When ticked, swap the hint for a warning line with a destruc"
+  },
+  {
+   "at": "2026-12-06T17:11:47.531Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.2"
+   ],
+   "text": "[motion] · `src/components/environment/EnvVariableTable.tsx:219-227` (eye button), measured on `var-secret-toggle` · The focus ring added for this acceptance is a box-shadow on a Button with `transition-property: all; 0.15s`, so it fades in over 150ms. That breaks the floor's instant-focus-ring rule and the no-`transition-all` rule on the exact control the acceptance names · Add `transition-[color"
+  },
+  {
+   "at": "2026-12-06T17:11:47.531Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": "[design] · Manage environments, 375 light and dark (`manager-375-*.png`, and the builder's own `shots/F12/F12.1-2.png`) · At 375 the issue's reported symptom comes back: the table keeps `min-w-[520px]` inside a 341px pane, so \"Current Valu\" is cut mid-word, and Secret and Delete sit off-screen behind a horizontal scroll that nothing signals (scrollWidth 520 vs clientWidth 341). The env list also s"
+  },
+  {
+   "at": "2026-12-06T16:57:05.941Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.1",
+    "F12.2",
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
+   "at": "2026-12-06T16:57:02.712Z",
    "type": "verify_passed",
    "tasks": [
-    "F9.3"
+    "F12.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T10:36:46.271Z",
+   "at": "2026-12-06T16:57:02.709Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:56:50.361Z",
+   "type": "advisory",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": "Escape with the header env menu open closed the whole Manage Environments dialog in an agent-browser session; not reproduced in Playwright"
+  },
+  {
+   "at": "2026-12-06T16:56:50.265Z",
+   "type": "advisory",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": "Duplicate keeps secret flags but blanks secret values; confirm with the user"
+  },
+  {
+   "at": "2026-12-06T16:51:43.794Z",
+   "type": "verify_started",
+   "tasks": [
+    "F12.1",
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:41.544Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:34.508Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:14.954Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:14.865Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:11.560Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:51:01.322Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:54.066Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:27.028Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:26.947Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:26.864Z",
+   "type": "review_started",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:24.372Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:19.412Z",
+   "type": "dirty_snapshot",
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:50:19.342Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:46.824Z",
+   "type": "task_started",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:46.742Z",
+   "type": "build_started",
+   "tasks": [
+    "F12.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:44.321Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:44.321Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:44.321Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F12.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T16:46:44.318Z",
    "type": "verify_failed",
    "tasks": [
-    "F9.2"
+    "F12.3"
    ],
-   "text": "[code-bug] · AC \"A Relay-sent request becomes the active tab and shows its response\" · From /settings and from /chain/<id>, Relay send_request sends (proxy hit) but the user stays on that page: no request tab, no response visible (URL unchanged after 1st and 2nd send). The tab store is updated: after clicking Home the request tab is active with a 200 response, so only navigation is missing. From /"
-  },
-  {
-   "at": "2026-12-06T10:36:46.270Z",
-   "type": "verify_failed",
-   "tasks": [
-    "F9.1"
-   ],
-   "text": "[code-bug] · AC \"Approving a Relay chain run lands on /chain/<id> with nodes lighting up\" · URL does become /chain/<id> (and denied stays on /app, already-there does 0 pushState, leave/return keeps run), but with node A's proxy request held mid-run the canvas shows \"Not yet run\", a Run Chain button (no Stop) and node A unlit; only the Run Log footer says Running. The native Run Chain button on the"
-  },
-  {
-   "at": "2026-12-06T10:36:33.180Z",
-   "type": "advisory",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "lint:check 5 warnings are pre-existing globals.css warnings outside the B4 diff"
-  },
-  {
-   "at": "2026-12-06T10:36:33.102Z",
-   "type": "advisory",
-   "tasks": [
-    "F10.2"
-   ],
-   "text": "Summary headline count drops as rows are undone (Deleted 7 -> Deleted 6 chains); confirm intended"
-  },
-  {
-   "at": "2026-12-06T10:36:33.004Z",
-   "type": "advisory",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "Env token tooltip is hover-only and colour is the only cue; no keyboard/screen-reader exposure of token state"
-  },
-  {
-   "at": "2026-12-06T10:22:32.381Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:32.321Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F11.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:32.321Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F10.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:32.321Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F9.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:13.438Z",
-   "type": "task_built",
-   "tasks": [
-    "F11.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:13.346Z",
-   "type": "task_built",
-   "tasks": [
-    "F10.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:22:13.245Z",
-   "type": "task_built",
-   "tasks": [
-    "F9.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:43.275Z",
-   "type": "advisory",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": "Env var state tooltip hover-only and state conveyed by colour alone"
-  },
-  {
-   "at": "2026-12-06T10:21:43.173Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:43.173Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F10.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:43.172Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F10.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:35.232Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:35.232Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F10.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:21:35.231Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F10.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:20:42.086Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T10:20:42.013Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F11.2"
-   ],
-   "text": ""
+   "text": "[code-bug] · src/components/environment/EnvManagerDialog.tsx:109 (AC \"The menu offers Rename ... each working\") · Header \"...\" menu Rename (chosen by mouse click) swaps in env-name-input but focus lands on BODY; typing \"TYPED\" right after leaves the value unchanged, so the user must click the input before typing and the editor stays open until clicked (list-menu Rename does focus its input). The p"
   }
  ]
 };

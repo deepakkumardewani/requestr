@@ -80,12 +80,12 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
       const pairs = parseDotEnvContent(text);
       const n = bulkImportEnvVars(env.id, pairs);
       if (n === 0) {
-        toast.error("No variables found in file");
+        toast.error(t("noVarsInFile"));
         return;
       }
-      toast.success(`${n} variable${n === 1 ? "" : "s"} imported`);
+      toast.success(t("importedCount", { count: n }));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to read .env file");
+      toast.error(e instanceof Error ? e.message : t("readFileFailed"));
     }
   }
 
@@ -96,15 +96,15 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
     e.preventDefault();
     const n = bulkImportEnvVars(env.id, pairs);
     if (n === 0) {
-      toast.error("No KEY=VALUE lines in paste");
+      toast.error(t("noPasteLines"));
       return;
     }
-    toast.success(`${n} variable${n === 1 ? "" : "s"} imported from paste`);
+    toast.success(t("importedFromPaste", { count: n }));
   }
 
   return (
     <div
-      className={`flex flex-1 flex-col overflow-auto p-4 transition-colors ${
+      className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-auto p-4 transition-colors ${
         dropHighlight
           ? "bg-theme-accent/10 ring-2 ring-theme-accent/40 ring-inset rounded-md"
           : ""
@@ -126,28 +126,37 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
       }}
     >
       <div className="rounded-md border">
-        <Table>
+        <Table className="table-fixed sm:min-w-[520px]">
+          <colgroup>
+            <col className="w-[44%] sm:w-[26%]" />
+            <col className="hidden w-[27%] sm:table-column" />
+            <col className="w-[56%] sm:w-[27%]" />
+            <col className="w-20" />
+            <col className="w-10" />
+          </colgroup>
           <TableHeader>
             <TableRow>
               <TableHead className="h-8 text-xs">{t("variable")}</TableHead>
-              <TableHead className="h-8 text-xs">{t("initialValue")}</TableHead>
+              <TableHead className="hidden h-8 text-xs sm:table-cell">
+                {t("initialValue")}
+              </TableHead>
               <TableHead className="h-8 text-xs">{t("currentValue")}</TableHead>
-              <TableHead className="h-8 w-20 text-center text-xs">
+              <TableHead className="h-8 text-center text-xs">
                 {t("secret")}
               </TableHead>
-              <TableHead className="h-8 w-10" />
+              <TableHead className="h-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {env.variables.map((variable) => {
-              const masked =
-                variable.isSecret && !visibleSecrets.has(variable.id);
+              const revealed = visibleSecrets.has(variable.id);
+              const masked = variable.isSecret && !revealed;
               return (
                 <TableRow key={variable.id} data-testid="var-row">
                   <TableCell className="py-1">
                     <Input
                       data-testid="var-key-input"
-                      className="h-7 border-0 bg-transparent font-mono text-xs shadow-none"
+                      className="h-7 w-full min-w-0 truncate border-0 bg-transparent font-mono text-xs shadow-none"
                       value={variable.key}
                       placeholder={t("variableNamePlaceholder")}
                       onPaste={handleBulkPaste}
@@ -156,10 +165,10 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="hidden py-1 sm:table-cell">
                     <Input
                       data-testid="var-initial-value-input"
-                      className="h-7 border-0 bg-transparent font-mono text-xs shadow-none"
+                      className="h-7 w-full min-w-0 truncate border-0 bg-transparent font-mono text-xs shadow-none"
                       type={masked ? "password" : "text"}
                       value={variable.initialValue}
                       placeholder={t("initialValuePlaceholder")}
@@ -174,7 +183,7 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
                   <TableCell className="py-1">
                     <Input
                       data-testid="var-current-value-input"
-                      className="h-7 border-0 bg-transparent font-mono text-xs shadow-none"
+                      className="h-7 w-full min-w-0 truncate border-0 bg-transparent font-mono text-xs shadow-none"
                       type={masked ? "password" : "text"}
                       value={variable.currentValue}
                       placeholder={t("currentValuePlaceholder")}
@@ -189,9 +198,12 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
 
                   {/* Secret column: checkbox to mark as secret + eye to reveal */}
                   <TableCell className="py-1">
-                    <div className="flex items-center justify-center gap-1.5">
+                    {/* Fixed two-slot grid: the eye slot is reserved whether or not it is shown */}
+                    <div className="mx-auto grid w-14 grid-cols-[1.25rem_1.5rem] items-center gap-2">
                       <Checkbox
                         data-testid="var-secret-checkbox"
+                        aria-label={t("secret")}
+                        className="border-muted-foreground dark:border-input"
                         checked={variable.isSecret}
                         onCheckedChange={(checked) => {
                           updateVariable(variable.id, {
@@ -206,20 +218,25 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
                           }
                         }}
                       />
-                      {variable.isSecret && (
+                      {variable.isSecret ? (
                         <Button
                           variant="ghost"
                           size="icon-xs"
                           data-testid="var-secret-toggle"
+                          aria-label={t(
+                            revealed ? "hideSecret" : "revealSecret",
+                          )}
+                          aria-pressed={revealed}
+                          className="transition-none focus-visible:ring-2 focus-visible:ring-ring/60"
                           onClick={() => toggleSecretVisibility(variable.id)}
                         >
-                          {visibleSecrets.has(variable.id) ? (
+                          {revealed ? (
                             <Eye className="h-3.5 w-3.5" />
                           ) : (
                             <EyeOff className="h-3.5 w-3.5" />
                           )}
                         </Button>
-                      )}
+                      ) : null}
                     </div>
                   </TableCell>
 
@@ -228,6 +245,7 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
                       variant="ghost"
                       size="icon-xs"
                       data-testid="var-delete-btn"
+                      aria-label={t("deleteVariable")}
                       onClick={() => deleteVariable(variable.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -240,12 +258,12 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
         </Table>
       </div>
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button
           variant="outline"
           size="sm"
           data-testid="add-variable-btn"
-          className="mt-3 w-full border-dashed text-xs text-muted-foreground"
+          className="min-w-36 flex-1 border-dashed text-xs text-muted-foreground"
           onClick={addVariable}
         >
           <Plus className="mr-1.5 h-3.5 w-3.5" />
@@ -255,11 +273,11 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
           variant="outline"
           size="sm"
           data-testid="import-env-btn"
-          className="flex-1 border-dashed text-xs text-muted-foreground"
+          className="min-w-36 flex-1 border-dashed text-xs text-muted-foreground"
           onClick={() => envFileRef.current?.click()}
         >
           <Upload className="mr-1.5 h-3.5 w-3.5" />
-          Import / drop .env
+          {t("importDotEnv")}
         </Button>
         <input
           ref={envFileRef}
@@ -275,7 +293,7 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
 
       <div className="mt-4 rounded-md bg-muted/50 p-3">
         <p className="text-xs font-medium">{t("about")}</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {t.rich("aboutDescription", {
             token: () => (
               <code className="rounded bg-muted px-1 text-method-accent">
@@ -283,13 +301,7 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
               </code>
             ),
           })}{" "}
-          Drag &amp; drop a file onto this panel, use Import (all file types —
-          on Mac use <kbd className="rounded bg-muted px-0.5">⌘</kbd>+
-          <kbd className="rounded bg-muted px-0.5">Shift</kbd>+
-          <kbd className="rounded bg-muted px-0.5">.</kbd> in the picker to show
-          dotfiles), or paste multiple{" "}
-          <code className="rounded bg-muted px-1">KEY=value</code> lines into
-          any cell.
+          {t("dropHint")}
         </p>
       </div>
     </div>

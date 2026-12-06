@@ -1,28 +1,26 @@
 "use client";
 
-import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
+import { EnvActionItems } from "./EnvActionsMenu";
+import { EnvExportDialog } from "./EnvExportDialog";
+import { useEnvActions } from "./useEnvActions";
 
 type EnvListPanelProps = {
   selectedEnvId: string | null;
@@ -31,18 +29,17 @@ type EnvListPanelProps = {
 
 export function EnvListPanel({ selectedEnvId, onSelect }: EnvListPanelProps) {
   const t = useTranslations();
-  const {
-    environments,
-    activeEnvId,
-    createEnv,
-    updateEnv,
-    deleteEnv,
-    setActiveEnv,
-  } = useEnvironmentsStore();
+  const { environments, activeEnvId, createEnv, updateEnv, setActiveEnv } =
+    useEnvironmentsStore();
+  const { duplicate, activate, remove } = useEnvActions({
+    selectedEnvId,
+    onSelect,
+  });
 
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [exportEnvId, setExportEnvId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -69,19 +66,21 @@ export function EnvListPanel({ selectedEnvId, onSelect }: EnvListPanelProps) {
   }
 
   function handleConfirmDelete(envId: string) {
-    const envName =
-      environments.find((e) => e.id === envId)?.name ??
-      t("environment.deleteFallbackName");
-    const remaining = environments.filter((e) => e.id !== envId);
-    const fallback = remaining.at(-1)?.id ?? null;
-
-    deleteEnv(envId);
+    remove(envId);
     setPendingDeleteId(null);
-    toast.success(t("environment.deletedToast", { name: envName }));
+  }
 
-    if (selectedEnvId === envId && fallback) {
-      onSelect(fallback);
-    }
+  function menuHandlers(env: { id: string; name: string }) {
+    return {
+      onRename: () => {
+        setDraftName(env.name);
+        setEditingNameId(env.id);
+      },
+      onDuplicate: () => duplicate(env.id),
+      onExport: () => setExportEnvId(env.id),
+      onSetActive: () => activate(env.id),
+      onDelete: () => setPendingDeleteId(env.id),
+    };
   }
 
   const pendingEnvName = environments.find(
@@ -89,19 +88,24 @@ export function EnvListPanel({ selectedEnvId, onSelect }: EnvListPanelProps) {
   )?.name;
 
   return (
-    <div className="flex w-[200px] shrink-0 flex-col border-r">
+    <div className="flex max-h-44 w-full shrink-0 flex-col border-b sm:max-h-none sm:w-[200px] sm:border-r sm:border-b-0">
       <div className="border-b px-3 py-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("navigation.environments")}
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-1">
+      <div className="min-h-0 flex-1 overflow-y-auto py-1">
         {environments.map((env) => (
           <ContextMenu key={env.id}>
             <ContextMenuTrigger>
               <div
                 data-testid={`env-list-item-${env.name}`}
+                ref={
+                  selectedEnvId === env.id
+                    ? (node) => node?.scrollIntoView({ block: "nearest" })
+                    : undefined
+                }
                 className={cn(
                   "group relative mx-1 flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5",
                   selectedEnvId === env.id
@@ -144,57 +148,28 @@ export function EnvListPanel({ selectedEnvId, onSelect }: EnvListPanelProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     data-testid="env-item-more-btn"
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-foreground/10 dark:hover:bg-white/20"
+                    aria-label={t("environment.moreActions")}
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 hover:bg-foreground/10 dark:hover:bg-white/20"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <MoreHorizontal className="h-3 w-3" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      data-testid="env-item-rename-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDraftName(env.name);
-                        setEditingNameId(env.id);
-                      }}
-                    >
-                      <Pencil className="mr-2 h-3.5 w-3.5" />
-                      {t("common.rename")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      data-testid="env-item-delete-btn"
-                      className="text-destructive focus:text-destructive"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPendingDeleteId(env.id);
-                      }}
-                    >
-                      <Trash2 className="mr-2 h-3.5 w-3.5" />
-                      {t("common.delete")}
-                    </DropdownMenuItem>
+                    <EnvActionItems
+                      variant="dropdown"
+                      isActive={activeEnvId === env.id}
+                      {...menuHandlers(env)}
+                    />
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent>
-              <ContextMenuItem
-                onClick={() => {
-                  setDraftName(env.name);
-                  setEditingNameId(env.id);
-                }}
-              >
-                <Pencil className="mr-2 h-3.5 w-3.5" />
-                {t("common.rename")}
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => setPendingDeleteId(env.id)}
-              >
-                <Trash2 className="mr-2 h-3.5 w-3.5" />
-                {t("common.delete")}
-              </ContextMenuItem>
+              <EnvActionItems
+                variant="context"
+                isActive={activeEnvId === env.id}
+                {...menuHandlers(env)}
+              />
             </ContextMenuContent>
           </ContextMenu>
         ))}
@@ -212,6 +187,11 @@ export function EnvListPanel({ selectedEnvId, onSelect }: EnvListPanelProps) {
           {t("environment.addEnvironment")}
         </Button>
       </div>
+
+      <EnvExportDialog
+        env={environments.find((e) => e.id === exportEnvId) ?? null}
+        onClose={() => setExportEnvId(null)}
+      />
 
       <ConfirmDeleteDialog
         open={pendingDeleteId !== null}

@@ -20,6 +20,8 @@ type EnvironmentsState = {
 type EnvironmentsActions = {
   createEnv: (name: string) => EnvironmentModel;
   importEnv: (env: EnvironmentModel) => void;
+  /** Add a copy of an environment; returns it, or null when the id is unknown. */
+  duplicateEnv: (id: string) => EnvironmentModel | null;
   updateEnv: (id: string, patch: Partial<EnvironmentModel>) => void;
   deleteEnv: (id: string) => void;
   setActiveEnv: (id: string | null) => void;
@@ -35,6 +37,26 @@ type EnvironmentsActions = {
   ) => number;
   hydrate: () => Promise<void>;
 };
+
+/**
+ * A copy with new ids. Secret flags survive but their values stay with the
+ * source so a duplicate never leaks a secret to a new place.
+ */
+export function copyEnvironment(source: EnvironmentModel): EnvironmentModel {
+  const now = Date.now();
+  return {
+    ...source,
+    id: generateId(),
+    name: `${source.name} copy`,
+    variables: source.variables.map((variable) => ({
+      ...variable,
+      id: generateId(),
+      ...(variable.isSecret ? { initialValue: "", currentValue: "" } : {}),
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
 
 async function persistEnv(env: EnvironmentModel) {
   const db = getDB();
@@ -88,6 +110,14 @@ export const useEnvironmentsStore = create<
   importEnv(env) {
     set((state) => ({ environments: [...state.environments, env] }));
     persistEnv(env);
+  },
+
+  duplicateEnv(id) {
+    const source = get().environments.find((e) => e.id === id);
+    if (!source) return null;
+    const copy = copyEnvironment(source);
+    get().importEnv(copy);
+    return copy;
   },
 
   updateEnv(id, patch) {

@@ -339,4 +339,61 @@ describe("useEnvironmentsStore", () => {
       expect(vars[0].key).toBe("KEY");
     });
   });
+
+  describe("duplicateEnv", () => {
+    const source: EnvironmentModel = {
+      id: "src",
+      name: "Prod",
+      variables: [
+        {
+          id: "a",
+          key: "HOST",
+          initialValue: "h",
+          currentValue: "h2",
+          isSecret: false,
+        },
+        {
+          id: "b",
+          key: "TOKEN",
+          initialValue: "s1",
+          currentValue: "s2",
+          isSecret: true,
+        },
+      ],
+      createdAt: 1,
+      updatedAt: 1,
+    };
+
+    it("adds a copy with new ids and a copy suffix", () => {
+      useEnvironmentsStore.setState({ environments: [source] });
+      const copy = useEnvironmentsStore.getState().duplicateEnv("src");
+      expect(copy?.name).toBe("Prod copy");
+      expect(copy?.id).not.toBe("src");
+      expect(copy?.variables.map((v) => v.id)).not.toContain("a");
+      expect(copy?.variables.map((v) => v.id)).not.toContain("b");
+      expect(useEnvironmentsStore.getState().environments).toHaveLength(2);
+    });
+
+    it("keeps secret flags but does not copy secret values", () => {
+      useEnvironmentsStore.setState({ environments: [source] });
+      const copy = useEnvironmentsStore.getState().duplicateEnv("src");
+      expect(copy?.variables[0]).toMatchObject({
+        key: "HOST",
+        initialValue: "h",
+        currentValue: "h2",
+      });
+      expect(copy?.variables[1]).toMatchObject({
+        key: "TOKEN",
+        isSecret: true,
+        initialValue: "",
+        currentValue: "",
+      });
+    });
+
+    it("returns null for an unknown id", () => {
+      useEnvironmentsStore.setState({ environments: [source] });
+      expect(useEnvironmentsStore.getState().duplicateEnv("nope")).toBeNull();
+      expect(useEnvironmentsStore.getState().environments).toHaveLength(1);
+    });
+  });
 });

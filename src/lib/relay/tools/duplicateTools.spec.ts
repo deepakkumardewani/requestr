@@ -163,7 +163,7 @@ describe("duplicate_environment", () => {
     const out = await run("duplicate_environment", { environmentId: "e1" });
     expect(out.ok).toBe(true);
     const copy = state.environments[1];
-    expect(copy.name).toBe("Prod (copy)");
+    expect(copy.name).toBe("Prod copy");
     expect(copy.id).not.toBe("e1");
     const [host, token] = copy.variables;
     expect(host).toMatchObject({ key: "host", initialValue: "a.test", currentValue: "a.test" });
