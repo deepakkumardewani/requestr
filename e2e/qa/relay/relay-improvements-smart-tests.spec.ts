@@ -44,14 +44,13 @@ async function openWithResponse(page: Page, scripts: RelayScript[]) {
   await page.goto(WORKSPACE_PATH);
   await openSavedRequest(page, REQUEST_NAME);
   await page.getByTestId("send-request-btn").click();
-  await expect(page.getByTestId("response-tab-more")).toBeVisible();
+  await expect(page.getByTestId("response-tab-tests")).toBeVisible();
   await openRelay(page);
   return routes;
 }
 
 async function openTestsTab(page: Page) {
-  await page.getByTestId("response-tab-more").click();
-  await page.getByTestId("response-more-tests").click();
+  await page.getByTestId("response-tab-tests").click();
 }
 
 test.describe("Relay smart tools: generate tests", () => {

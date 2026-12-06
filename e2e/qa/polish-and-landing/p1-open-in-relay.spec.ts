@@ -51,9 +51,8 @@ async function sendAndAwait(page: Page, statusText: string) {
   await expect(page.getByTestId("response-status-text")).toHaveText(statusText);
 }
 
-async function openResponseMore(page: Page, itemTestId: string) {
-  await page.getByTestId("response-tab-more").click();
-  await page.getByTestId(itemTestId).click();
+async function openResponseTab(page: Page, tabTestId: string) {
+  await page.getByTestId(tabTestId).click();
 }
 
 const ENTRIES: Entry[] = [
@@ -91,7 +90,7 @@ const ENTRIES: Entry[] = [
     prompt: "Suggest assertions for this response",
     response: "ok",
     reach: async (page) => {
-      await openResponseMore(page, "response-more-tests");
+      await openResponseTab(page, "response-tab-tests");
       return tabpanelWith(page, page.getByTestId("suggest-assertions-btn"));
     },
   },
@@ -112,7 +111,7 @@ const ENTRIES: Entry[] = [
     prompt: "Write a JSONPath for this response",
     response: "ok",
     reach: async (page) => {
-      await openResponseMore(page, "response-more-transform");
+      await openResponseTab(page, "response-tab-transform");
       return page.getByTestId("transform-playground");
     },
   },

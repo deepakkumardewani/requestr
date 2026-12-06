@@ -239,7 +239,12 @@ export function LeftPanel() {
           {/* Content — on collections tab, query shows cross-resource search results;
                on history tab, query filters history inline (no separate results view) */}
           {query && activeTab === "collections" ? (
-            <SidebarSearchResults query={query} onClose={() => setQuery("")} />
+            <div className="mt-0 min-h-0 flex-1 overflow-hidden">
+              <SidebarSearchResults
+                query={query}
+                onClose={() => setQuery("")}
+              />
+            </div>
           ) : (
             <>
               <TabsContent
@@ -264,7 +269,7 @@ export function LeftPanel() {
                 value="hub"
                 className="mt-0 min-h-0 flex-1 overflow-hidden"
               >
-                <HubTab />
+                <HubTab query={query} />
               </TabsContent>
             </>
           )}

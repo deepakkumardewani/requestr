@@ -77,16 +77,21 @@ describe("ResponsePanel — tab restructure (Epic 3.1)", () => {
     expect(screen.getByTestId("response-tab-timing")).toBeInTheDocument();
   });
 
-  it("shows More button in tab bar", () => {
+  it("renders Console, Transform and Code as direct tabs with no More menu", () => {
     const tabId = seedTab();
     seedResponse(tabId);
 
     render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
 
-    expect(screen.getByTestId("response-tab-more")).toBeInTheDocument();
+    expect(screen.queryByTestId("response-tab-more")).not.toBeInTheDocument();
+    expect(screen.getByTestId("response-tab-console")).toBeInTheDocument();
+    expect(screen.getByTestId("response-tab-tests")).toBeInTheDocument();
+    expect(screen.getByTestId("response-tab-transform")).toBeInTheDocument();
+    expect(screen.getByTestId("response-tab-code")).toBeInTheDocument();
+    expect(screen.getByTestId("response-tab-separator")).toBeInTheDocument();
   });
 
-  it("does NOT show separate pretty/raw/preview/console tabs in primary bar", () => {
+  it("does NOT show separate pretty/raw/preview tabs in the bar", () => {
     const tabId = seedTab();
     seedResponse(tabId);
 
@@ -94,37 +99,53 @@ describe("ResponsePanel — tab restructure (Epic 3.1)", () => {
 
     expect(screen.queryByTestId("response-tab-pretty")).not.toBeInTheDocument();
     expect(screen.queryByTestId("response-tab-raw")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("response-tab-console")).not.toBeInTheDocument();
   });
 
-  it("shows Console option inside More dropdown", async () => {
+  it("shows a red dot on Console when a log line is an error", () => {
+    const tabId = seedTab();
+    seedResponse(tabId);
+    useResponseStore.setState(() => ({
+      scriptLogs: { [tabId]: ["[error] boom"] },
+    }));
+
+    render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
+
+    expect(
+      screen.getByTestId("response-tab-console-indicator"),
+    ).toHaveAttribute("data-indicator", "fail");
+  });
+
+  it("gives the active tab the accent underline and no shadow", async () => {
     const user = userEvent.setup();
     const tabId = seedTab();
     seedResponse(tabId);
 
     render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
+    await user.click(screen.getByTestId("response-tab-console"));
 
-    await user.click(screen.getByTestId("response-tab-more"));
-    expect(screen.getByTestId("response-more-console")).toBeInTheDocument();
-    expect(screen.getByTestId("response-more-transform")).toBeInTheDocument();
-    expect(screen.getByTestId("response-more-code")).toBeInTheDocument();
+    const tab = screen.getByTestId("response-tab-console");
+    expect(tab).toHaveClass(
+      "data-active:border-b-theme-accent",
+      "data-active:hover:text-theme-accent",
+      "group-data-[variant=default]/tabs-list:data-active:shadow-none",
+    );
   });
 
-  it("shows dot indicator on More button when console has logs", () => {
+  it("shows a neutral dot on Console when it has logs", () => {
     const tabId = seedTab();
     seedResponse(tabId);
-    useResponseStore.setState((s) => ({
+    useResponseStore.setState(() => ({
       scriptLogs: { [tabId]: ["hello"] },
     }));
 
     render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
 
-    // dot indicator is a span inside More button
-    const moreBtn = screen.getByTestId("response-tab-more");
-    expect(moreBtn.querySelector(".bg-theme-accent")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("response-tab-console-indicator"),
+    ).toHaveAttribute("data-indicator", "neutral");
   });
 
-  it("shows dot indicator on More button when assertions have failures", () => {
+  it("shows a red dot on Tests when assertions have failures", () => {
     const tabId = seedTab();
     seedResponse(tabId);
     useResponseStore.setState(() => ({
@@ -133,24 +154,39 @@ describe("ResponsePanel — tab restructure (Epic 3.1)", () => {
 
     render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
 
-    const moreBtn = screen.getByTestId("response-tab-more");
-    expect(moreBtn.querySelector(".bg-theme-accent")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("response-tab-tests-indicator"),
+    ).toHaveAttribute("data-indicator", "fail");
   });
 
-  it("switches to Console panel when Console is selected from More", async () => {
+  it("shows a green dot on Tests when all assertions pass", () => {
+    const tabId = seedTab();
+    seedResponse(tabId);
+    useResponseStore.setState(() => ({
+      assertionResults: { [tabId]: [{ passed: true, name: "status is 200", actual: "200", assertionId: "test1" }] },
+    }));
+
+    render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
+
+    expect(
+      screen.getByTestId("response-tab-tests-indicator"),
+    ).toHaveAttribute("data-indicator", "pass");
+  });
+
+  it("activates the Console tab when clicked", async () => {
     const user = userEvent.setup();
     const tabId = seedTab();
     seedResponse(tabId);
 
     render(<ResponsePanel tabId={tabId} onSendForce={vi.fn()} />);
 
-    await user.click(screen.getByTestId("response-tab-more"));
-    await user.click(screen.getByTestId("response-more-console"));
+    await user.click(screen.getByTestId("response-tab-console"));
 
-    // The More trigger should now reflect active state
     await waitFor(() => {
-      const moreBtn = screen.getByTestId("response-tab-more");
-      expect(moreBtn.className).toContain("text-theme-accent");
+      expect(screen.getByTestId("response-tab-console")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
     });
   });
 });

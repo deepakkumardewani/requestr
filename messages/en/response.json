@@ -7,6 +7,7 @@
     "preview": "preview",
     "timing": "Timing",
     "console": "Console",
+    "tests": "Tests",
     "transform": "Transform",
     "code": "Code"
   },
@@ -49,7 +50,9 @@
     "value": "Value"
   },
   "console": {
-    "empty": "No console output"
+    "empty": "No console output",
+    "collapse": "Collapse",
+    "expand": "Show all {count} lines"
   },
   "truncated": "Response truncated at {size}. Download full response",
   "downloadFull": "Download full response",

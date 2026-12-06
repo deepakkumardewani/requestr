@@ -85,4 +85,59 @@ describe("HubTab", () => {
       expect(screen.getByText("Failed to load")).toBeInTheDocument();
     });
   });
+
+  describe("query filter", () => {
+    function mockTwoProviders() {
+      fetchMock.mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/hub")) {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({ slugs: ["acme", "globex"] }),
+          });
+        }
+        const slug = url.includes("acme") ? "acme" : "globex";
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              name: `${slug} API`,
+              providerName: slug,
+              description: slug === "acme" ? "Rockets" : "Payments",
+              category: "api",
+              logoUrl: "",
+              docsUrl: "",
+              specUrl: "",
+              requestCount: 1,
+            }),
+        });
+      });
+    }
+
+    it("filters provider cards by name, case-insensitively", async () => {
+      mockTwoProviders();
+      render(<HubTab query="ACME" />);
+      await waitFor(() => {
+        expect(screen.getByText("acme API")).toBeInTheDocument();
+      });
+      expect(screen.queryByText("globex API")).not.toBeInTheDocument();
+    });
+
+    it("matches description text", async () => {
+      mockTwoProviders();
+      render(<HubTab query="payments" />);
+      await waitFor(() => {
+        expect(screen.getByText("globex API")).toBeInTheDocument();
+      });
+      expect(screen.queryByText("acme API")).not.toBeInTheDocument();
+    });
+
+    it("shows an empty state when nothing matches", async () => {
+      mockTwoProviders();
+      render(<HubTab query="zzz" />);
+      await waitFor(() => {
+        expect(screen.getByText('No results for "zzz"')).toBeInTheDocument();
+      });
+    });
+  });
 });

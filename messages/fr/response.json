@@ -7,6 +7,7 @@
     "preview": "aperçu",
     "timing": "timing",
     "console": "console",
+    "tests": "Tests",
     "transform": "Transform",
     "code": "Code"
   },
@@ -49,7 +50,9 @@
     "value": "Valeur"
   },
   "console": {
-    "empty": "Aucune sortie console"
+    "empty": "Aucune sortie console",
+    "collapse": "Réduire",
+    "expand": "Afficher les {count} lignes"
   },
   "truncated": "Réponse tronquée à {size}. Télécharger la réponse complète",
   "downloadFull": "Télécharger la réponse complète",

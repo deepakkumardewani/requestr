@@ -1,7 +1,7 @@
 window.DASHBOARD = {
  "kind": "fixes",
  "schema": 1,
- "generatedAt": "2026-12-06T04:33:16.584Z",
+ "generatedAt": "2026-12-06T10:11:16.088Z",
  "maxAttempts": 5,
  "list": {
   "slug": "fixes-2026-12-06-ui-relay-polish",
@@ -24,7 +24,7 @@ window.DASHBOARD = {
   "items": 31,
   "byStatus": {
    "dropped": 0,
-   "committed": 5,
+   "committed": 8,
    "needs-you": 0,
    "building": 0,
    "reviewing": 0,
@@ -32,57 +32,63 @@ window.DASHBOARD = {
    "verifying": 0,
    "failed": 0,
    "passed": 0,
-   "queued": 7,
+   "queued": 4,
    "todo": 0
   }
  },
- "costUsd": 14.0066,
- "elapsedMs": 10165230,
+ "costUsd": 27.3526,
+ "elapsedMs": 68697635,
  "costByRole": {
   "scout": 1.143,
   "issue-writer": 0.4823,
+  "ui-builder": 2.747,
   "builder": 1.9868,
-  "reviewer-ux": 0.4255,
+  "reviewer-ux": 0.731,
   "reviewer-security": 0.461,
-  "design-qa": 2.0313,
-  "reviewer-code": 0.7025,
-  "ui-builder": 1.0103,
-  "verifier": 4.955,
+  "design-qa": 7.3821,
+  "reviewer-code": 1.1393,
+  "unit-test-engineer": 0.1277,
+  "verifier": 6.7898,
   "unit": 0.1687,
-  "e2e": 0.2595,
-  "phase-verifier": 0.3806
+  "phase-verifier": 3.9344,
+  "e2e": 0.2595
  },
  "current": {
-  "batch": "B2",
+  "batch": "B3",
   "issues": [
-   "F3",
-   "F4"
+   "F7",
+   "F5",
+   "F6"
   ],
   "stage": "",
-  "since": "2026-12-06T03:44:26.595Z",
+  "since": "2026-12-06T04:33:57.077Z",
   "tasks": [
    {
-    "id": "F3.1",
+    "id": "F7.1",
     "status": "done"
    },
    {
-    "id": "F3.2",
+    "id": "F7.2",
     "status": "done"
    },
    {
-    "id": "F3.3",
+    "id": "F7.3",
     "status": "done"
    },
    {
-    "id": "F4.1",
+    "id": "F7.4",
     "status": "done"
    },
    {
-    "id": "F4.2",
+    "id": "F5.1",
     "status": "done"
    },
    {
-    "id": "F4.3",
+    "id": "F6.1",
+    "status": "done"
+   },
+   {
+    "id": "F6.2",
     "status": "done"
    }
   ]
@@ -123,13 +129,25 @@ window.DASHBOARD = {
     "F3",
     "F4"
    ],
-   "status": "active",
-   "stage": "",
-   "commit": null,
+   "status": "committed",
+   "stage": null,
+   "commit": {
+    "sha": "1da4cf5fec52104e8448966a4b2650261182b1df",
+    "short": "1da4cf5",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(import): in-place import modal and runnable shortcuts modal (F3, F4)",
+    "at": "2026-12-06T04:33:52.970Z",
+    "issues": [
+     "F3",
+     "F4"
+    ],
+    "batch": "B2"
+   },
    "costUsd": 7.9249,
    "elapsedMs": 11929564,
    "startedAt": "2026-12-06T03:44:26.595Z",
-   "endedAt": null
+   "endedAt": "2026-12-06T04:33:52.970Z"
   },
   {
    "id": "B3",
@@ -138,12 +156,12 @@ window.DASHBOARD = {
     "F5",
     "F6"
    ],
-   "status": "queued",
-   "stage": null,
+   "status": "active",
+   "stage": "",
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null,
-   "startedAt": null,
+   "costUsd": 13.345899999999999,
+   "elapsedMs": 81359436,
+   "startedAt": "2026-12-06T04:33:57.077Z",
    "endedAt": null
   },
   {
@@ -497,20 +515,20 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "PASS",
-       "report": "reports/B2-review-code-sonnet-a1.md"
+       "verdict": "pending",
+       "report": null
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "PASS",
-       "report": "reports/B2-review-ux-sonnet-a1.md"
+       "verdict": "pending",
+       "report": null
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "PASS",
-      "report": "reports/B2-verifier-a1.md"
+      "verdict": "pending",
+      "report": null
      },
      "evidence": "Ctrl+I on /app opened dialog \"Import\", URL stayed https://requestly.localhost/app, focus inside the dialog, Esc closed it (0 dialogs). Command palette \"Import Collection\" + Enter opened the same modal with no URL change. At 375px Ctrl+I opens the modal too. ImportDialog is hosted in MainLayout (lines 217-221), independent of LeftPanel and the sidebar state. MainLayout/LeftPanel specs pass.",
      "lastFailure": null,
@@ -691,7 +709,19 @@ window.DASHBOARD = {
     }
    ],
    "designQa": null,
-   "commit": null,
+   "commit": {
+    "sha": "1da4cf5fec52104e8448966a4b2650261182b1df",
+    "short": "1da4cf5",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(import): in-place import modal and runnable shortcuts modal (F3, F4)",
+    "at": "2026-12-06T04:33:52.970Z",
+    "issues": [
+     "F3",
+     "F4"
+    ],
+    "batch": "B2"
+   },
    "costUsd": 2.6361999999999997,
    "elapsedMs": 4269589
   },
@@ -978,7 +1008,19 @@ window.DASHBOARD = {
     "maxChangesRounds": 2,
     "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-100037.md"
    },
-   "commit": null,
+   "commit": {
+    "sha": "1da4cf5fec52104e8448966a4b2650261182b1df",
+    "short": "1da4cf5",
+    "branch": "feature/ai-agent",
+    "pushed": "yes",
+    "subject": "fix(import): in-place import modal and runnable shortcuts modal (F3, F4)",
+    "at": "2026-12-06T04:33:52.970Z",
+    "issues": [
+     "F3",
+     "F4"
+    ],
+    "batch": "B2"
+   },
    "costUsd": 5.2887,
    "elapsedMs": 7659975
   },
@@ -991,7 +1033,7 @@ window.DASHBOARD = {
    "area": "response-tabs",
    "round": 1,
    "batch": "B3",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -1022,9 +1064,9 @@ window.DASHBOARD = {
      "id": "F5.1",
      "title": "Replace the More dropdown with direct tabs and a separator",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 2,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -1039,23 +1081,23 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "No More menu; Console, Tests (http only), Transform, Code (http only) are visible tabs next to Response/Headers/Timing",
-       "done": false
+       "done": true
       },
       {
        "text": "A separator groups the secondary tabs; the active tab uses the accent underline in light and dark",
-       "done": false
+       "done": true
       },
       {
        "text": "Console dot shows with logs; Tests dot is red on failures and green when all pass",
-       "done": false
+       "done": true
       },
       {
        "text": "At a narrow panel width the bar scrolls horizontally without wrapping or clipping",
-       "done": false
+       "done": true
       },
       {
        "text": "Existing specs updated and green",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1067,32 +1109,108 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "I sent GET dummyjson /products/1 with a post-script that logs, plus one status==200 assertion. The bar reads Response, Headers (24), Timing | Console, Tests, Transform, Code, with no More menu (the `rg response-tab-more|response-more-` hit is only the `not.toBeInTheDocument` guard at ResponsePanelTabs.spec.tsx:86). The Console dot is `data-indicator=neutral` (grey: lab 65.6 in dark, lab 47.9 in li",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F5/F5.1-1.png",
+       "caption": "Direct tabs with separator, no More menu, 1440, dark (app is dark-only)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-2.png",
+       "caption": "Bar at 260px scrolls horizontally without wrapping, 1440, dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-3.png",
+       "caption": "Verifier, 1440 light: active Tests tab is a white box with no accent underline (AC unmet); Console and Tests dots shown.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-4.png",
+       "caption": "Verifier, 1440 dark: active Console tab has a box outline, not an accent underline; Tests shows a red dot after a failing assertion.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-5.png",
+       "caption": "Verifier, 780px light: tab bar scrolled to the end, all triggers on one row, Code fully visible.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-6.png",
+       "caption": "Active response tab (Headers) with accent underline and no pill, 1440px, light theme",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-7.png",
+       "caption": "Active response tab (Headers) with accent underline and no pill, 1440px, dark theme",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-8.png",
+       "caption": "Verifier, 1440 light: active Tests tab has the accent underline and accent text, transparent background, no pill",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-9.png",
+       "caption": "Verifier, 1440 dark: active Console tab has the accent underline and accent text, no box (pointer off the tab)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-10.png",
+       "caption": "F5.1 app 1440 dark after DQA fixes (unit-verified; response states need a sent request)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-11.png",
+       "caption": "F5.1 app 1440 light after DQA fixes",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-12.png",
+       "caption": "Verifier a3, 1440 dark (2x crop): Console dot neutral grey (logs), Tests dot green (pass); active Tests hovered keeps accent text + underline, no shadow",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-13.png",
+       "caption": "Verifier a3, 1440 light (2x crop): Console dot red after console.error, Tests dot green; active Console accent underline, box-shadow none",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F5/F5.1-14.png",
+       "caption": "Verifier a3, 1440 dark (2x crop): Console dot red with an [error] line, distinct from green Tests pass dot",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 3.4147,
+     "elapsedMs": 19778653
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "waived",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 3.4147,
+   "elapsedMs": 19778653
   },
   {
    "id": "F6",
@@ -1103,7 +1221,7 @@ window.DASHBOARD = {
    "area": "response-console",
    "round": 1,
    "batch": "B3",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -1130,9 +1248,9 @@ window.DASHBOARD = {
      "id": "F6.1",
      "title": "Unit: formatLogLine pure helper",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
      "risk": "low",
      "surfaces": [
@@ -1142,11 +1260,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Objects and arrays pretty-print with 2-space indent; invalid JSON and plain text return unchanged",
-       "done": false
+       "done": true
       },
       {
        "text": "Level prefixes are preserved",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1155,22 +1273,22 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "`bun run test src/lib/consoleFormat.spec.ts` green (16 tests; scoped coverage consoleFormat.ts 100% lines / 91.66% branches, line 21 unreachable guard justified); 2-space indent and level-prefix cases asserted; no skip/only/fails markers",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "costUsd": 0.5715,
+     "elapsedMs": 1228284
     },
     {
      "id": "F6.2",
      "title": "Render formatted, wrapped console entries",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "low",
      "surfaces": [
@@ -1182,15 +1300,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "A logged JSON response shows an indented block with no horizontal scrolling for long tokens",
-       "done": false
+       "done": true
       },
       {
        "text": "Error/warn lines keep their color; plain text lines are unchanged",
-       "done": false
+       "done": true
       },
       {
        "text": "Legible in light and dark",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1200,32 +1318,83 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "With `console.log(rq.response.text())` on the 60-line product JSON, the collapsed block shows a 12-line preview: the pre element is 250px tall with mask `linear-gradient(#000 60%, transparent)` and `white-space: pre-wrap`. The \"Show all 60 lines\" toggle (aria-expanded=false) sits below the preview. Expanding sets the height to 1205.5px of 1206px, the mask to none and the toggle to \"Collapse\" (true",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F6/F6.2-1.png",
+       "caption": "Logged JSON indented with syntax colors and wrapped, 1440, dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-2.png",
+       "caption": "Verifier, 1440 light: 400-char token wraps inside the JSON block, error line red, plain line unchanged.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-3.png",
+       "caption": "Verifier, 1440 light: 60-line product JSON collapsed behind Show all 60 lines; short JSON shown indented.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-4.png",
+       "caption": "Verifier, 1440 dark: console JSON indented with legible token colours; warn line yellow.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-5.png",
+       "caption": "F6.2 app 1440 dark after DQA fixes (unit-verified; response states need a sent request)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-6.png",
+       "caption": "F6.2 app 1440 light after DQA fixes",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-7.png",
+       "caption": "Verifier a3, 1440 dark: 60-line product JSON shows a 12-line preview with bottom fade, Show all 60 lines toggle below, warn line yellow, entry dividers",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-8.png",
+       "caption": "Verifier a3, 1440 dark: after Show all, full JSON shown with no mask, toggle reads Collapse",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F6/F6.2-9.png",
+       "caption": "Verifier a3, 1440 light: preview with fade + toggle; [warn] line amber-700 (5.03:1 on white)",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 2.5728,
+     "elapsedMs": 19778654
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "PASS",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 3.1443,
+   "elapsedMs": 21006938
   },
   {
    "id": "F7",
@@ -1236,7 +1405,7 @@ window.DASHBOARD = {
    "area": "sidebar-search",
    "round": 1,
    "batch": "B3",
-   "status": "queued",
+   "status": "committed",
    "needsYou": false,
    "decisions": [
     {
@@ -1272,9 +1441,9 @@ window.DASHBOARD = {
      "id": "F7.1",
      "title": "Bound the search results region and fix the feedback overlap",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "low",
      "surfaces": [
@@ -1287,15 +1456,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "With many results only the list scrolls; the search input and tab icons stay fixed",
-       "done": false
+       "done": true
       },
       {
        "text": "\"Send feedback\" is fully visible below the list and never overlaps items",
-       "done": false
+       "done": true
       },
       {
        "text": "Same in light and dark",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1306,34 +1475,65 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "I searched \"qa\" in Collections (755 rows, viewport scrollHeight 30066 vs clientHeight 648) and scrolled the list to 1200px (dark) and 2400px (light). The search input stays at y=159, window and nav scrollTop stay 0, the results viewport spans y=207–855 and Send feedback sits at y=864–892 below it, with no overlap in either theme.",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F7/F7.1-1.png",
+       "caption": "Collections search \"user\", 1440 dark: only the list scrolls, Send feedback sits below",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.1-2.png",
+       "caption": "Same, 1440 light",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.1-3.png",
+       "caption": "Verifier, 1440 dark: list scrolled 1200px, search input and tab icons fixed, Send feedback below the list.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.1-4.png",
+       "caption": "Verifier, 1440 light: list scrolled, input and feedback fixed.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.1-5.png",
+       "caption": "Verifier a3, 1440 dark: search qa, list scrolled 1200px; input fixed at y=159, list ends y=855, Send feedback at y=864 below it",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.1-6.png",
+       "caption": "Verifier a3, 1440 light: list scrolled 2400px, input and Send feedback fixed, no overlap",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 2.3747,
+     "elapsedMs": 18975098
     },
     {
      "id": "F7.2",
      "title": "Unit: group search results by collection",
      "kind": "unit",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "unit-test-engineer",
      "risk": "low",
      "surfaces": [
@@ -1343,15 +1543,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Requests are grouped per collection in collection order; empty groups are omitted",
-       "done": false
+       "done": true
       },
       {
        "text": "A term matching only the collection name returns all of that collection's requests",
-       "done": false
+       "done": true
       },
       {
        "text": "Orphan requests land in the fallback group",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1360,22 +1560,22 @@ window.DASHBOARD = {
      "reviewers": [],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "`bun run test src/lib/searchGroups.spec.ts` green (10 tests, 100% lines/branches/funcs); collection order, empty-group omission, collection-name-only match and orphan fallback each asserted",
      "lastFailure": null,
      "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "costUsd": 0.5715,
+     "elapsedMs": 1228284
     },
     {
      "id": "F7.3",
      "title": "Render grouped results with sticky collection headers",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "medium",
      "surfaces": [
@@ -1387,15 +1587,15 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Requests appear under their collection heading and the item has no collection-name line",
-       "done": false
+       "done": true
       },
       {
        "text": "Clicking a request still opens its tab and clears the search",
-       "done": false
+       "done": true
       },
       {
        "text": "Environments and chains sections are unchanged",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1405,34 +1605,65 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-code-sonnet-a3.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-ux-sonnet-a3.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a3.md"
      },
-     "evidence": null,
+     "evidence": "The requests section is grouped under sticky headers (\"QA Collection (75)\" and others), with section padding 4px/10px. The opaque sticky headers end at x=276.8, exactly where the vertical scrollbar (276.8–286.8) begins, and a column pixel scan shows one continuous thumb with no cuts. Header text starts at x=12 and the method badges start at x=12 (rows have px-2). Clicking a \"dummyjson\" result open",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F7/F7.3-1.png",
+       "caption": "Requests grouped under sticky collection header with count, no collection line per item, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.3-2.png",
+       "caption": "Verifier, 1440 dark: after scrolling, the QA COLLECTION (75) header stays pinned at the top; items show method and name only.",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.3-3.png",
+       "caption": "F7.3 app 1440 dark after DQA fixes (unit-verified; response states need a sent request)",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.3-4.png",
+       "caption": "F7.3 app 1440 light after DQA fixes",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.3-5.png",
+       "caption": "Verifier a3, 1440 dark: sticky QA COLLECTION (75) header ends at x=276.8 where the scrollbar starts; header text and method badges both at x=12",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.3-6.png",
+       "caption": "Verifier a3, 1440 light: grouped headers with counts, scrollbar thumb unbroken, header text aligned with rows",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 2.3747,
+     "elapsedMs": 18975098
     },
     {
      "id": "F7.4",
      "title": "Make search filter the API Hub tab",
      "kind": "implementation",
-     "status": "todo",
-     "attempts": 0,
-     "model": "sonnet",
+     "status": "done",
+     "attempts": 1,
+     "model": null,
      "agent": "ui-builder",
      "risk": "low",
      "surfaces": [
@@ -1447,11 +1678,11 @@ window.DASHBOARD = {
      "acceptance": [
       {
        "text": "Typing in the sidebar search on the API Hub tab filters provider cards live",
-       "done": false
+       "done": true
       },
       {
        "text": "No match shows an empty state; clearing restores all",
-       "done": false
+       "done": true
       }
      ],
      "verify": [
@@ -1462,32 +1693,58 @@ window.DASHBOARD = {
       {
        "kind": "code",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-code-sonnet-a1.md"
       },
       {
        "kind": "ux",
        "model": "sonnet",
-       "verdict": "pending",
-       "report": null
+       "verdict": "PASS",
+       "report": "reports/B3-review-ux-sonnet-a1.md"
       }
      ],
      "verifier": {
       "routed": true,
-      "verdict": "pending",
-      "report": null
+      "verdict": "PASS",
+      "report": "reports/B3-verifier-a1.md"
      },
-     "evidence": null,
+     "evidence": "`bun run test src/components/hub/HubTab.spec.tsx` green (3 new filter specs); browser API Hub: 21 cards, \"stripe\" filters to 1 card live, \"zzq\" shows EmptyState `No results for \"zzq\"`, clearing via keyboard and via the Clear button restores 21 cards; shots F7.4-3, F7.4-4",
      "lastFailure": null,
-     "proof": [],
-     "costUsd": null,
-     "elapsedMs": null
+     "proof": [
+      {
+       "href": "shots/F7/F7.4-1.png",
+       "caption": "API Hub search \"clerk\" filters to two providers, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.4-2.png",
+       "caption": "No match shows empty state, 1440 dark",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.4-3.png",
+       "caption": "Verifier, 1440 dark: API Hub with \"stripe\" shows only the Stripe card (21 cards when cleared).",
+       "kind": "proof"
+      },
+      {
+       "href": "shots/F7/F7.4-4.png",
+       "caption": "Verifier, 1440 dark: no-match query shows the empty state.",
+       "kind": "proof"
+      }
+     ],
+     "costUsd": 1.466,
+     "elapsedMs": 1395365
     }
    ],
-   "designQa": null,
+   "designQa": {
+    "status": "PASS",
+    "round": 2,
+    "maxChangesRounds": 2,
+    "report": "reports/design-qa/fixes-2026-12-06-ui-relay-polish-designqa-r2-20261206-153347.md"
+   },
    "commit": null,
-   "costUsd": null,
-   "elapsedMs": null
+   "costUsd": 6.7869,
+   "elapsedMs": 40573845
   },
   {
    "id": "F8",
@@ -2600,6 +2857,19 @@ window.DASHBOARD = {
  "stuck": [],
  "commits": [
   {
+   "sha": "1da4cf5fec52104e8448966a4b2650261182b1df",
+   "short": "1da4cf5",
+   "branch": "feature/ai-agent",
+   "pushed": "yes",
+   "subject": "fix(import): in-place import modal and runnable shortcuts modal (F3, F4)",
+   "at": "2026-12-06T04:33:52.970Z",
+   "issues": [
+    "F3",
+    "F4"
+   ],
+   "batch": "B2"
+  },
+  {
    "sha": "4730870dfce9eab5741d27c64608a1ddc0db7a3c",
    "short": "4730870",
    "branch": "feature/ai-agent",
@@ -2615,6 +2885,60 @@ window.DASHBOARD = {
   }
  ],
  "advisories": [
+  {
+   "at": "2026-12-06T10:11:06.165Z",
+   "task": "F5.1",
+   "text": "Light-mode active response tab label accent on white ~1.9:1; design-qa suggests data-active:text-foreground in light (waived by user)",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T10:03:33.446Z",
+   "task": "F5.1",
+   "text": "ResponsePanel.tsx:189 light-mode active tab label is text-theme-accent on white (~1.9:1); design-qa r1 suggested text-foreground in light, not addressed",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T09:39:41.396Z",
+   "task": "F5.1",
+   "text": "No spec asserts the active response trigger carries the accent underline (round-1 regression uncovered)",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T09:37:40.499Z",
+   "task": "F5.1",
+   "text": "Hovering the active response tab turns its text from accent to foreground",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T09:37:40.383Z",
+   "task": "F5.1",
+   "text": "Active response tab keeps primitive shadow-sm (group-variant selector outranks data-active:shadow-none); faint edge in light",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T05:10:58.389Z",
+   "task": "F7.4",
+   "text": "HubTab no-match empty-state copy hardcoded English",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T05:10:58.256Z",
+   "task": "F6.2",
+   "text": "Collapsed console JSON hides all lines (no preview); warn text-yellow-500 low contrast in light",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T05:10:58.120Z",
+   "task": "F5.1",
+   "text": "Console/Tests tab dots are colour-only, no accessible text",
+   "category": null
+  },
+  {
+   "at": "2026-12-06T05:10:57.960Z",
+   "task": "F5.1",
+   "text": "p1-open-in-relay e2e: 17/17 fail at openSampleRequest (sample request not rendered in virtualized 75-item collection), unrelated to B3; retargeted clicks unproven",
+   "category": null
+  },
   {
    "at": "2026-12-06T04:05:55.291Z",
    "task": "F4.3",
@@ -2660,484 +2984,492 @@ window.DASHBOARD = {
  ],
  "activity": [
   {
-   "at": "2026-12-06T04:33:16.488Z",
+   "at": "2026-12-06T10:11:16.045Z",
    "type": "deliverable",
    "tasks": [
-    "F3.1",
-    "F3.2",
-    "F3.3",
-    "F4.1",
-    "F4.2",
-    "F4.3"
+    "F5.1",
+    "F6.1",
+    "F6.2",
+    "F7.1",
+    "F7.2",
+    "F7.3",
+    "F7.4"
    ],
-   "text": "Import opens as an in-place modal everywhere (Ctrl+I, palette, backup error), Paste JSON tab, /import page removed; shortcuts modal keyboard nav with Enter/click to run"
+   "text": "flat response tabs, pretty console JSON, grouped scrollable sidebar search and API Hub filter"
   },
   {
-   "at": "2026-12-06T04:33:08.672Z",
-   "type": "reviewer_verdict",
+   "at": "2026-12-06T10:11:06.165Z",
+   "type": "advisory",
    "tasks": [
-    "F4.2"
+    "F5.1"
+   ],
+   "text": "Light-mode active response tab label accent on white ~1.9:1; design-qa suggests data-active:text-foreground in light (waived by user)"
+  },
+  {
+   "at": "2026-12-06T10:11:06.070Z",
+   "type": "design_qa_waived",
+   "tasks": [
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:33:08.671Z",
+   "at": "2026-12-06T10:10:15.680Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.1"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:30:39.128Z",
+   "at": "2026-12-06T10:10:15.680Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F7.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:10:15.680Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T10:10:15.679Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "[design] · /app response tab bar, active tab, 1440 light (B3-r2/crop-07-tabs-light.png, 05-console-light.png; computed `color: rgb(52, 211, 153)` on `lab(100 0 0)`) · Not fixed from r1. Part of r1's F5.1 tab item asked for this, and it is not a new taste note. The active label (\"Console\", \"Tests\") is still `text-theme-accent` in light, which is about 1.9:1 on white for 12px text. That fails WCAG A"
+  },
+  {
+   "at": "2026-12-06T10:03:47.434Z",
    "type": "review_started",
    "tasks": [
-    "F4.1",
-    "F4.2"
+    "F5.1",
+    "F6.2",
+    "F7.1",
+    "F7.3",
+    "F7.4"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:30:31.053Z",
+   "at": "2026-12-06T10:03:47.266Z",
    "type": "verify_passed",
    "tasks": [
-    "F4.3"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:30:31.053Z",
+   "at": "2026-12-06T10:03:47.266Z",
    "type": "verify_passed",
    "tasks": [
-    "F4.2"
+    "F7.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:30:31.052Z",
+   "at": "2026-12-06T10:03:47.266Z",
    "type": "verify_passed",
    "tasks": [
-    "F4.1"
+    "F6.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:16.311Z",
-   "type": "verify_started",
+   "at": "2026-12-06T10:03:47.265Z",
+   "type": "verify_passed",
    "tasks": [
-    "F4.1",
-    "F4.2",
-    "F4.3"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:14.275Z",
+   "at": "2026-12-06T10:03:33.446Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "ResponsePanel.tsx:189 light-mode active tab label is text-theme-accent on white (~1.9:1); design-qa r1 suggested text-foreground in light, not addressed"
+  },
+  {
+   "at": "2026-12-06T09:55:57.012Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.2"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:06.936Z",
+   "at": "2026-12-06T09:55:57.012Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.2"
+    "F7.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:06.934Z",
+   "at": "2026-12-06T09:55:57.012Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.1"
+    "F6.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:00.812Z",
+   "at": "2026-12-06T09:55:57.012Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.2"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:28:00.811Z",
+   "at": "2026-12-06T09:55:56.918Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.1"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:27:32.083Z",
+   "at": "2026-12-06T09:55:56.918Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F7.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:56.918Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:56.918Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:16.052Z",
    "type": "preflight_passed",
    "tasks": [
-    "F4.3"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:27:27.416Z",
+   "at": "2026-12-06T09:55:16.052Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F7.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:16.052Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:16.052Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:55:10.337Z",
    "type": "dirty_snapshot",
    "text": ""
   },
   {
-   "at": "2026-12-06T04:27:27.355Z",
+   "at": "2026-12-06T09:55:10.282Z",
    "type": "preflight_passed",
    "tasks": [
-    "F4.2"
+    "F7.3"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:27:27.355Z",
+   "at": "2026-12-06T09:55:10.282Z",
    "type": "preflight_passed",
    "tasks": [
-    "F4.1"
+    "F6.2"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:27:24.818Z",
+   "at": "2026-12-06T09:55:10.282Z",
+   "type": "preflight_passed",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T09:54:17.076Z",
    "type": "task_built",
    "tasks": [
-    "F4.2"
+    "F7.3"
    ],
-   "text": "row hint now ↵ Run matching footer; clicks share runShortcut; footer Run legend only when a visible row can run"
+   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
   },
   {
-   "at": "2026-12-06T04:26:07.834Z",
-   "type": "task_started",
-   "tasks": [
-    "F4.2"
-   ],
-   "text": "",
-   "batch": "B2"
-  },
-  {
-   "at": "2026-12-06T04:26:07.736Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F4.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:26:02.637Z",
+   "at": "2026-12-06T09:54:16.854Z",
    "type": "task_built",
    "tasks": [
-    "F4.1"
+    "F6.2"
    ],
-   "text": "active-row keycaps keep contrast, Enter hint separated from chord, runnable rows clickable with press feedback, scroll padding"
+   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
   },
   {
-   "at": "2026-12-06T04:25:56.838Z",
-   "type": "dirty_snapshot",
+   "at": "2026-12-06T09:54:16.628Z",
+   "type": "task_built",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "DQA r1 fixes applied; specs, tsc, biome pass"
+  },
+  {
+   "at": "2026-12-06T09:52:54.862Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F7.4"
+   ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:24:16.109Z",
+   "at": "2026-12-06T09:52:54.862Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.2"
+    "F7.1"
    ],
-   "text": "[design] · /app modal, active runnable row, 1440 + 375 (`KeyboardShortcutsModal.tsx:155-157`, `messages/*/shortcuts.json` `runHint: \"Enter\"`) · The hint label passed by the modal is \"Enter\", but the footer legend uses \"↵\" plus \"Run\". The two disagree, and the word \"Enter\" adds to the chord ambiguity. · Pass the run label as \"Run\" (same key as `legendRun`, all locales) so the row hint matches the f"
+   "text": ""
   },
   {
-   "at": "2026-12-06T04:24:16.108Z",
+   "at": "2026-12-06T09:52:54.862Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F4.1"
+    "F7.3"
    ],
-   "text": "[design] · /app shortcuts modal, any active row, 1440 + 375, dark and light (`src/components/common/ShortcutRow.tsx:44` `aria-selected:bg-accent` vs Kbd `bg-muted`) · On the highlighted row the keycaps lose their chips entirely. Measured row bg equals Kbd bg in both themes (dark `lab(15.73 …)`, light `lab(96.16 …)`), so \"⌘ K\" / \"Ctrl I\" / \"?\" become loose text exactly on the row the user is lookin"
+   "text": "[design] · Collections search \"account\", 1440 dark+light (B3/crop-22-scrollbar.png, B3/22, B3/24 vs History B3/26) · Two problems. First, the sticky collection headers (`HistoryDayHeader`: `sticky top-0 z-10 bg-sidebar`, full width) paint over the Radix ScrollArea scrollbar, so the thumb and track are cut into pieces at every header. History doesn't have this problem because it scrolls a native `o"
   },
   {
-   "at": "2026-12-06T04:17:43.435Z",
+   "at": "2026-12-06T09:52:54.862Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": "[design] · /app response › Console, script `console.log(rq.response.text())` on dummyjson /products/1, 1440 dark+light (B3/41, B3/50) · The response JSON the user asked to see has 60 lines, so it is collapsed to a bare \"› Show all 60 lines\" link with no content. The first console entry shows nothing about what was logged, and the user has to click to see the very thing this fix is for. · When coll"
+  },
+  {
+   "at": "2026-12-06T09:52:54.862Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "[design] · /app response tab bar, any request with logs + assertions, 1440 dark+light (B3/crop-45.png, crop-46.png) · The Console \"has logs\" dot (bg-theme-accent = rgb 52 211 153) and the Tests \"all passed\" dot (bg-emerald-500) are the same green, side by side, so \"has logs\" reads as \"passed\". The Console dot also stays green when the log contains `[error]` lines. Headers in the same bar uses a co"
+  },
+  {
+   "at": "2026-12-06T09:40:03.447Z",
    "type": "review_started",
    "tasks": [
-    "F4.1",
-    "F4.2"
+    "F5.1",
+    "F6.2",
+    "F7.1",
+    "F7.3",
+    "F7.4"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:17:34.042Z",
+   "at": "2026-12-06T09:39:50.354Z",
    "type": "verify_passed",
    "tasks": [
-    "F3.3"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:13:57.914Z",
+   "at": "2026-12-06T09:39:41.396Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "No spec asserts the active response trigger carries the accent underline (round-1 regression uncovered)"
+  },
+  {
+   "at": "2026-12-06T09:37:40.499Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "Hovering the active response tab turns its text from accent to foreground"
+  },
+  {
+   "at": "2026-12-06T09:37:40.383Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "Active response tab keeps primitive shadow-sm (group-variant selector outranks data-active:shadow-none); faint edge in light"
+  },
+  {
+   "at": "2026-12-06T09:34:40.418Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F3.3"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:13:41.115Z",
+   "at": "2026-12-06T09:34:40.339Z",
    "type": "reviewer_verdict",
    "tasks": [
-    "F3.3"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:13:17.838Z",
+   "at": "2026-12-06T09:33:30.451Z",
    "type": "dirty_snapshot",
    "text": ""
   },
   {
-   "at": "2026-12-06T04:13:17.791Z",
+   "at": "2026-12-06T09:33:30.409Z",
    "type": "preflight_passed",
    "tasks": [
-    "F3.3"
+    "F5.1"
    ],
    "text": ""
   },
   {
-   "at": "2026-12-06T04:13:15.468Z",
+   "at": "2026-12-06T09:33:28.251Z",
    "type": "task_built",
    "tasks": [
-    "F3.3"
+    "F5.1"
    ],
-   "text": "DataSection hosts ImportDialog; Go to Import opens modal in place; 3 e2e fixed, 17 passed; settings unit 136 pass; tsc clean"
+   "text": "active tab uses data-active accent underline; pill overridden; p1-open-in-relay failure pre-existing (virtualized tree)"
   },
   {
-   "at": "2026-12-06T04:10:37.603Z",
-   "type": "task_failed",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": "AC edited after SPEC_ISSUE: Go to Import must open Import modal in place; 3 e2e tests broken by /import deletion"
-  },
-  {
-   "at": "2026-12-06T04:10:00.990Z",
-   "type": "note",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": "SPEC_ISSUE resolved by user: Go to Import closes the backup dialog and opens the Import modal in place on Settings > Data; update 3 stale e2e tests"
-  },
-  {
-   "at": "2026-12-06T04:08:08.195Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F4.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:08:08.195Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F4.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:08:08.195Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F4.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:08:08.195Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F3.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:08:08.194Z",
-   "type": "verify_passed",
-   "tasks": [
-    "F3.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T04:08:08.194Z",
-   "type": "blocked",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": "[spec-issue] · AC4 \"The foreign-file backup error link lands on Settings > Data\" contradicts F3's intent. Said: \"why doesnt it open the existing modal that gets opened from the plus menu button ... should we have both or only the modal\". Decision: modal only; the backup-error link is \"repointed\". The backup dialog that shows the foreign-file error now lives in Settings > Data, so a link that \"land"
-  },
-  {
-   "at": "2026-12-06T04:05:55.291Z",
-   "type": "advisory",
-   "tasks": [
-    "F4.3"
-   ],
-   "text": "qa fixture snap writes to agent_docs/qa/shortcuts-modal instead of the dashboard"
-  },
-  {
-   "at": "2026-12-06T04:05:55.224Z",
-   "type": "advisory",
-   "tasks": [
-    "F4.1"
-   ],
-   "text": "Shortcuts modal query/activeIndex persist across reopen; reset on open"
-  },
-  {
-   "at": "2026-12-06T04:05:55.148Z",
-   "type": "advisory",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": "Verify grep matches Relay slash command name \"/import\" (slashCommands.ts:156), not the route; acceptable"
-  },
-  {
-   "at": "2026-12-06T03:59:09.223Z",
-   "type": "verify_started",
-   "tasks": [
-    "F3.1",
-    "F3.2",
-    "F3.3",
-    "F4.1",
-    "F4.2",
-    "F4.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:59:09.094Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F4.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:59:09.094Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F4.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:59:09.094Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:59:09.094Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:59:09.093Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:57.883Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F4.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:38.930Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F4.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:38.930Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F4.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:38.929Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:38.929Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.2"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:38.929Z",
-   "type": "reviewer_verdict",
-   "tasks": [
-    "F3.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:10.280Z",
-   "type": "dirty_snapshot",
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:10.232Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F4.3"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:58:10.232Z",
-   "type": "preflight_passed",
-   "tasks": [
-    "F3.1"
-   ],
-   "text": ""
-  },
-  {
-   "at": "2026-12-06T03:57:57.312Z",
-   "type": "task_built",
-   "tasks": [
-    "F4.3"
-   ],
-   "text": "2/2 scenarios, flake x3 clean"
-  },
-  {
-   "at": "2026-12-06T03:52:18.055Z",
+   "at": "2026-12-06T05:13:09.977Z",
    "type": "task_started",
    "tasks": [
-    "F4.3"
+    "F5.1"
    ],
    "text": "",
-   "batch": "B2"
+   "batch": "B3"
   },
   {
-   "at": "2026-12-06T03:52:15.318Z",
-   "type": "dirty_snapshot",
+   "at": "2026-12-06T05:10:58.389Z",
+   "type": "advisory",
+   "tasks": [
+    "F7.4"
+   ],
+   "text": "HubTab no-match empty-state copy hardcoded English"
+  },
+  {
+   "at": "2026-12-06T05:10:58.256Z",
+   "type": "advisory",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": "Collapsed console JSON hides all lines (no preview); warn text-yellow-500 low contrast in light"
+  },
+  {
+   "at": "2026-12-06T05:10:58.120Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "Console/Tests tab dots are colour-only, no accessible text"
+  },
+  {
+   "at": "2026-12-06T05:10:57.960Z",
+   "type": "advisory",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "p1-open-in-relay e2e: 17/17 fail at openSampleRequest (sample request not rendered in virtualized 75-item collection), unrelated to B3; retargeted clicks unproven"
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F7.4"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F7.3"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F7.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F7.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F6.2"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.533Z",
+   "type": "verify_passed",
+   "tasks": [
+    "F6.1"
+   ],
+   "text": ""
+  },
+  {
+   "at": "2026-12-06T05:10:47.532Z",
+   "type": "verify_failed",
+   "tasks": [
+    "F5.1"
+   ],
+   "text": "[code-bug] · AC \"the active tab uses the accent underline in light and dark\" (src/components/response/ResponsePanel.tsx:188) · `ResponseTabTrigger` styles the active state with `data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent`, but the base-ui TabsTrigger sets `data-active` / `aria-selected`, never `data-state`. Measured on the active Console/Tests trigger: border-b"
+  },
+  {
+   "at": "2026-12-06T04:52:02.809Z",
+   "type": "reviewer_verdict",
+   "tasks": [
+    "F7.4"
+   ],
    "text": ""
   }
  ]

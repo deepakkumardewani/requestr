@@ -579,8 +579,7 @@ test.describe("Relay undo fidelity and open-request edits @qa", () => {
       const seeded = await requestRecord(page, requestId);
       expect(seeded?.assertions).toHaveLength(1);
       await page.getByTestId("send-request-btn").click();
-      await page.getByTestId("response-tab-more").click();
-      await page.getByTestId("response-more-tests").click();
+      await page.getByTestId("response-tab-tests").click();
       await expect(assertionRows).toHaveCount(1);
       // A second assertion that exists only in the tab until Save all & close.
       await page.getByRole("button", { name: "Add Assertion" }).click();

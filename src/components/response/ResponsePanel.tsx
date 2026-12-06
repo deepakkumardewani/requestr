@@ -3,7 +3,6 @@
 import {
   AlertTriangle,
   Braces,
-  ChevronDown,
   Copy,
   Download,
   FileCode2,
@@ -26,12 +25,6 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { OpenInRelayButton } from "@/components/relay/OpenInRelayButton";
 import { CodeGenPanel } from "@/components/request/CodeGenPanel";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -42,6 +35,7 @@ import {
 } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { useAI } from "@/hooks/useAI";
+import { formatLogLine } from "@/lib/consoleFormat";
 import { formatJson } from "@/lib/jsonDiff";
 import {
   estimateHeaderBlockBytes,
@@ -158,10 +152,59 @@ const EMPTY_UNRESOLVED_VARS: string[] = [];
 
 type ViewMode = "pretty" | "raw" | "preview";
 
-const PRIMARY_TABS = ["response", "headers", "timing"] as const;
-const MORE_TABS = ["console", "tests", "transform", "code"] as const;
-type PrimaryTab = (typeof PRIMARY_TABS)[number];
-type MoreTab = (typeof MORE_TABS)[number];
+type ResponseTab =
+  | "response"
+  | "headers"
+  | "timing"
+  | "console"
+  | "tests"
+  | "transform"
+  | "code";
+
+type TabIndicator = "neutral" | "pass" | "fail";
+
+const TAB_INDICATOR_CLASS: Record<TabIndicator, string> = {
+  neutral: "bg-muted-foreground",
+  pass: "bg-emerald-500",
+  fail: "bg-destructive",
+};
+
+type ResponseTabTriggerProps = {
+  value: ResponseTab;
+  label: string;
+  count?: number;
+  indicator?: TabIndicator;
+};
+
+function ResponseTabTrigger({
+  value,
+  label,
+  count,
+  indicator,
+}: ResponseTabTriggerProps) {
+  return (
+    <TabsTrigger
+      value={value}
+      data-testid={`response-tab-${value}`}
+      className="h-7 shrink-0 flex-none gap-1 rounded-none border-b-2 border-transparent px-3 text-xs transition-colors duration-150 motion-reduce:transition-none data-active:border-b-theme-accent data-active:bg-transparent data-active:text-theme-accent data-active:shadow-none group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:hover:text-theme-accent dark:data-active:hover:text-theme-accent dark:data-active:border-transparent dark:data-active:border-b-theme-accent dark:data-active:bg-transparent dark:data-active:text-theme-accent"
+    >
+      {label}
+      {count !== undefined && (
+        <span className="text-xs text-muted-foreground">({count})</span>
+      )}
+      {indicator && (
+        <span
+          data-testid={`response-tab-${value}-indicator`}
+          data-indicator={indicator}
+          className={cn(
+            "h-1.5 w-1.5 rounded-full",
+            TAB_INDICATOR_CLASS[indicator],
+          )}
+        />
+      )}
+    </TabsTrigger>
+  );
+}
 
 function detectViewMode(contentType: string): ViewMode {
   if (contentType.includes("text/html")) return "preview";
@@ -346,9 +389,8 @@ function SizeDetailTooltip({
 export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
   const router = useRouter();
   const [summary, setSummary] = useState<string | null>(null);
-  const [activeResponseTab, setActiveResponseTab] = useState<
-    PrimaryTab | MoreTab
-  >("response");
+  const [activeResponseTab, setActiveResponseTab] =
+    useState<ResponseTab>("response");
   const [viewMode, setViewMode] = useState<ViewMode>("pretty");
   const {
     run: summarize,
@@ -387,6 +429,12 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
   const isLoading = loading[tabId] ?? false;
   const error = errors[tabId] ?? null;
   const tabLogs = scriptLogs[tabId] ?? [];
+  const consoleIndicator: TabIndicator | undefined =
+    tabLogs.length === 0
+      ? undefined
+      : tabLogs.some((line) => formatLogLine(line).level === "error")
+        ? "fail"
+        : "neutral";
 
   const t = useTranslations("response");
   const et = useTranslations("errors");
@@ -748,112 +796,45 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
         {/* Response tabs */}
         <Tabs
           value={activeResponseTab}
-          onValueChange={(v) => setActiveResponseTab(v as PrimaryTab | MoreTab)}
+          onValueChange={(v) => setActiveResponseTab(v as ResponseTab)}
           className="flex flex-col overflow-hidden"
           style={{ flex: "1 1 0", minHeight: 0 }}
         >
-          <TabsList className="h-8 shrink-0 rounded-none border-b bg-transparent px-3 justify-start gap-0">
-            <TabsTrigger
-              value="response"
-              data-testid="response-tab-response"
-              className="h-7 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
-            >
-              {t("tabs.response")}
-            </TabsTrigger>
-            <TabsTrigger
+          <TabsList className="h-8 w-full shrink-0 justify-start gap-0 overflow-x-auto rounded-none border-b bg-transparent px-3">
+            <ResponseTabTrigger value="response" label={t("tabs.response")} />
+            <ResponseTabTrigger
               value="headers"
-              data-testid="response-tab-headers"
-              className="h-7 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
-            >
-              {t("tabs.headers")}
-              <span className="ml-1 text-xs text-muted-foreground">
-                ({Object.keys(response.headers).length})
-              </span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="timing"
-              data-testid="response-tab-timing"
-              className="h-7 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
-            >
-              {t("tabs.timing")}
-            </TabsTrigger>
-            {/* Hidden triggers so base-ui registers More tab values */}
-            <TabsTrigger value="console" className="sr-only" tabIndex={-1}>
-              {t("tabs.console")}
-            </TabsTrigger>
-            <TabsTrigger value="tests" className="sr-only" tabIndex={-1}>
-              Tests
-            </TabsTrigger>
-            <TabsTrigger value="transform" className="sr-only" tabIndex={-1}>
-              {t("tabs.transform")}
-            </TabsTrigger>
-            <TabsTrigger value="code" className="sr-only" tabIndex={-1}>
-              {t("tabs.code")}
-            </TabsTrigger>
-            {/* "More" dropdown for Console, Tests, Transform */}
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                data-testid="response-tab-more"
-                className={cn(
-                  "flex h-7 items-center gap-1 rounded-none border-b-2 border-transparent px-3 text-xs text-muted-foreground hover:text-foreground",
-                  (activeResponseTab === "console" ||
-                    activeResponseTab === "tests" ||
-                    activeResponseTab === "transform" ||
-                    activeResponseTab === "code") &&
-                    "border-b-theme-accent text-theme-accent",
-                )}
-              >
-                More
-                {(tabLogs.length > 0 || assertionFailedCount > 0) && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-theme-accent" />
-                )}
-                <ChevronDown className="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="min-w-[120px]">
-                <DropdownMenuItem
-                  onClick={() => setActiveResponseTab("console")}
-                  data-testid="response-more-console"
-                  className="gap-2 text-xs"
-                >
-                  Console
-                  {tabLogs.length > 0 && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-theme-accent" />
-                  )}
-                </DropdownMenuItem>
-                {activeTab?.type === "http" && (
-                  <DropdownMenuItem
-                    onClick={() => setActiveResponseTab("tests")}
-                    data-testid="response-more-tests"
-                    className="gap-2 text-xs"
-                  >
-                    Tests
-                    {assertionFailedCount > 0 && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-destructive" />
-                    )}
-                    {assertionResults.length > 0 &&
-                      assertionFailedCount === 0 && (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      )}
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem
-                  onClick={() => setActiveResponseTab("transform")}
-                  data-testid="response-more-transform"
-                  className="gap-2 text-xs"
-                >
-                  {t("tabs.transform")}
-                </DropdownMenuItem>
-                {activeTab?.type === "http" && (
-                  <DropdownMenuItem
-                    onClick={() => setActiveResponseTab("code")}
-                    data-testid="response-more-code"
-                    className="gap-2 text-xs"
-                  >
-                    {t("tabs.code")}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              label={t("tabs.headers")}
+              count={Object.keys(response.headers).length}
+            />
+            <ResponseTabTrigger value="timing" label={t("tabs.timing")} />
+            <span
+              aria-hidden="true"
+              data-testid="response-tab-separator"
+              className="mx-2 h-4 w-px shrink-0 bg-border"
+            />
+            <ResponseTabTrigger
+              value="console"
+              label={t("tabs.console")}
+              indicator={consoleIndicator}
+            />
+            {activeTab?.type === "http" && (
+              <ResponseTabTrigger
+                value="tests"
+                label={t("tabs.tests")}
+                indicator={
+                  assertionFailedCount > 0
+                    ? "fail"
+                    : assertionResults.length > 0
+                      ? "pass"
+                      : undefined
+                }
+              />
+            )}
+            <ResponseTabTrigger value="transform" label={t("tabs.transform")} />
+            {activeTab?.type === "http" && (
+              <ResponseTabTrigger value="code" label={t("tabs.code")} />
+            )}
           </TabsList>
 
           <div className="flex-1 overflow-hidden">

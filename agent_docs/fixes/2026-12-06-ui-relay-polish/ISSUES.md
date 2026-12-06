@@ -178,7 +178,7 @@
 **Screenshots:** shots/F5-1.png
 **Try in UI:** Send a request ; the response tab bar has no More menu ; click Console, Tests, Transform, Code directly ; narrow the panel and the bar scrolls
 
-### F5.1 Replace the More dropdown with direct tabs and a separator ☐
+### ✅ F5.1 Replace the More dropdown with direct tabs and a separator
 - **Kind:** implementation
 - **Files:** `src/components/response/ResponsePanel.tsx` (edit), `src/components/response/ResponsePanelTabs.spec.tsx` (edit), `src/components/response/ResponsePanel.spec.tsx` (edit)
 - **Risk:** medium
@@ -205,7 +205,7 @@
 **Screenshots:** shots/F6-1.png
 **Try in UI:** Send a request whose script logs the response ; open the Console tab ; JSON appears indented and readable with no horizontal overflow ; long blocks collapse
 
-### F6.1 Unit: formatLogLine pure helper ☐
+### ✅ F6.1 Unit: formatLogLine pure helper
 - **Kind:** unit
 - **Spec:** `src/lib/consoleFormat.spec.ts`
 - **Files:** none
@@ -218,7 +218,7 @@
 - **Verify:**
   - `bun run test src/lib/consoleFormat.spec.ts`
 
-### F6.2 Render formatted, wrapped console entries ☐
+### ✅ F6.2 Render formatted, wrapped console entries
 - **Kind:** implementation
 - **Files:** `src/components/response/ConsoleViewer.tsx` (edit)
 - **Risk:** low
@@ -243,7 +243,7 @@
 **Screenshots:** shots/F7-1.png, shots/F7-2.png
 **Try in UI:** Collections tab, search "dummyjson" ; only the results list scrolls and Send feedback stays below it ; requests sit under collection headings with no collection line in each item ; switch to API Hub and type a provider name and the cards filter
 
-### F7.1 Bound the search results region and fix the feedback overlap ☐
+### ✅ F7.1 Bound the search results region and fix the feedback overlap
 - **Kind:** implementation
 - **Files:** `src/components/layout/LeftPanel.tsx` (edit), `src/components/layout/SidebarSearch.tsx` (edit)
 - **Risk:** low
@@ -257,7 +257,7 @@
   - `bun run test src/components/layout/LeftPanel.spec.tsx`
   - agent-browser: search "dummyjson", scroll the list, screenshot
 
-### F7.2 Unit: group search results by collection ☐
+### ✅ F7.2 Unit: group search results by collection
 - **Kind:** unit
 - **Spec:** `src/lib/searchGroups.spec.ts`
 - **Files:** none
@@ -271,7 +271,7 @@
 - **Verify:**
   - `bun run test src/lib/searchGroups.spec.ts`
 
-### F7.3 Render grouped results with sticky collection headers ☐
+### ✅ F7.3 Render grouped results with sticky collection headers
 - **Kind:** implementation
 - **Files:** `src/components/layout/SidebarSearch.tsx` (edit)
 - **Risk:** medium
@@ -285,7 +285,7 @@
 - **Verify:**
   - agent-browser: search "dummyjson" in the Collections tab, screenshot
 
-### F7.4 Make search filter the API Hub tab ☐
+### ✅ F7.4 Make search filter the API Hub tab
 - **Kind:** implementation
 - **Files:** `src/components/hub/HubTab.tsx` (edit), `src/components/layout/LeftPanel.tsx` (edit), `src/components/hub/HubTab.spec.tsx` (edit)
 - **Risk:** low

@@ -7,6 +7,7 @@
     "preview": "プレビュー",
     "timing": "タイミング",
     "console": "コンソール",
+    "tests": "Tests",
     "transform": "Transform",
     "code": "Code"
   },
@@ -49,7 +50,9 @@
     "value": "値"
   },
   "console": {
-    "empty": "コンソール出力はありません"
+    "empty": "コンソール出力はありません",
+    "collapse": "折りたたむ",
+    "expand": "{count} 行すべてを表示"
   },
   "truncated": "レスポンスが{size}で切り詰められました。完全なレスポンスをダウンロード",
   "downloadFull": "完全なレスポンスをダウンロード",

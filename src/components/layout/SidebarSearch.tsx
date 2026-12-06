@@ -1,13 +1,15 @@
 "use client";
 
-import { FolderOpen, GitBranch, Globe2, Search, X } from "lucide-react";
+import { GitBranch, Globe2, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { MethodBadge } from "@/components/common/MethodBadge";
+import { HistoryDayHeader } from "@/components/history/HistoryDayHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { groupRequestsByCollection } from "@/lib/searchGroups";
 import { useChainStore } from "@/stores/useChainStore";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useEnvironmentsStore } from "@/stores/useEnvironmentsStore";
@@ -78,9 +80,10 @@ export function SidebarSearchResults({
 
   const term = query.toLowerCase();
 
-  const matchedRequests = requests.filter(
-    (r) =>
-      r.name.toLowerCase().includes(term) || r.url.toLowerCase().includes(term),
+  const requestGroups = groupRequestsByCollection(requests, collections, term);
+  const matchedRequestCount = requestGroups.reduce(
+    (n, g) => n + g.requests.length,
+    0,
   );
 
   const matchedEnvironments = environments.filter((e) =>
@@ -95,13 +98,9 @@ export function SidebarSearchResults({
   );
 
   const hasResults =
-    matchedRequests.length > 0 ||
+    matchedRequestCount > 0 ||
     matchedEnvironments.length > 0 ||
     matchedChains.length > 0;
-
-  function getCollectionName(req: RequestModel) {
-    return collections.find((c) => c.id === req.collectionId)?.name ?? "";
-  }
 
   function handleOpenRequest(req: RequestModel) {
     const existing = tabs.find((t) => t.requestId === req.id);
@@ -128,7 +127,7 @@ export function SidebarSearchResults({
   }
 
   return (
-    <ScrollArea className="flex-1">
+    <ScrollArea className="h-full min-h-0">
       <div className="py-2">
         {!hasResults && (
           <p className="px-3 py-4 text-center text-xs text-muted-foreground">
@@ -136,29 +135,27 @@ export function SidebarSearchResults({
           </p>
         )}
 
-        {matchedRequests.length > 0 && (
-          <section>
-            <div className="flex items-center gap-1.5 px-3 pb-1 pt-2">
-              <FolderOpen className="h-3 w-3 text-muted-foreground" />
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {t("requests")}
-              </span>
-            </div>
-            {matchedRequests.map((req) => (
-              <button
-                key={req.id}
-                type="button"
-                className="flex w-full items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
-                onClick={() => handleOpenRequest(req)}
-              >
-                <MethodBadge method={req.method} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs">{req.name}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">
-                    {getCollectionName(req)}
-                  </p>
-                </div>
-              </button>
+        {requestGroups.length > 0 && (
+          <section data-testid="search-request-groups" className="pl-1 pr-2.5">
+            {requestGroups.map((group) => (
+              <div key={group.collectionId}>
+                <HistoryDayHeader
+                  label={`${group.name} (${group.requests.length})`}
+                />
+                {group.requests.map((req) => (
+                  <button
+                    key={req.id}
+                    type="button"
+                    className="flex w-full items-center gap-2 px-2 py-1.5 text-left transition-colors duration-150 hover:bg-muted active:bg-muted/70 focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
+                    onClick={() => handleOpenRequest(req)}
+                  >
+                    <MethodBadge method={req.method} />
+                    <p className="min-w-0 flex-1 truncate text-xs">
+                      {req.name}
+                    </p>
+                  </button>
+                ))}
+              </div>
             ))}
           </section>
         )}
@@ -175,7 +172,7 @@ export function SidebarSearchResults({
               <button
                 key={env.id}
                 type="button"
-                className="flex w-full items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors duration-150 hover:bg-muted active:bg-muted/70 focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
                 onClick={() => {
                   setEnvManagerOpen(true, env.id);
                   onClose();
@@ -200,7 +197,7 @@ export function SidebarSearchResults({
               <button
                 key={chain.id}
                 type="button"
-                className="flex w-full items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors duration-150 hover:bg-muted active:bg-muted/70 focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
                 onClick={() => {
                   router.push(`/chain/${chain.id}`);
                   onClose();

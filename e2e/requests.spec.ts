@@ -308,8 +308,7 @@ test.describe("HTTP Requests", () => {
     await expect(badge).toBeVisible({ timeout: 15000 });
     await expect(badge).toHaveText("200");
 
-    await page.getByTestId("response-tab-more").click();
-    await page.getByTestId("response-more-console").click();
+    await page.getByTestId("response-tab-console").click();
     await expect(page.getByTestId("response-console-viewer")).toContainText(
       "pre-script ran",
     );
@@ -340,8 +339,7 @@ test.describe("HTTP Requests", () => {
     const badge = page.getByTestId("response-status-badge");
     await expect(badge).toBeVisible({ timeout: 15000 });
 
-    await page.getByTestId("response-tab-more").click();
-    await page.getByTestId("response-more-console").click();
+    await page.getByTestId("response-tab-console").click();
     await expect(page.getByTestId("response-console-viewer")).toContainText(
       "status: 200",
     );
@@ -395,8 +393,7 @@ test.describe("HTTP Requests", () => {
     await expect(badge).toBeVisible({ timeout: 15000 });
     await expect(badge).toHaveText("200");
 
-    await page.getByTestId("response-tab-more").click();
-    await page.getByTestId("response-more-console").click();
+    await page.getByTestId("response-tab-console").click();
     await expect(page.getByTestId("response-console-viewer")).toContainText(
       "Essence Mascara Lash Princess",
     );

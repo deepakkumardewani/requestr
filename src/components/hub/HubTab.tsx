@@ -14,7 +14,17 @@ type ProviderEntry = {
 
 type LoadState = "loading" | "ready" | "error";
 
-export function HubTab() {
+type HubTabProps = {
+  query?: string;
+};
+
+function matchesQuery({ slug, meta }: ProviderEntry, term: string) {
+  return [slug, meta.name, meta.providerName, meta.description].some((v) =>
+    v?.toLowerCase().includes(term),
+  );
+}
+
+export function HubTab({ query = "" }: HubTabProps) {
   const [providers, setProviders] = useState<ProviderEntry[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -77,10 +87,26 @@ export function HubTab() {
     );
   }
 
+  const term = query.trim().toLowerCase();
+  const visible = term
+    ? providers.filter((p) => matchesQuery(p, term))
+    : providers;
+
+  if (visible.length === 0) {
+    return (
+      <div className="p-4">
+        <EmptyState
+          title={`No results for "${query.trim()}"`}
+          description="Try a different provider name."
+        />
+      </div>
+    );
+  }
+
   return (
     <ScrollArea className="h-full">
       <div className="space-y-2 p-3">
-        {providers.map(({ slug, meta }) => (
+        {visible.map(({ slug, meta }) => (
           <HubProviderCard key={slug} slug={slug} meta={meta} />
         ))}
       </div>
