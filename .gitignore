@@ -90,3 +90,9 @@ scripts/capture/demo/out/
 !.dashboard/fixes-2026-12-06-ui-relay-polish/data.js
 !.dashboard/fixes-2026-12-06-ui-relay-polish/constraint.txt
 !.dashboard/fixes-2026-12-06-ui-relay-polish/events.jsonl
+!.dashboard/fixes-2026-12-08-relay-agent-reliability/
+.dashboard/fixes-2026-12-08-relay-agent-reliability/*
+!.dashboard/fixes-2026-12-08-relay-agent-reliability/index.html
+!.dashboard/fixes-2026-12-08-relay-agent-reliability/data.js
+!.dashboard/fixes-2026-12-08-relay-agent-reliability/constraint.txt
+!.dashboard/fixes-2026-12-08-relay-agent-reliability/events.jsonl
