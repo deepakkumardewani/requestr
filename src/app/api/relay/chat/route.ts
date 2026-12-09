@@ -202,6 +202,19 @@ function keepInvalidCallText(): TransformStream<
   });
 }
 
+/**
+ * Records why the model stopped, so the client can tell a cut-off answer
+ * (`length`) from a finished one. Provider-neutral: the SDK normalises it.
+ */
+function finishMetadata({
+  part,
+}: {
+  part: { type: string; finishReason?: string };
+}): { finishReason: string } | undefined {
+  if (part.type !== "finish" || !part.finishReason) return undefined;
+  return { finishReason: part.finishReason };
+}
+
 function onStreamError(error: unknown): string {
   // A call the SDK rejected before it ran is the model's slip, not an outage.
   if (
@@ -238,9 +251,10 @@ export async function POST(req: Request): Promise<Response> {
   if (!turnGuard.ok) return guardResponse(turnGuard);
 
   try {
+    const maxSteps = requestMaxSteps(req);
     const result = streamText({
       model: getRelayModel(),
-      system: buildSystemPrompt(context),
+      system: buildSystemPrompt(context, maxSteps),
       tools: toolsForTurn(messages),
       messages: await convertToModelMessages(
         messages as unknown as UIMessage[],
@@ -248,7 +262,7 @@ export async function POST(req: Request): Promise<Response> {
       ),
       // The client owns the per-turn step budget; this only bounds one request.
       // The setting is clamped, never trusted as sent.
-      stopWhen: stepCountIs(requestMaxSteps(req)),
+      stopWhen: stepCountIs(maxSteps),
       providerOptions: relayProviderOptions,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
@@ -258,6 +272,7 @@ export async function POST(req: Request): Promise<Response> {
         onError: onStreamError,
         sendReasoning: false,
         sendSources: false,
+        messageMetadata: finishMetadata,
       })
       .pipeThrough(keepInvalidCallText())
       .pipeThrough(stripProviderMetadata());

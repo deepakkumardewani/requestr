@@ -29,7 +29,7 @@ import { useRelayPermissionStore } from "@/stores/useRelayPermissionStore";
 import { useRelayStore } from "@/stores/useRelayStore";
 import { useRelayTurnStore } from "@/stores/useRelayTurnStore";
 import { useTabsStore } from "@/stores/useTabsStore";
-import { readTurnTiming, resolveTurnLabel } from "@/lib/relay/timing";
+import { readTurnTiming, resolveTurnLabel, startTurn } from "@/lib/relay/timing";
 import {
   countStepsSinceLastUser,
   shouldContinueToolLoop,
@@ -410,6 +410,24 @@ describe("useRelayChat persistence", () => {
     await waitFor(() => expect(result.current.messages).toHaveLength(2));
     expect(textOf(result.current.messages[0])).toBe("earlier");
     expect(result.current.interruptedMessageId).toBe("a1");
+  });
+
+  it("shows the interrupted notice for a stamped turn and clears it when a new turn starts", async () => {
+    const cutOff: UIMessage = {
+      ...assistantMessage("a1", "step one"),
+      metadata: { turn: { ...startTurn(1000), status: "running" } },
+    };
+    await storeThread("t-old", [userMessage("u1", "earlier"), cutOff]);
+    hydrateWith("t-old");
+    fetchMock.mockResolvedValueOnce(textTurn("Fresh").response);
+    const { result } = renderHook(() => useRelayChat());
+
+    await waitFor(() => expect(result.current.error).toEqual({ code: "turn_interrupted" }));
+
+    act(() => result.current.send("go on"));
+    await waitFor(() => expect(textOf(result.current.messages.at(-1))).toBe("Fresh"));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.error).toBeNull();
   });
 
   it("waits for hydration before restoring", async () => {

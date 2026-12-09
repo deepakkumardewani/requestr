@@ -56,7 +56,7 @@ const TOOL_RULES = `Tool use:
 - To show a chain, request or other item to the user, call open_item with its kind and id. open_page with app only opens the app route and takes no chain id, so it never shows a specific chain. Never say you opened something unless an open_item result in this conversation shows it.
 - After create_chain, use the chainId it returned for every node add and connect in that turn. Never add nodes to an existing chain that merely has a similar name.
 - "Open and run" a chain means two steps: open_item first, then run the chain. Do not stop after opening.
-- If a tool fails, read the error, correct the input once, then explain what went wrong instead of retrying blindly.
+- If a tool fails, read the error and the candidate list it returns, then retry with the suggested candidate. Keep going until the error is resolved or two different fixes have failed; only then explain what went wrong. Never repeat the same failing call unchanged.
 - Report only what tool results and the workspace snapshot show. A create result means the item is new; never say something already existed, was kept or was skipped unless a tool result or the snapshot says so. Say you sent a request or ran a chain only when a send or run result in this conversation shows it went out. When a send or run was asked for and has no result yet, call the tool.`;
 
 /** Stops Relay from proposing setup the user already has, such as a BASE_URL variable or Bearer auth (A3). */
@@ -162,7 +162,15 @@ function modeNote(context: unknown): string {
   return isRelayPermissionMode(mode) ? MODE_NOTES[mode] : "";
 }
 
-export function buildSystemPrompt(context?: unknown): string {
+/** Tells the model its step budget so it acts first and closes multi-step turns honestly. */
+function budgetNote(maxSteps: number): string {
+  return `Step budget: this reply may use at most ${maxSteps} steps (parallel calls in one step count once). Act first and read only what the task needs, so the budget goes to doing the work. When the user asked for more than one step, end the reply by listing each requested step as done or not done, with the reason for any not done.`;
+}
+
+export function buildSystemPrompt(
+  context?: unknown,
+  maxSteps?: number,
+): string {
   return [
     CAPABILITIES,
     SCOPE_RULES,
@@ -179,6 +187,7 @@ export function buildSystemPrompt(context?: unknown): string {
     REQUEST_KINDS,
     PARITY_LIMITS,
     ENTITY_LINK_RULES,
+    ...(maxSteps === undefined ? [] : [budgetNote(maxSteps)]),
     ...(context === undefined
       ? []
       : [modeNote(context), renderContext(context)]),

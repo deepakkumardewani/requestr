@@ -40,6 +40,7 @@ import {
   beginLiveTurn,
   declinePendingTools,
   derivePhase,
+  endedTurnNotice,
   hasOpenToolCall,
   hasText,
   isUnchangedRestore,
@@ -52,6 +53,7 @@ import {
   shouldContinueToolLoop,
   type ToolResolution,
   trimToLastCompletedStep,
+  wasRestoredInterrupted,
   withKeptChangeIds,
   withRunningTurn,
 } from "./relayTurnHelpers";
@@ -241,6 +243,8 @@ export function useRelayChat(): RelayChat {
   const restoreRef = useRef<Promise<void>>(Promise.resolve());
   /** Messages just loaded from storage; re-saving them would only bump the thread's age. */
   const restoredMessagesRef = useRef<UIMessage[] | null>(null);
+  /** A restore found calls cut short by a closed page; the thread offers to continue. */
+  const [restoredInterrupted, setRestoredInterrupted] = useState(false);
   const interruptedIdRef = useRef<string | null>(null);
   interruptedIdRef.current = interruptedMessageId;
 
@@ -285,6 +289,7 @@ export function useRelayChat(): RelayChat {
   // Declared before the restore effect: on a switch the restored state wins.
   useEffect(() => {
     setInterruptedMessageId(null);
+    setRestoredInterrupted(false);
     setOfflineError(null);
     useRelayStore.getState().setLiveTurn(null);
     useRelayStore.getState().setSaveFailed(false);
@@ -331,6 +336,9 @@ export function useRelayChat(): RelayChat {
           settled === thread.messages ? thread.messages : null;
         setMessages(settled);
         setInterruptedMessageId(thread.interruptedMessageId);
+        setRestoredInterrupted(
+          wasRestoredInterrupted(thread.messages, settled),
+        );
         for (const id of marked) {
           if (!runningRef.current.has(id)) void clearToolRunning(thread.id, id);
         }
@@ -394,6 +402,8 @@ export function useRelayChat(): RelayChat {
   /** Marks a new turn as under way; this is the only way out of `stopped`. */
   const beginTurn = useCallback(() => {
     finishReasonRef.current = null;
+    // The new turn replaces the cut-off one, so its notice must not outlive it.
+    setRestoredInterrupted(false);
     useRelayTurnStore.getState().transition("streaming", "a turn began");
     beginLiveTurn();
   }, []);
@@ -620,7 +630,8 @@ export function useRelayChat(): RelayChat {
   const error =
     offlineError ??
     (sdkError ? mapClientError(sdkError, online) : null) ??
-    (phase === "capped" ? { code: STEP_CAP_ERROR_CODE } : null);
+    (phase === "capped" ? { code: STEP_CAP_ERROR_CODE } : null) ??
+    endedTurnNotice({ phase, messages, restoredInterrupted });
 
   return {
     messages,

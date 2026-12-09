@@ -4,14 +4,18 @@ import {
 } from "ai";
 import { KEPT_CHANGE_IDS_KEY } from "@/lib/relay/changeGroups";
 import {
+  CUT_OFF_ERROR_CODE,
   type MappedRelayError,
   parseRelayErrorMessage,
+  type RelayDisplayError,
   TOOL_INTERRUPTED_ERROR,
   TOOL_MAYBE_APPLIED_ERROR,
+  TURN_INTERRUPTED_ERROR_CODE,
 } from "@/lib/relay/errors";
 import type { RelayPermissionMode } from "@/lib/relay/permission";
 import {
   type ObservedStep,
+  readTurnTiming,
   startTurn,
   type TurnTiming,
   withTurnTiming,
@@ -75,6 +79,52 @@ export function hitStepCap(
     lastAssistantMessageIsCompleteWithToolCalls({ messages }) &&
     countStepsSinceLastUser(messages) >= maxSteps
   );
+}
+
+/** The model stops with this reason when it hits the output limit mid-answer. */
+const FINISH_REASON_LENGTH = "length";
+
+/** True when the last reply was cut by the output limit, not finished by the model. */
+export function endedCutOff(messages: UIMessage[]): boolean {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant") return false;
+  const metadata = last.metadata as { finishReason?: unknown } | undefined;
+  return metadata?.finishReason === FINISH_REASON_LENGTH;
+}
+
+/**
+ * True when a thread loaded from storage was cut short by a closed page: calls
+ * were left open (now settled), or the last reply still carries a `running`
+ * turn stamp. The stamp covers a reload between steps, when no call was open.
+ */
+export function wasRestoredInterrupted(
+  stored: UIMessage[],
+  settled: UIMessage[],
+): boolean {
+  if (settled !== stored) return true;
+  const last = stored.at(-1);
+  if (last?.role !== "assistant") return false;
+  return readTurnTiming(last.metadata)?.status === "running";
+}
+
+/**
+ * The notice for a turn that ended without the model finishing it: a reply cut
+ * by the output limit, or calls a closed page left unanswered. Only an idle
+ * thread whose last message is the assistant's shows one, so a Continue (a new
+ * user message) clears it.
+ */
+export function endedTurnNotice({
+  phase,
+  messages,
+  restoredInterrupted,
+}: {
+  phase: TurnPhase;
+  messages: UIMessage[];
+  restoredInterrupted: boolean;
+}): RelayDisplayError | null {
+  if (phase !== "idle" || messages.at(-1)?.role !== "assistant") return null;
+  if (endedCutOff(messages)) return { code: CUT_OFF_ERROR_CODE };
+  return restoredInterrupted ? { code: TURN_INTERRUPTED_ERROR_CODE } : null;
 }
 
 /**

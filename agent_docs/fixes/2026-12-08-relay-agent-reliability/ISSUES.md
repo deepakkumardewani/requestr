@@ -25,7 +25,7 @@
 **Screenshots:** none
 **Try in UI:** In Review mode ask Relay "using the dummyjson api collection, first create then open the chain, then login, then use the token to get the user details, then get all the products" ; approve the card, the chain runs and results are summarised with no "hit Run" ; new thread, ask "login, then get the user details, then get all products, run them" ; no "Step failed" rows or uuids, no "Should I send?" ; say "turn off ask before closing unsaved tabs" ; the Settings toggle flips and Undo restores it
 
-### F1.1 Not-found errors recover instead of repeating the guess ☐
+### ✅ F1.1 Not-found errors recover instead of repeating the guess
 - **Files:** `src/lib/relay/tools/notFound.ts` (new), `src/lib/relay/tools/workspaceRead.ts` (edit), `src/lib/relay/tools/requestWrite.ts` (edit), `src/lib/relay/tools/network.ts` (edit), `src/lib/relay/tools/chainWrite.ts` (edit), `src/lib/relay/tools/destructive.ts` (edit), `src/lib/relay/tools/smart.ts` (edit), `src/lib/relay/openEntity.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -38,7 +38,7 @@
   - `rg -n "request not found" src/lib/relay` shows only the helper and its tests
   - `bun run test src/lib/relay/tools`
 
-### F1.2 Failed step row shows the request name, not the uuid ☐
+### ✅ F1.2 Failed step row shows the request name, not the uuid
 - **Files:** `src/components/relay/ToolRow.tsx` (edit), `src/lib/relay/activity.ts` (edit), `messages/en/relayDock.json` (edit)
 - **Risk:** low
 - **Surfaces:** ui
@@ -50,7 +50,7 @@
   - `bun run test src/components/relay`
   - agent-browser: in the mocked-model harness trigger a bad request id, snapshot `[data-testid=relay-tool-row][data-state=failed]` and confirm no uuid text
 
-### F1.3 Keep ids in stubbed tool results ☐
+### ✅ F1.3 Keep ids in stubbed tool results
 - **Files:** `src/lib/relay/tokenBudget.ts` (edit), `src/lib/relay/constants.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -62,7 +62,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/tokenBudget.spec.ts`
 
-### F1.4 Cut repeated reads with richer, complete collection reads ☐
+### ✅ F1.4 Cut repeated reads with richer, complete collection reads
 - **Files:** `src/lib/relay/tools/workspaceRead.ts` (edit), `src/lib/relay/tools/schemas.ts` (edit), `src/lib/relay/activity.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -75,7 +75,7 @@
   - `bun run test src/lib/relay/tools/workspaceRead.spec.ts`
   - agent-browser: replay the conv1 prompt and confirm the activity line shows one collection explored and at most one batched read
 
-### F1.5 Rewrite the prompt so Relay does the whole request ☐
+### ✅ F1.5 Rewrite the prompt so Relay does the whole request
 - **Files:** `src/lib/relay/server/systemPrompt.ts` (edit), `src/lib/relay/tools/schemas.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -90,7 +90,7 @@
   - `rg -n "press Send|do it themselves|tell the user to" src/lib/relay/server/systemPrompt.ts` shows only the scoped lines
   - `bun run test src/lib/relay/server/systemPrompt.spec.ts`
 
-### F1.6 Send and run tools are available in the same turn ☐
+### ✅ F1.6 Send and run tools are available in the same turn
 - **Files:** `src/lib/relay/tools/loadTools.ts` (edit), `src/lib/relay/capabilities.ts` (edit), `src/lib/relay/tools/schemas.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -102,7 +102,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/tools/loadTools.spec.ts`
 
-### F1.7 Settings registry and registry-backed reads ☐
+### ✅ F1.7 Settings registry and registry-backed reads
 - **Files:** `src/lib/relay/settingsRegistry.ts` (new), `src/lib/relay/tools/appSettings.ts` (edit), `src/lib/relay/changeLog.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -114,7 +114,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/tools/appSettings.spec.ts src/lib/relay/changeLog.spec.ts`
 
-### F1.8 Add a generic set_setting tool ☐
+### ✅ F1.8 Add a generic set_setting tool
 - **Files:** `src/lib/relay/tools/schemas.ts` (edit), `src/lib/relay/tools/settingsWrite.ts` (edit), `src/lib/relay/capabilities.ts` (edit), `src/lib/relay/tools/registry.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic, security
@@ -128,7 +128,7 @@
   - `bun run test src/lib/relay/tools/settingsWrite.spec.ts`
   - agent-browser: ask Relay to turn off ask-before-closing-unsaved-tabs, open Settings > General and confirm the toggle is off, then Undo and confirm it is on
 
-### F1.9 One source for capability prose and settings text ☐
+### ✅ F1.9 One source for capability prose and settings text
 - **Files:** `src/lib/relay/capabilities.ts` (edit), `src/lib/relay/server/systemPrompt.ts` (edit), `src/lib/relay/tools/schemas.ts` (edit)
 - **Risk:** low
 - **Surfaces:** logic
@@ -141,7 +141,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/capabilities.spec.ts src/lib/relay/server/systemPrompt.spec.ts`
 
-### F1.10 Unit: prompt, tool loading and stubbing lock in the new behaviour ☐
+### ✅ F1.10 Unit: prompt, tool loading and stubbing lock in the new behaviour
 - **Kind:** unit
 - **Spec:** `src/lib/relay/server/systemPrompt.spec.ts`
 - **Files:** none
@@ -154,7 +154,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/server/systemPrompt.spec.ts src/lib/relay/tokenBudget.spec.ts src/lib/relay/tools/loadTools.spec.ts`
 
-### F1.11 Unit: settings registry and set_setting ☐
+### ✅ F1.11 Unit: settings registry and set_setting
 - **Kind:** unit
 - **Spec:** `src/lib/relay/settingsRegistry.spec.ts`
 - **Files:** none
@@ -168,7 +168,7 @@
 - **Verify:**
   - `bun run test src/lib/relay/settingsRegistry.spec.ts src/lib/relay/tools/settingsWrite.spec.ts`
 
-### F1.12 E2E: no re-asking, id recovery and settings change ☐
+### ✅ F1.12 E2E: no re-asking, id recovery and settings change
 - **Kind:** e2e
 - **Spec:** `e2e/qa/relay/relay-v2-chain-live.spec.ts`
 - **Scenarios:** wrong id then recovery without a prose question @critical ; imperative run request ends with run results after the approval card @critical ; settings change via set_setting and undo @high
@@ -179,7 +179,7 @@
 - **Verify:**
   - `bunx playwright test e2e/qa/relay/relay-v2-chain-live.spec.ts --repeat-each=3 --workers=1`
 
-### F1.13 Walkthrough: replay conv1 and conv2 in the browser on a persistent profile ☐
+### ✅ F1.13 Walkthrough: replay conv1 and conv2 in the browser on a persistent profile
 - **Kind:** walkthrough
 - **Files:** none
 - **Risk:** low
@@ -315,7 +315,7 @@
 **Screenshots:** none
 **Try in UI:** Ask Relay a request with 4 steps ; the last message lists each step as done or not done ; close the tab mid-run and reopen ; the thread says the turn was interrupted instead of looking finished
 
-### F4.1 Budget awareness and per-step completion summary ☐
+### ✅ F4.1 Budget awareness and per-step completion summary
 - **Files:** `src/lib/relay/server/systemPrompt.ts` (edit), `src/app/api/relay/chat/route.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic
@@ -329,7 +329,7 @@
   - `bun run test src/lib/relay/server/systemPrompt.spec.ts`
   - agent-browser: send a 4-step request and confirm the closing message lists each step
 
-### F4.2 Handle output truncation and interrupted tool calls ☐
+### ✅ F4.2 Handle output truncation and interrupted tool calls
 - **Files:** `src/app/api/relay/chat/route.ts` (edit), `src/hooks/relayTurnHelpers.ts` (edit)
 - **Risk:** high
 - **Surfaces:** logic
@@ -343,7 +343,7 @@
   - `bun run test src/hooks/relayTurnHelpers.spec.ts`
   - agent-browser: start a multi-step turn, reload mid-run, confirm the interrupted notice appears
 
-### F4.3 Unit: loop completion behaviour ☐
+### ✅ F4.3 Unit: loop completion behaviour
 - **Kind:** unit
 - **Spec:** `src/hooks/relayTurnHelpers.spec.ts`
 - **Files:** none

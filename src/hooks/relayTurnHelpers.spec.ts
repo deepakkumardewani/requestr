@@ -17,6 +17,8 @@ import {
   declinePendingTools,
   decidedMode,
   derivePhase,
+  endedCutOff,
+  endedTurnNotice,
   forgetAwaiting,
   hasOpenToolCall,
   hasText,
@@ -32,6 +34,7 @@ import {
   shouldContinueToolLoop,
   toolNameOf,
   trimToLastCompletedStep,
+  wasRestoredInterrupted,
   withKeptChangeIds,
   withRunningTurn,
 } from "./relayTurnHelpers";
@@ -504,5 +507,148 @@ describe("withKeptChangeIds (HH-M23)", () => {
       [KEPT_CHANGE_IDS_KEY]: ["c1"],
     });
     expect(withKeptChangeIds(message, [])).toBe(message);
+  });
+});
+
+describe("cut-off and interrupted notices (F4.2)", () => {
+  const cutOff = (): UIMessage => ({
+    ...assistant([text("half an ans")]),
+    metadata: { finishReason: "length" },
+  });
+  const finished = (): UIMessage => ({
+    ...assistant([text("done")]),
+    metadata: { finishReason: "stop" },
+  });
+  const user: UIMessage = { id: "u1", role: "user", parts: [text("hi")] };
+
+  it("detects a reply that stopped on the length limit", () => {
+    expect(endedCutOff([user, cutOff()])).toBe(true);
+    expect(endedCutOff([user, finished()])).toBe(false);
+    expect(endedCutOff([user])).toBe(false);
+  });
+
+  it("offers to continue a cut-off reply and clears once the user answers", () => {
+    const input = { phase: "idle" as const, restoredInterrupted: false };
+    expect(endedTurnNotice({ ...input, messages: [user, cutOff()] })).toEqual({
+      code: "cut_off",
+    });
+    expect(
+      endedTurnNotice({ ...input, messages: [user, cutOff(), user] }),
+    ).toBeNull();
+  });
+
+  it("flags a restored interrupted turn only while idle", () => {
+    const messages = [user, finished()];
+    expect(
+      endedTurnNotice({ phase: "idle", messages, restoredInterrupted: true }),
+    ).toEqual({ code: "turn_interrupted" });
+    expect(
+      endedTurnNotice({
+        phase: "streaming",
+        messages,
+        restoredInterrupted: true,
+      }),
+    ).toBeNull();
+    expect(
+      endedTurnNotice({ phase: "idle", messages, restoredInterrupted: false }),
+    ).toBeNull();
+  });
+});
+
+describe("restored interrupted detection (F4.3)", () => {
+  const u: UIMessage = { id: "u1", role: "user", parts: [text("hi")] };
+  const stamped = (status: "running" | "done"): UIMessage => ({
+    ...assistant([text("step one")]),
+    metadata: { turn: { ...startTurn(1000), status } },
+  });
+
+  it("flags a reload between steps although no call was open to settle", () => {
+    const stored = [u, stamped("running")];
+    expect(wasRestoredInterrupted(stored, stored)).toBe(true);
+  });
+
+  it("does not flag a finished turn or a thread with no assistant reply", () => {
+    const done = [u, stamped("done")];
+    expect(wasRestoredInterrupted(done, done)).toBe(false);
+    const userOnly = [u];
+    expect(wasRestoredInterrupted(userOnly, userOnly)).toBe(false);
+  });
+
+  it("flags a thread whose open calls were settled", () => {
+    const stored = [u, stamped("done")];
+    expect(wasRestoredInterrupted(stored, [...stored])).toBe(true);
+  });
+});
+
+describe("loop completion edges (F4.3)", () => {
+  const steps = (count: number) =>
+    assistant([...Array.from({ length: count }, () => stepStart), doneRead("c")]);
+  const lengthStop = (): UIMessage => ({
+    ...assistant([text("half an ans")]),
+    metadata: { finishReason: "length" },
+  });
+
+  it("shouldContinueToolLoop keeps going below the cap and ends when the model answered in text", () => {
+    const messages = [user(), steps(1)];
+    expect(shouldContinueToolLoop({ messages })).toBe(true);
+    expect(
+      shouldContinueToolLoop({ messages: [user(), assistant([text("done")])] }),
+    ).toBe(false);
+  });
+
+  it("shouldContinueToolLoop counts steps only since the last user message", () => {
+    const messages = [user(), steps(RELAY_DEFAULT_MAX_STEPS), user(), steps(1)];
+    expect(shouldContinueToolLoop({ messages })).toBe(true);
+  });
+
+  it("endedCutOff ignores a length stop on a thread whose last message is the user's", () => {
+    expect(endedCutOff([lengthStop(), user()])).toBe(false);
+    expect(endedCutOff([])).toBe(false);
+  });
+
+  it("endedCutOff is false when the message carries no finish reason", () => {
+    expect(endedCutOff([user(), assistant([text("hi")])])).toBe(false);
+  });
+
+  it("shows the cut-off notice, not the interrupted one, when both apply", () => {
+    expect(
+      endedTurnNotice({
+        phase: "idle",
+        messages: [user(), lengthStop()],
+        restoredInterrupted: true,
+      }),
+    ).toEqual({ code: "cut_off" });
+  });
+
+  it("shows no notice while a cut-off reply is still streaming or capped", () => {
+    for (const phase of ["streaming", "capped"] as const) {
+      expect(
+        endedTurnNotice({
+          phase,
+          messages: [user(), lengthStop()],
+          restoredInterrupted: false,
+        }),
+      ).toBeNull();
+    }
+  });
+
+  it("shows no interrupted notice when the thread ends on the user's message", () => {
+    expect(
+      endedTurnNotice({
+        phase: "idle",
+        messages: [user()],
+        restoredInterrupted: true,
+      }),
+    ).toBeNull();
+  });
+
+  it("a restore that settles a dropped call yields a new array, the interrupted signal", () => {
+    const auto = toolPart({
+      name: "get_workspace_summary",
+      id: "g9",
+      state: "input-available",
+    });
+    const messages = [user(), assistant([auto])];
+    expect(settleInterruptedCalls(messages, [], new Set())).not.toBe(messages);
   });
 });

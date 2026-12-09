@@ -28,6 +28,8 @@
     "scriptContainsSecret": "A script can't contain a literal secret. Use a '{{'variable'}}' reference instead.",
     "noBaseUrl": "This request's URL is relative and no global base URL is set, so it wasn't sent.",
     "stepCap": "Relay reached its step limit for this reply. Continue to let it keep going.",
+    "cutOff": "Relay's answer was cut off because it hit the length limit. Continue to let it finish.",
+    "turnInterrupted": "This reply was interrupted before it finished. Continue to let Relay pick it back up.",
     "folderIdRefused": "That ID is a folder, not a collection. Relay will use the folder tools instead.",
     "loadToolsFirst": "Relay needs to load that tool group first and will retry.",
     "catalogAlreadyImported": "That API is already imported.",

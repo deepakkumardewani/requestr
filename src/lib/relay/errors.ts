@@ -21,8 +21,18 @@ export type RelayErrorCode = (typeof RELAY_ERROR_CODES)[number];
  */
 export const STEP_CAP_ERROR_CODE = "step_cap";
 
+/** The model's answer hit the output limit and was cut mid-reply. */
+export const CUT_OFF_ERROR_CODE = "cut_off";
+
+/** A restored thread whose turn was cut short by a closed page. */
+export const TURN_INTERRUPTED_ERROR_CODE = "turn_interrupted";
+
 /** Every code the error bubble can show: wire codes plus client-only ones. */
-export type RelayDisplayErrorCode = RelayErrorCode | typeof STEP_CAP_ERROR_CODE;
+export type RelayDisplayErrorCode =
+  | RelayErrorCode
+  | typeof STEP_CAP_ERROR_CODE
+  | typeof CUT_OFF_ERROR_CODE
+  | typeof TURN_INTERRUPTED_ERROR_CODE;
 
 /** What the error bubble offers the user to recover. */
 export type RelayRecoveryAction =
@@ -54,6 +64,11 @@ export const RELAY_ERROR_META: Record<RelayDisplayErrorCode, RelayErrorMeta> = {
   aborted: { messageKey: "errors.aborted", action: "none" },
   not_configured: { messageKey: "errors.notConfigured", action: "none" },
   [STEP_CAP_ERROR_CODE]: { messageKey: "errors.stepCap", action: "continue" },
+  [CUT_OFF_ERROR_CODE]: { messageKey: "errors.cutOff", action: "continue" },
+  [TURN_INTERRUPTED_ERROR_CODE]: {
+    messageKey: "errors.turnInterrupted",
+    action: "continue",
+  },
 };
 
 /** The user message Continue sends to let the model pick the work back up (HH-L23). */

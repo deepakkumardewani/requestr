@@ -28,6 +28,8 @@
     "scriptContainsSecret": "スクリプトにシークレットを直接書くことはできません。代わりに '{{'variable'}}' 参照を使ってください。",
     "noBaseUrl": "このリクエストのURLは相対パスで、グローバルのベースURLも未設定のため、送信されませんでした。",
     "stepCap": "Relay はこの返信のステップ上限に達しました。続けるには「続ける」を押してください。",
+    "cutOff": "Relay の回答は長さの上限に達して途中で切れました。続けるには「続ける」を押してください。",
+    "turnInterrupted": "この返信は完了前に中断されました。「続ける」を押すと Relay が再開します。",
     "folderIdRefused": "このIDはコレクションではなくフォルダです。Relayはフォルダ用のツールを使用します。",
     "loadToolsFirst": "Relayはまずそのツールグループを読み込み、再試行します。",
     "catalogAlreadyImported": "このAPIはすでにインポート済みです。",
