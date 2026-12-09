@@ -93,8 +93,59 @@ describe("buildSystemPrompt", () => {
 
   it("claims a send or run only when a tool result shows it went out", () => {
     expect(prompt).toMatch(
-      /Say you sent a request or ran a chain only when a send or run result[^\n]*otherwise say it was not sent/,
+      /Say you sent a request or ran a chain only when a send or run result[^\n]*call the tool/,
     );
+  });
+
+  it("[success] steers collection reads to one summary read instead of a read per request", () => {
+    expect(prompt).toMatch(/read a collection once with include set to summary/);
+    expect(prompt).toMatch(/do not call get_request or the environment tools per item/);
+  });
+
+  it("[success] tells Relay to do the whole request and never hand work back", () => {
+    expect(prompt).toContain("Do the whole request");
+    expect(prompt).toMatch(/"Log in", "get X"[^\n]*means send it/);
+    expect(prompt).toMatch(/"run" or "execute" a chain means run it/);
+    expect(prompt).toContain("Corrections:");
+    expect(prompt).toContain("copied character for character");
+    expect(prompt).toContain("Never hand work back");
+  });
+
+  it("[success] carries out every listed step in one turn and treats open/show as display only", () => {
+    expect(prompt).toMatch(/carry out every step in this turn, in order, without stopping to ask/);
+    expect(prompt).toMatch(/"Open" or "show" only displays the item[^\n]*never the last step/);
+    expect(prompt).toMatch(/Finish with a send or run result, not with instructions/);
+  });
+
+  it("[success] treats corrections as instructions and ids as copied, never remembered", () => {
+    expect(prompt).toMatch(/"why didn't you\.\.\.", "why did you not\.\.\.", "you forgot\.\.\." and "I meant\.\.\." are instructions/);
+    expect(prompt).toMatch(/even when an earlier turn already ran a chain/);
+    expect(prompt).toMatch(/Never answer a correction with an offer/);
+    expect(prompt).toMatch(/send those requests individually, or run the chain again/);
+    expect(prompt).toMatch(/no option buttons \(ask_user\)/);
+    expect(prompt).toMatch(/Never claim you are unable to send or run from the UI/);
+    expect(prompt).toMatch(/copied character for character from a tool result, the workspace snapshot or an attachment/);
+    expect(prompt).toMatch(/never typed from memory/);
+    expect(prompt).toMatch(/look it up again/);
+  });
+
+  it("[success] reads only what the task needs and no longer says read before you write", () => {
+    expect(prompt).toContain("Read only what the task needs");
+    expect(prompt).not.toContain("Read before you write.");
+  });
+
+  it("[success] keeps press Send to the unsaved-tab sentence only", () => {
+    const lines = prompt.split("\n").filter((line) => line.includes("press Send"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("unsaved");
+  });
+
+  it("[success] review and always-ask notes let the app's card do the asking", () => {
+    for (const mode of ["review", "always-ask"] as const) {
+      expect(buildSystemPrompt({ permissionMode: mode })).toContain(
+        "let the app's approval card ask",
+      );
+    }
   });
 
   it("lists the whole rq script API so no method is guessed", () => {
@@ -267,7 +318,7 @@ describe("buildSystemPrompt tool and scope rules (HH-M16, HH-M27, L-01)", () => 
   });
 
   it("tells the model to load a tool group before writing", () => {
-    expect(prompt).toMatch(/call load_tools once with that group/);
+    expect(prompt).toMatch(/call load_tools once, listing every group the whole request needs/);
   });
 
   it("keeps tool rules mode-neutral about approvals", () => {

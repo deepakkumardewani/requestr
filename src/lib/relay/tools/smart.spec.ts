@@ -181,7 +181,7 @@ describe("export_curl", () => {
     const { run } = setup();
     expect(await run("export_curl", { requestId: "zzz" })).toEqual({
       ok: false,
-      error: "request not found: zzz",
+      error: expect.stringContaining("request not found: zzz"),
     });
   });
 });

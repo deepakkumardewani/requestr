@@ -410,7 +410,7 @@ describe("executeTool guarantees around the gate", () => {
   it("looks for the entity before it asks for approval, so a missing one never reaches a card (L-06)", async () => {
     const { run } = setup();
     const missing = scripts({ requestId: "gone" });
-    const expected = { ok: false, error: "request not found: gone" };
+    const expected = { ok: false, error: expect.stringContaining("request not found: gone") };
     expect(await run("set_request_scripts", missing, "review")).toEqual(expected);
     expect(await run("set_request_scripts", missing, "review", true)).toEqual(expected);
   });

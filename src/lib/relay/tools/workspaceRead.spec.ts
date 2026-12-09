@@ -130,6 +130,21 @@ describe("get_request and get_collection", () => {
     expect(shallow.folders[0].folders).toBeUndefined();
   });
 
+  it("[success] lists every request at any depth, even past the depth cap", async () => {
+    const { run } = setup();
+    const shallow = data(await run("get_collection", { collectionId: "c1", depth: 1 }));
+    const ids = shallow.folders.flatMap((f: any) => f.requests.map((r: any) => r.id));
+    expect(ids).toContain("r2");
+    expect(shallow.folders[0].requests[0]).not.toHaveProperty("url");
+  });
+
+  it("[success] include summary adds url, auth, script and body facts per request", async () => {
+    const { run } = setup();
+    const out = data(await run("get_collection", { collectionId: "c1", depth: null, include: "summary" }));
+    expect(out.requests[0]).toMatchObject({ id: "r1", url: "https://api.test/r1", auth: "bearer", hasScript: false });
+    expect(out.requests[0]).toHaveProperty("body");
+  });
+
   it("[success][invalid] rejects depth above 3 and unknown collections", async () => {
     const { run } = setup();
     expect(await run("get_collection", { collectionId: "c1", depth: 4 })).toMatchObject({ ok: false });
@@ -422,7 +437,7 @@ describe("tool bodies when the live recheck is bypassed", () => {
   };
 
   it.each([
-    ["get_request", { requestId: "gone" }, "request not found: gone"],
+    ["get_request", { requestId: "gone" }, expect.stringContaining("request not found: gone")],
     ["get_collection", { collectionId: "gone", depth: null }, "collection not found: gone"],
     ["get_environment", { environmentId: "gone" }, "environment not found: gone"],
   ])("[invalid] %s reports a missing id", (name, input, error) => {

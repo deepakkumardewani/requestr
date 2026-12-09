@@ -19,6 +19,7 @@ import type {
   TabState,
 } from "@/types";
 import type { Chain } from "@/types/chain";
+import { getSettingDef } from "./settingsRegistry";
 import { createZustandStoreAccess, type StoreAccess } from "./storeAccess";
 import { trackRelayEvent } from "./telemetry";
 import type { RelayChangeRecord, RelayChangeStatus } from "./threadDb";
@@ -655,18 +656,30 @@ const SETTINGS_ACCESS: Record<SettingsGroup, SettingsGroupAccess> = {
   },
 };
 
+/** Any single registry setting is its own undo group, stored as `{ value }`. */
+const registryAccess = (id: string): SettingsGroupAccess | undefined => {
+  const def = getSettingDef(id);
+  if (!def) return undefined;
+  return {
+    read: () => ({ value: def.read() }),
+    write: (values) => def.write(values.value),
+  };
+};
+
+const settingsAccess = (id: string): SettingsGroupAccess | undefined =>
+  Object.hasOwn(SETTINGS_ACCESS, id)
+    ? SETTINGS_ACCESS[id as SettingsGroup]
+    : registryAccess(id);
+
 export const isSettingsGroup = (id: string): id is SettingsGroup =>
   Object.hasOwn(SETTINGS_ACCESS, id);
 
 /** Entity id is the group; the snapshot is that group's writable fields. */
 const settingsAdapter: Adapter = {
   read: (_env, id, before) =>
-    isSettingsGroup(id)
-      ? SETTINGS_ACCESS[id].read(isRecord(before) ? before : undefined)
-      : null,
+    settingsAccess(id)?.read(isRecord(before) ? before : undefined) ?? null,
   restore(_env, id, before) {
-    if (isSettingsGroup(id))
-      SETTINGS_ACCESS[id].write(before as SettingsValues);
+    settingsAccess(id)?.write(before as SettingsValues);
   },
 };
 

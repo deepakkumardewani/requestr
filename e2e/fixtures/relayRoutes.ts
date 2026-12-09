@@ -286,22 +286,20 @@ const topicToLoad = (toolName: string): string | null => {
   return topic && topic !== CORE_TOPIC ? topic : null;
 };
 
-/** Prepends one `load_tools` call per group the step's calls need and does not already load. */
+/** Prepends one `load_tools` call listing every group the step's calls need and does not already load. */
 function withLoadTools(calls: ClientToolCalls): ClientToolCalls {
   const loaded = new Set<string>(
     calls
       .filter((call) => call.toolName === LOAD_TOOLS)
-      .map((call) => (call.input as { topic?: string }).topic ?? ""),
+      .flatMap((call) => (call.input as { topics?: string[] }).topics ?? []),
   );
   const needed = new Set<string>();
   for (const { toolName } of calls) {
     const topic = topicToLoad(toolName);
     if (topic && !loaded.has(topic)) needed.add(topic);
   }
-  return [
-    ...[...needed].map((topic) => ({ toolName: LOAD_TOOLS, input: { topic } })),
-    ...calls,
-  ];
+  if (needed.size === 0) return calls;
+  return [{ toolName: LOAD_TOOLS, input: { topics: [...needed] } }, ...calls];
 }
 
 function clientToolChunks(

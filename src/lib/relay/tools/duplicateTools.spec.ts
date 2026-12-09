@@ -202,7 +202,7 @@ describe("lookup guard inside each tool", () => {
     });
     expect(await chainTool.run({ chainId: "gone" }, context)).toEqual({
       ok: false,
-      error: "chain not found: gone",
+      error: expect.stringContaining("chain not found: gone"),
     });
     expect(await environmentTool.run({ environmentId: "gone" }, context)).toEqual({
       ok: false,

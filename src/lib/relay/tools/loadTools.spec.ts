@@ -14,24 +14,24 @@ const assistantCalling = (...parts: { type: string; input?: unknown }[]): TurnMe
   role: "assistant",
   parts,
 });
-const loadTopic = (topic: unknown) => ({ type: "tool-load_tools", input: { topic } });
+const loadTopic = (topic: unknown) => ({ type: "tool-load_tools", input: { topics: Array.isArray(topic) ? topic : [topic] } });
 const names = (set: ReadonlySet<RelayToolName>) => [...set].sort();
 const withTopics = (...topics: Parameters<typeof toolsForTopic>[0][]) =>
   names(new Set([...CORE_TOOLS, ...topics.flatMap((topic) => toolsForTopic(topic))]));
 
 describe("load_tools tool", () => {
   it("[success] returns the topic and the tools it enables", async () => {
-    const out = await executeTool(registry, "load_tools", { topic: "run" }, base);
-    expect(out).toEqual({ ok: true, data: { topic: "run", enabled: toolsForTopic("run") } });
+    const out = await executeTool(registry, "load_tools", { topics: ["run"] }, base);
+    expect(out).toEqual({ ok: true, data: { topics: ["run"], enabled: toolsForTopic("run") } });
   });
 
   it("[invalid] rejects an unknown topic and names nothing", async () => {
-    const out = await executeTool(registry, "load_tools", { topic: "wizardry" }, base);
+    const out = await executeTool(registry, "load_tools", { topics: ["wizardry"] }, base);
     expect(out.ok).toBe(false);
   });
 
   it("[invalid] rejects the core topic, which is always on, and extra keys or a missing topic", async () => {
-    for (const input of [{ topic: "read" }, { topic: "run", extra: 1 }, {}]) {
+    for (const input of [{ topics: ["read"] }, { topics: ["run"], extra: 1 }, { topics: [] }, { topic: "run" }, {}]) {
       expect((await executeTool(registry, "load_tools", input, base)).ok).toBe(false);
     }
   });
@@ -60,9 +60,14 @@ describe("enabledToolNames", () => {
     expect(names(enabledToolNames(messages))).toEqual(withTopics("run", "settings"));
   });
 
-  it("[success] a group loaded in an earlier turn is not carried over", () => {
+  it("[success] one load_tools call enables write, organize and run together", () => {
+    const messages = [user(), assistantCalling(loadTopic(["write", "organize", "run"]))];
+    expect(names(enabledToolNames(messages))).toEqual(withTopics("write", "organize", "run"));
+  });
+
+  it("[success] a group loaded in an earlier turn stays open, as history shows it as loaded", () => {
     const messages = [user(), assistantCalling(loadTopic("run")), user(), assistantCalling()];
-    expect(names(enabledToolNames(messages))).toEqual(withTopics());
+    expect(names(enabledToolNames(messages))).toEqual(withTopics("run"));
   });
 
   it("[invalid] an unknown or malformed topic in history enables nothing extra", () => {
@@ -81,6 +86,11 @@ describe("enabledToolNames", () => {
     const enabled = enabledToolNames(messages);
     expect(enabled.has("send_request")).toBe(true);
     expect(enabled.has("run_chain")).toBe(false);
+  });
+
+  it("[success] a tool called in an earlier turn stays enabled for the follow-up", () => {
+    const messages = [user(), assistantCalling({ type: "tool-send_request", input: {} }), user()];
+    expect(enabledToolNames(messages).has("send_request")).toBe(true);
   });
 
   it("[success] a removed tool name in an old thread is ignored, not enabled", () => {
@@ -136,7 +146,7 @@ describe("enabledToolNames", () => {
   it("[success] a tool outside the set is refused with load_tools_first, then enabled by load_tools, never disappearing once called", async () => {
     const turn = [user()];
     const run = (enabled: ReadonlySet<RelayToolName>) =>
-      executeTool(createRegistry(loadToolsTools), "load_tools", { topic: "run" }, { ...base, enabledTools: enabled });
+      executeTool(createRegistry(loadToolsTools), "load_tools", { topics: ["run"] }, { ...base, enabledTools: enabled });
     // Core includes load_tools, so the call itself runs.
     expect((await run(enabledToolNames(turn))).ok).toBe(true);
     const afterLoad = enabledToolNames([...turn, assistantCalling(loadTopic("run"))]);

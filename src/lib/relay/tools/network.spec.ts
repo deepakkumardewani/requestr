@@ -216,7 +216,7 @@ describe("send_request", () => {
     expect(await setup(null).run("send_request", { requestId: "r1" })).toMatchObject({ ok: false });
     expect(await setup().run("send_request", { requestId: "nope" })).toEqual({
       ok: false,
-      error: "request not found: nope",
+      error: expect.stringContaining("request not found: nope"),
     });
   });
 
@@ -481,7 +481,7 @@ describe("browser network port", () => {
   });
 
   it("[invalid] fails for a request that no longer exists", async () => {
-    await expect(createBrowserNetworkPort().send("gone")).rejects.toThrow("request not found: gone");
+    await expect(createBrowserNetworkPort().send("gone")).rejects.toThrow(/request not found: gone/);
   });
 
   it("[success] registers the run with the chain run store so Stop aborts it", async () => {
@@ -520,7 +520,7 @@ describe("browser network port", () => {
     useChainRunStore.setState({ abortControllers: {} });
     await expect(
       createBrowserNetworkPort().runChain({ chainId: "none", fromNodeId: null, signal: new AbortController().signal }),
-    ).rejects.toThrow("chain not found: none");
+    ).rejects.toThrow(/chain not found: none/);
   });
 
   it("[success] counts passed and failed steps from the run updates and reports the failures", async () => {

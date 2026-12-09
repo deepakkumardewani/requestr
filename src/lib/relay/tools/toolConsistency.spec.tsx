@@ -275,7 +275,7 @@ describe("call check against the live registry", () => {
 
 describe("registry guards on the live registry", () => {
   const redact = { secrets: [], variables: [], shareValues: false } as ToolContext["redact"];
-  const missingStore = { exists: () => false } as unknown as ToolContext["store"];
+  const missingStore = { exists: () => false, requests: () => [], chains: () => [] } as unknown as ToolContext["store"];
   const liveStore = { exists: () => true } as unknown as ToolContext["store"];
 
   it("reports every invalid field of a malformed call", async () => {
@@ -304,7 +304,7 @@ describe("registry guards on the live registry", () => {
       { ids: ["gone"] },
       { store: missingStore, redact, permissionMode: "review" },
     );
-    expect(result).toEqual({ ok: false, error: "request not found: gone" });
+    expect(result).toEqual({ ok: false, error: expect.stringContaining("request not found: gone") });
   });
 
   it("requires approval for a confirm tool and rejects a hand-built token", async () => {

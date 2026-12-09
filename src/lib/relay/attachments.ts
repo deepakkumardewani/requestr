@@ -85,7 +85,7 @@ const TOOL_BY_KIND: Record<string, (id: string) => ToolCall> = {
   request: (id) => ["get_request", { requestId: id }],
   collection: (id) => [
     "get_collection",
-    { collectionId: id, depth: COLLECTION_DEPTH_MAX },
+    { collectionId: id, depth: COLLECTION_DEPTH_MAX, include: null },
   ],
   environment: (id) => ["get_environment", { environmentId: id }],
   chain: (id) => ["get_chain", { chainId: id }],

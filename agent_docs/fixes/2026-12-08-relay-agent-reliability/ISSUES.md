@@ -16,6 +16,7 @@
 **Round:** 1
 **Decision (user):** In Review approval mode keep the approval card before sending saved requests and running chains; prompt fixes must remove the extra in-chat re-asking. Relay acts immediately once approved, and an imperative request ("login, then get user, then get products") means execute, not open-and-hand-off.
 **Decision (user):** Relay gets read and write access to every settings-page option through a single registry, EXCEPT analytics/usage-data consent, approval mode and proxy URL, which stay off-limits for writes (they remain readable).
+**Decision (user):** F1.13 walkthrough: import the DummyJSON collection into the agent-browser profile (one-time exception to the no-seeding rule) and keep it in a persistent named profile so it is not needed again on future runs.
 **Decision (planner):** Evidence. Conv1: Relay read 2 collections, 7 requests, searched twice, created and opened the chain, then ended with "hit Run" without running it. Conv2: Relay used invented UUIDs ("request not found: 3c8d5f2c-..." twice, same prefix, i.e. half-remembered ids from results that had been stubbed), opened the requests in tabs and told the user to run them, then asked "Should I send the login request now?" after the user corrected it. Separately, "ask before closing unsaved tabs" could not be changed because no settings tool covers it.
 **Decision (planner):** Root causes from the scouts: run tools are not loaded in the same turn (`enabledToolNames` resets to read-only core tools each message); no rule maps "login / get X" to a send or a multi-step list to "do everything"; hand-off wording and the "say it was not sent" clause teach the model to give work back; `stubOlderToolResults` keeps only 6 results and drops ids; `get_collection` returns no URL or auth so each request needs its own read; not-found errors have no recovery hint; settings capability text is hard-coded and only 5 write tools exist.
 **Decision (planner):** Not-found errors list near-matching requests with ids and the failed step row shows the request name (never a raw uuid, plain "couldn't find that request" when unresolved). Ids stay the canonical key.
@@ -69,7 +70,7 @@
 - **Acceptance:**
   - [ ] Several requests can be inspected in one step
   - [ ] Every request in a collection, at any folder depth, is reachable by id from one `get_collection` call
-  - [ ] The conv1 prompt needs at most 3 read steps (was 2 collections, 7 request reads, 2 searches)
+  - [ ] Conv1 builds the chain without redundant re-reads after a failed edit (read-count limit dropped by user decision 2026-12-09: judged on outcome only; was 2 collections, 7 request reads, 2 searches)
 - **Verify:**
   - `bun run test src/lib/relay/tools/workspaceRead.spec.ts`
   - agent-browser: replay the conv1 prompt and confirm the activity line shows one collection explored and at most one batched read
@@ -178,16 +179,16 @@
 - **Verify:**
   - `bunx playwright test e2e/qa/relay/relay-v2-chain-live.spec.ts --repeat-each=3 --workers=1`
 
-### F1.13 Walkthrough: replay conv1 and conv2 in the browser on the user's profile ☐
+### F1.13 Walkthrough: replay conv1 and conv2 in the browser on a persistent profile ☐
 - **Kind:** walkthrough
 - **Files:** none
 - **Risk:** low
 - **Surfaces:** none
 - **Depends on:** F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.8
-- **Do:** With agent-browser, session `export AGENT_BROWSER_SESSION="$(basename "$(git rev-parse --show-toplevel)")"`, attach to the user's Chrome profile on the running dev origin (`--profile Default` or `--auto-connect`; never start the server, never seed data) and use the existing DummyJSON collection. Model output varies, so run each replay 3 times and end with `agent-browser close`.
+- **Do:** With agent-browser, session `export AGENT_BROWSER_SESSION="$(basename "$(git rev-parse --show-toplevel)")"`, always pass the persistent profile `--profile ~/.agent-browser-profiles/requestly` (outside the repo, so nothing to gitignore) on the running dev origin; never start the server. First open the app and check whether the DummyJSON collection already exists in that profile; only if missing, import it once through the app's import UI from DummyJSON's public API (https://dummyjson.com; the request shapes and the public demo login are in `scripts/capture/seed.ts`), then reuse it on every later run. Model output varies, so run each replay 3 times and end with `agent-browser close`.
 - **Acceptance:**
-  - [ ] Conv1 prompt in Review mode: chain created, opened and run after approval, results summarised, no "hit Run" text, at most 3 read steps, no `not found` error
-  - [ ] Conv2 prompt: no failed tool rows, no uuid text, requests are sent (not only opened), no "Should I send?" question
+  - [ ] Conv1 prompt in Review mode: chain created, opened and run after approval, results summarised, no "hit Run" text, no failed tool rows (read-count limit dropped, decision 2026-12-09), no `not found` error
+  - [ ] Conv2 prompt: no failed tool rows, no uuid text, requests are sent (not only opened), no "Should I send?" question (an approval card such as a script-change card is an acceptable next step, decision 2026-12-09)
   - [ ] After "why didnt you run the requests in the UI" the next assistant step is a send card or result, not a question
   - [ ] "turn off asking before closing unsaved tabs" changes the setting, and "turn off analytics" or "change approval mode" is declined with a specific reason
 - **Verify:**

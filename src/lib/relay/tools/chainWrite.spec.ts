@@ -145,7 +145,7 @@ describe("get_chain", () => {
     const { run } = setup();
     expect(await run("get_chain", { chainId: "nope" })).toEqual({
       ok: false,
-      error: "chain not found: nope",
+      error: expect.stringContaining("chain not found: nope"),
     });
     expect(await run("get_chain", {})).toMatchObject({ ok: false });
   });
@@ -194,7 +194,7 @@ describe("get_chain_run", () => {
     const { run } = setup();
     expect(await run("get_chain_run", { chainId: "nope" })).toEqual({
       ok: false,
-      error: "chain not found: nope",
+      error: expect.stringContaining("chain not found: nope"),
     });
   });
 });
@@ -838,7 +838,7 @@ describe("branch coverage: descriptions, defaults and refusals", () => {
       ["connect_chain_nodes", { chainId: "gone", from: "r1", to: "r2", handle: null, remove: null }],
     ];
     for (const [name, input] of inputs) {
-      expect(await direct(fake, name, input), name).toEqual({ ok: false, error: "chain not found: gone" });
+      expect(await direct(fake, name, input), name).toEqual({ ok: false, error: expect.stringContaining("chain not found: gone") });
     }
   });
 
@@ -949,5 +949,21 @@ describe("chain reads use the add_chain_node vocabulary", () => {
       nodes: { name: string }[];
     };
     expect(result.nodes.map((node) => node.name)).toEqual(["extract"]);
+  });
+});
+
+describe("connect_chain_nodes remove of a missing wire", () => {
+  it("lists the chain's current connections so no recovery read is needed", async () => {
+    const { run } = setup();
+    const result = await run("connect_chain_nodes", {
+      chainId: "ch1",
+      from: "r2",
+      to: "r1",
+      handle: null,
+      remove: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).toContain("no such connection to remove");
+    expect(JSON.stringify(result)).toContain("r1 -> r2");
   });
 });

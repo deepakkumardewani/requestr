@@ -279,6 +279,8 @@ describe("registry.ts", () => {
         {
           store: {
             exists: (kind: string, id: string) => id !== "missing-id",
+            requests: () => [],
+            chains: () => [],
           } as any,
           redact: mockRedactContext,
           approval: grantApproval(),

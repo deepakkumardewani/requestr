@@ -662,7 +662,7 @@ describe("client tool loop", () => {
     await waitFor(() => expect(textOf(result.current.messages.at(-1))).toBe("Not found"));
     const [part] = toolParts(requestBody(1));
     expect(part.state).toBe("output-available");
-    expect(part.output).toEqual({ ok: false, error: "request not found: gone" });
+    expect(part.output).toEqual({ ok: false, error: "request not found: gone. use an exact id from search_workspace or get_collection" });
   });
 
   it("answers an unknown tool so the loop never stalls", async () => {

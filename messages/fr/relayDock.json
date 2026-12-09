@@ -69,6 +69,11 @@
   },
   "tools": {
     "failed": "Étape échouée",
+    "failedNamed": "Impossible de terminer {name}",
+    "notFound": {
+      "request": "Impossible de trouver cette requête",
+      "chain": "Impossible de trouver cette chaîne"
+    },
     "unknown": {
       "running": "Étape en cours",
       "done": "Étape terminée"
@@ -310,6 +315,10 @@
       "running": "Changement de la langue",
       "done": "Langue modifiée"
     },
+    "set_setting": {
+      "running": "Modification d'un réglage",
+      "done": "Réglage modifié"
+    },
     "update_proxy_settings": {
       "running": "Mise à jour des paramètres du proxy",
       "done": "Paramètres du proxy mis à jour"
@@ -449,6 +458,7 @@
       "get_app_settings": "Lecture de vos paramètres…",
       "set_theme": "Changement du thème…",
       "set_language": "Changement de la langue…",
+      "set_setting": "Modification d'un réglage…",
       "update_proxy_settings": "Mise à jour des paramètres du proxy…",
       "set_global_variables": "Mise à jour des paramètres globaux…",
       "set_relay_preferences": "Mise à jour des préférences de Relay…",

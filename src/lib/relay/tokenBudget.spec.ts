@@ -181,6 +181,36 @@ describe("stubOlderToolResults (HH-M26)", () => {
     });
   });
 
+  it("keeps ids, names, kinds and methods of listed items in a stub and drops other fields", () => {
+    const listing = {
+      type: "tool-list_workspace",
+      toolCallId: "call0",
+      state: "output-available",
+      input: {},
+      output: {
+        ok: true,
+        data: {
+          requests: [
+            { id: "req-abc", name: "Login", method: "POST", body: "secret-body" },
+            { id: "req-def", name: "Profile", method: "GET" },
+          ],
+          folders: [{ id: "fold-1", name: "Auth", kind: "folder" }],
+        },
+      },
+    } as unknown as UIMessage["parts"][number];
+    const parts = [listing, ...Array.from({ length: 8 }, (_, i) => toolPart(i + 1))];
+    const out = stubOlderToolResults([user, assistant("a1", parts)]);
+    const stub = outputOf(out[1], 0) as { stubbed: boolean; note: string; items: unknown[] };
+    expect(stub.stubbed).toBe(true);
+    expect(stub.note).toMatch(/Never reconstruct an id/);
+    expect(stub.items).toEqual([
+      { id: "req-abc", name: "Login", method: "POST" },
+      { id: "req-def", name: "Profile", method: "GET" },
+      { id: "fold-1", name: "Auth", kind: "folder" },
+    ]);
+    expect(JSON.stringify(stub)).not.toContain("secret-body");
+  });
+
   it("never stubs pending or awaiting-approval parts, even when they are the oldest", () => {
     const parts = [
       toolPart(1, "input-available"),

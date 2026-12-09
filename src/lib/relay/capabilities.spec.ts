@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   CAPABILITY_CATEGORIES,
+  CATEGORY_SUMMARY,
   CAPABILITY_CATEGORY_BY_TOOL,
   capabilityBadge,
   categoryBadge,
@@ -10,7 +11,7 @@ import {
 } from "./capabilities";
 import type { RelayPermissionMode } from "./permission";
 import { RELAY_PERMISSION_MODES } from "./permission";
-import { RELAY_TOOL_SCHEMAS, approvalNeeded } from "./tools/schemas";
+import { CAPABILITY_TOPICS, RELAY_TOOL_SCHEMAS, approvalNeeded } from "./tools/schemas";
 
 describe("capabilities: tools by category", () => {
   it("maps as many tools as RELAY_TOOL_SCHEMAS declares", () => {
@@ -285,8 +286,24 @@ describe("capabilities: topics for load_tools", () => {
 
   it("loadToolsFirstError carries the code and names the topic to load", () => {
     expect(loadToolsFirstError("send_request")).toBe(
-      'load_tools_first: send_request is not enabled; call load_tools with topic "run" first',
+      'load_tools_first: send_request is not enabled; call load_tools with topics ["run"] first',
     );
-    expect(loadToolsFirstError("rename_folder")).toContain('topic "organize"');
+    expect(loadToolsFirstError("rename_folder")).toContain('topics ["organize"]');
+  });
+});
+
+describe("category summary review (F1.9)", () => {
+  // Adding a tool to a category changes this list: review that category's
+  // CATEGORY_SUMMARY prose, then update the expected names here.
+  const REVIEWED_TOOLS: Record<string, string[]> = {"read": ["ask_user", "diff_responses", "generate_docs", "get_active_context", "get_chain", "get_chain_run", "get_collection", "get_environment", "get_last_response", "get_request", "get_tab_request", "get_workspace_summary", "list_environments", "list_history", "load_tools", "search_workspace"], "write": ["add_chain_node", "bulk_update_requests", "connect_chain_nodes", "create_chain", "create_collection", "create_environment", "create_graphql_request", "create_request", "create_socketio_request", "create_websocket_request", "duplicate_chain", "duplicate_collection", "duplicate_environment", "duplicate_request", "set_active_environment", "set_env_variables", "set_request_auth", "set_request_body", "set_request_headers", "set_request_params", "set_request_scripts", "update_chain_node", "update_request", "update_tab_request"], "run": ["generate_tests", "run_chain", "send_request"], "organize": ["clear_history", "close_all_tabs", "close_tab", "create_folder", "delete_chain", "delete_chain_node", "delete_collection", "delete_environment", "delete_folder", "delete_requests", "delete_requests_in_collection", "move_item", "open_item", "rename_chain", "rename_collection", "rename_environment", "rename_folder"], "transfer": ["export_curl", "export_history", "export_postman", "import_api_catalog", "import_curl", "list_api_catalog"], "settings": ["get_app_settings", "set_global_variables", "set_language", "set_relay_preferences", "set_setting", "set_theme", "update_proxy_settings"], "navigation": ["open_page", "show_sidebar_tab"], "backup": ["export_backup", "import_backup"]};
+
+  it("[success] every category has one summary and the reviewed tool list matches", () => {
+    for (const topic of CAPABILITY_TOPICS) {
+      expect(CATEGORY_SUMMARY[topic].length).toBeGreaterThan(0);
+    }
+    const actual = Object.fromEntries(
+      CAPABILITY_TOPICS.map((topic) => [topic, toolsForTopic(topic).sort()]),
+    );
+    expect(actual).toEqual(REVIEWED_TOOLS);
   });
 });

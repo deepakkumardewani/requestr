@@ -17,6 +17,7 @@ import {
 } from "../redact";
 import type { StoreAccess } from "../storeAccess";
 import { prepareBodyForModel } from "../tokenBudget";
+import { requestNotFound } from "./notFound";
 import type { ToolImpl, ToolOutcome } from "./registry";
 import {
   COLLECTION_DEPTH_MAX,
@@ -304,23 +305,55 @@ function describeRequest(request: RequestModel, redact: RedactContext) {
 
 /* --------------------------------- collection ------------------------------- */
 
-function requestRef(request: RequestModel) {
-  return { id: request.id, name: request.name, method: request.method };
+type RequestRef = {
+  id: string;
+  name: string;
+  method: string;
+  url?: string;
+  auth?: string;
+  hasScript?: boolean;
+  body?: string;
+};
+
+/** Facts that tell a login from a data request without a `get_request` each. */
+function requestRef(
+  request: RequestModel,
+  summary: RedactContext | null,
+): RequestRef {
+  const ref = { id: request.id, name: request.name, method: request.method };
+  if (!summary) return ref;
+  return {
+    ...ref,
+    url: redactUrl(request.url, summary),
+    auth: request.auth.type,
+    hasScript: Boolean(request.preScript || request.postScript),
+    body: request.body.type,
+  };
 }
 
 type FolderNode = {
   id: string;
   name: string;
   folders?: FolderNode[];
-  requests?: ReturnType<typeof requestRef>[];
+  requests: RequestRef[];
   requestCount?: number;
 };
+
+/** Every folder id at or under `folderId`, so a depth-capped folder still lists its requests. */
+function descendantFolderIds(store: StoreAccess, folderId: string): string[] {
+  const children = store
+    .folders()
+    .filter((f) => f.parentFolderId === folderId)
+    .flatMap((f) => descendantFolderIds(store, f.id));
+  return [folderId, ...children];
+}
 
 function childrenOf(
   store: StoreAccess,
   collectionId: string,
   parentFolderId: string | null,
   remainingDepth: number,
+  summary: RedactContext | null,
 ) {
   const requests = store
     .requests()
@@ -338,16 +371,30 @@ function childrenOf(
     .sort((a, b) => a.order - b.order)
     .map((folder): FolderNode => {
       if (remainingDepth <= 1) {
-        const count = store.requests().filter((r) => r.folderId === folder.id);
-        return { id: folder.id, name: folder.name, requestCount: count.length };
+        const within = new Set(descendantFolderIds(store, folder.id));
+        const nested = store
+          .requests()
+          .filter((r) => r.folderId && within.has(r.folderId));
+        return {
+          id: folder.id,
+          name: folder.name,
+          requestCount: nested.length,
+          requests: nested.map((r) => requestRef(r, summary)),
+        };
       }
       return {
         id: folder.id,
         name: folder.name,
-        ...childrenOf(store, collectionId, folder.id, remainingDepth - 1),
+        ...childrenOf(
+          store,
+          collectionId,
+          folder.id,
+          remainingDepth - 1,
+          summary,
+        ),
       };
     });
-  return { folders, requests: requests.map(requestRef) };
+  return { folders, requests: requests.map((r) => requestRef(r, summary)) };
 }
 
 /* ---------------------------------- context --------------------------------- */
@@ -575,14 +622,14 @@ const getRequest: ToolImpl<"get_request"> = {
     const request = store.requests().find((r) => r.id === requestId);
     return request
       ? ok(describeRequest(request, redact))
-      : fail(`request not found: ${requestId}`);
+      : fail(requestNotFound(store, requestId));
   },
 };
 
 const getCollection: ToolImpl<"get_collection"> = {
   name: "get_collection",
   refs: ({ collectionId }) => [{ kind: "collection", id: collectionId }],
-  run: ({ collectionId, depth }, { store }) => {
+  run: ({ collectionId, depth, include }, { store, redact }) => {
     const collection = store.collections().find((c) => c.id === collectionId);
     if (!collection) return fail(`collection not found: ${collectionId}`);
     const levels = Math.min(
@@ -593,7 +640,13 @@ const getCollection: ToolImpl<"get_collection"> = {
       id: collection.id,
       name: collection.name,
       description: collection.description ?? null,
-      ...childrenOf(store, collectionId, null, levels),
+      ...childrenOf(
+        store,
+        collectionId,
+        null,
+        levels,
+        include === "summary" ? redact : null,
+      ),
     });
   },
 };

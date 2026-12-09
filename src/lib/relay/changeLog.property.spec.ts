@@ -216,6 +216,7 @@ const CASES: Record<string, unknown> = {
  */
 const EXEMPT: Record<string, string> = {
   set_theme: "writes localStorage and next-themes; undo proven in changeLog.settings.spec.ts",
+  set_setting: "writes one registry setting; undo proven in settingsWrite.spec.ts",
   set_language: "writes the settings store; undo proven in changeLog.settings.spec.ts",
   update_proxy_settings: "writes the settings store; undo proven in changeLog.settings.spec.ts",
   set_global_variables: "writes the settings store; undo proven in changeLog.settings.spec.ts",

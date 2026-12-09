@@ -8,6 +8,7 @@ import type {
 } from "@/types";
 import type { Chain } from "@/types/chain";
 import { captureTree, commitChange } from "../changeLog";
+import { chainNotFound } from "./notFound";
 import type { ToolImpl, ToolOutcome } from "./registry";
 
 /**
@@ -113,7 +114,7 @@ const duplicateChain: ToolImpl<"duplicate_chain"> = {
   refs: ({ chainId }) => [{ kind: "chain", id: chainId }],
   run: ({ chainId }, { store, write }) => {
     const source = store.chains().find((chain) => chain.id === chainId);
-    if (!source) return fail(`chain not found: ${chainId}`);
+    if (!source) return fail(chainNotFound(store, chainId));
     // A copy is always a standalone chain: a collection's chain lives at the collection's id.
     const copy = copyChain(source, {
       id: generateId(),

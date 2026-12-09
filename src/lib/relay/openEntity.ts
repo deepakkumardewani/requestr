@@ -10,6 +10,7 @@ import type {
 } from "./changeLog";
 import type { EntityLinkKind } from "./entityLinks";
 import type { StoreAccess } from "./storeAccess";
+import { requestNotFound } from "./tools/notFound";
 
 /**
  * Where each non-request kind lives. Only requests open as tabs; the rest are
@@ -176,7 +177,7 @@ export async function openEntity(
     return { ok: true, data: { href: ENTITY_ROUTES[kind](id) } };
   }
   const request = store.requests().find((item) => item.id === id);
-  if (!request) return { ok: false, error: `request not found: ${id}` };
+  if (!request) return { ok: false, error: requestNotFound(store, id) };
   const alreadyOpen =
     writer?.tabs().some((tab) => tab.requestId === id) ?? false;
   const before: TabSnapshot = {

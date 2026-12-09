@@ -53,7 +53,8 @@ import {
   redactValue,
 } from "../redact";
 import { relayChangedScriptsInActiveThread } from "../scriptGate";
-import type { StoreAccess } from "../storeAccess";
+import { createZustandStoreAccess, type StoreAccess } from "../storeAccess";
+import { chainNotFound, requestNotFound } from "./notFound";
 import type { ConfirmPreview, ToolImpl, ToolOutcome } from "./registry";
 import { hasAllowedScheme, scriptsDetail } from "./requestWrite";
 import {
@@ -360,7 +361,8 @@ function requireRequest(requestId: string): RequestModel {
   const request = useCollectionsStore
     .getState()
     .requests.find((item) => item.id === requestId);
-  if (!request) throw new Error(`request not found: ${requestId}`);
+  if (!request)
+    throw new Error(requestNotFound(createZustandStoreAccess(), requestId));
   return request;
 }
 
@@ -505,7 +507,8 @@ async function runSavedChain({
 }): Promise<ChainRunReport> {
   const chains = useChainStore.getState().chains;
   const chain = chains[chainId];
-  if (!chain) throw new Error(`chain not found: ${chainId}`);
+  if (!chain)
+    throw new Error(chainNotFound(createZustandStoreAccess(), chainId));
   const runs = useChainRunStore.getState();
   if (runs.abortControllers[chainId])
     throw new Error("the chain is already running");

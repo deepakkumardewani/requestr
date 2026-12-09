@@ -69,6 +69,11 @@
   },
   "tools": {
     "failed": "Step failed",
+    "failedNamed": "Couldn't finish {name}",
+    "notFound": {
+      "request": "Couldn't find that request",
+      "chain": "Couldn't find that chain"
+    },
     "unknown": {
       "running": "Working on a step",
       "done": "Finished a step"
@@ -310,6 +315,10 @@
       "running": "Changing the language",
       "done": "Changed the language"
     },
+    "set_setting": {
+      "running": "Changing a setting",
+      "done": "Changed a setting"
+    },
     "update_proxy_settings": {
       "running": "Updating proxy settings",
       "done": "Updated proxy settings"
@@ -449,6 +458,7 @@
       "get_app_settings": "Reading your settings…",
       "set_theme": "Changing the theme…",
       "set_language": "Changing the language…",
+      "set_setting": "Changing a setting…",
       "update_proxy_settings": "Updating proxy settings…",
       "set_global_variables": "Updating global settings…",
       "set_relay_preferences": "Updating Relay preferences…",

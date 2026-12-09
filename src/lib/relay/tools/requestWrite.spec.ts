@@ -707,11 +707,11 @@ describe("branch coverage: validation edges", () => {
     const fake = setup();
     expect(await direct(fake, "set_request_body", { requestId: "gone", body: { type: "none", content: "" } })).toMatchObject({
       ok: false,
-      error: "request not found: gone",
+      error: expect.stringContaining("request not found: gone"),
     });
     expect(await direct(fake, "duplicate_request", { requestId: "gone", toCollectionId: null })).toMatchObject({
       ok: false,
-      error: "request not found: gone",
+      error: expect.stringContaining("request not found: gone"),
     });
   });
 

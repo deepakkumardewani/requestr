@@ -211,7 +211,7 @@ describe("export_backup", () => {
     ).toEqual({ ok: false, error: "environment not found: nope" });
     expect(
       await run("export_backup", { ...exportInput, chainIds: ["nope"] }),
-    ).toEqual({ ok: false, error: "chain not found: nope" });
+    ).toEqual({ ok: false, error: expect.stringContaining("chain not found: nope") });
     expect(prepareBackup).not.toHaveBeenCalled();
   });
 

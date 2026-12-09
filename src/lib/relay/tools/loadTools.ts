@@ -27,9 +27,9 @@ export type TurnMessage = {
 
 const loadToolsTool: ToolImpl<"load_tools"> = {
   name: "load_tools",
-  run: ({ topic }) => ({
+  run: ({ topics }) => ({
     ok: true,
-    data: { topic, enabled: toolsForTopic(topic) },
+    data: { topics, enabled: topics.flatMap(toolsForTopic) },
   }),
 };
 
@@ -51,6 +51,12 @@ function attachmentTopics(metadata: unknown): CapabilityTopic[] {
   });
 }
 
+/** `load_tools` history is untrusted: keep only the valid groups of a well-formed list. */
+function requestedTopics(input: unknown): LoadableTopic[] {
+  const list = (input as { topics?: unknown } | null)?.topics;
+  return Array.isArray(list) ? list.filter(isLoadableTopic) : [];
+}
+
 function toolNameOf(partType: string): RelayToolName | null {
   if (!partType.startsWith(TOOL_PART_PREFIX)) return null;
   const name = partType.slice(TOOL_PART_PREFIX.length);
@@ -59,8 +65,8 @@ function toolNameOf(partType: string): RelayToolName | null {
 
 /**
  * Core, plus the group of the turn's slash command and attached item kinds,
- * plus every group `load_tools` opened since the last user message, plus any
- * tool already called this turn so a pending result never loses its tool.
+ * plus every group `load_tools` opened earlier in the thread, plus any
+ * tool already called in it so a pending result never loses its tool.
  */
 export function enabledToolNames(
   messages: readonly TurnMessage[],
@@ -74,14 +80,17 @@ export function enabledToolNames(
   if (slashTopic) topics.add(slashTopic);
 
   const enabled = new Set<RelayToolName>(CORE_TOOLS);
-  for (const message of messages.slice(lastUser + 1)) {
+  // Earlier turns count too: the model sees those calls in history and will
+  // not repeat a load_tools call, so a follow-up must still find its tools.
+  for (const message of messages) {
     for (const part of message.parts) {
       const name = toolNameOf(part.type);
       if (!name) continue;
       enabled.add(name);
-      const requested = (part.input as { topic?: unknown } | null)?.topic;
-      if (name === "load_tools" && isLoadableTopic(requested))
-        topics.add(requested);
+      if (name === "load_tools") {
+        for (const requested of requestedTopics(part.input))
+          topics.add(requested);
+      }
     }
   }
   for (const topic of topics) {

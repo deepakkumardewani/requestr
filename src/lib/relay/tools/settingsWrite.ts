@@ -8,6 +8,7 @@ import {
   type SettingsGroup,
   writeSettingsGroup,
 } from "../changeLog";
+import { getSettingDef, type SettingDef } from "../settingsRegistry";
 import type { ToolImpl, ToolOutcome } from "./registry";
 import { urlProblem } from "./requestWrite";
 import { type RelayToolInput, registerRiskContext } from "./schemas";
@@ -26,6 +27,79 @@ const SECRET_HEADER_REFUSED = (key: string) =>
 
 /** Key on a tool result telling the chat to turn Relay off once the turn is over. */
 export const DISABLE_AFTER_TURN = "disableAfterTurn";
+
+const REFUSAL_REASON: Record<string, string> = {
+  approvalMode:
+    "it decides what Relay may do without asking, so only the user can change it",
+  proxyUrl: "it can carry credentials, so only the user can change it",
+  analyticsConsent: "privacy consent is the user's own choice",
+};
+const DEFAULT_REFUSAL_REASON = "only the user can change it";
+/** Settings whose own tool validates them more strictly than a generic write can. */
+const OWN_TOOL: Record<string, string> = {
+  relayEnabled:
+    "turning Relay off is deferred to the end of the turn and asks the user first, so use the Relay preferences tool",
+  globalHeaders:
+    "header values may be secrets and the list is replaced as a whole, so use the global variables tool",
+};
+
+const isRgb = (value: unknown): boolean =>
+  typeof value === "object" &&
+  value !== null &&
+  ["r", "g", "b"].every((channel) => {
+    const part = (value as Record<string, unknown>)[channel];
+    return (
+      Number.isInteger(part) && (part as number) >= 0 && (part as number) <= 255
+    );
+  });
+
+/** Why `value` does not fit the setting's type, or null when it does. */
+function valueProblem({ id, type }: SettingDef, value: unknown): string | null {
+  switch (type.kind) {
+    case "boolean":
+      return typeof value === "boolean" ? null : `"${id}" takes true or false`;
+    case "enum":
+      return typeof value === "string" && type.options.includes(value)
+        ? null
+        : `"${id}" must be one of: ${type.options.join(", ")}`;
+    case "number":
+      return Number.isInteger(value) &&
+        (value as number) >= type.min &&
+        (value as number) <= type.max
+        ? null
+        : `"${id}" must be a whole number from ${type.min} to ${type.max}`;
+    case "rgb":
+      return isRgb(value) ? null : `"${id}" takes {r, g, b} with each 0-255`;
+    case "string":
+      return typeof value === "string" ? null : `"${id}" takes text`;
+  }
+}
+
+/** The setting to write, or the refusal that names it and says why. */
+function writableSetting(
+  id: string,
+  value: unknown,
+): { def: SettingDef } | { error: string } {
+  const def = getSettingDef(id);
+  if (!def)
+    return {
+      error: `unknown setting "${id}"; read get_app_settings for the ids`,
+    };
+  if (!def.relayWritable)
+    return {
+      error: `${def.label} ("${id}") cannot be changed by Relay: ${REFUSAL_REASON[id] ?? DEFAULT_REFUSAL_REASON}. Ask the user to change it in Settings.`,
+    };
+  if (OWN_TOOL[id])
+    return {
+      error: `${def.label} ("${id}") is not set here: ${OWN_TOOL[id]}.`,
+    };
+  const problem =
+    valueProblem(def, value) ??
+    (id === "globalBaseUrl" && value !== ""
+      ? urlProblem(value as string)
+      : null);
+  return problem ? { error: problem } : { def };
+}
 
 const hasValue = (value: unknown): boolean => value !== null;
 
@@ -75,6 +149,22 @@ const setLanguage: ToolImpl<"set_language"> = {
         { locale },
       ),
     ),
+};
+
+const setSetting: ToolImpl<"set_setting"> = {
+  name: "set_setting",
+  run: ({ id, value }, { write }) => {
+    const target = writableSetting(id, value);
+    if ("error" in target) return fail(target.error);
+    const { def } = target;
+    return commitChange(write, {
+      entity: "settings",
+      entityId: def.undoGroup,
+      summary: `Changed ${def.label}`,
+      before: { value: def.read() },
+      mutate: () => def.write(value),
+    });
+  },
 };
 
 const updateProxySettings: ToolImpl<"update_proxy_settings"> = {
@@ -187,6 +277,7 @@ const setRelayPreferences: ToolImpl<"set_relay_preferences"> = {
 export const settingsWriteTools = [
   setTheme,
   setLanguage,
+  setSetting,
   updateProxySettings,
   setGlobalVariables,
   setRelayPreferences,

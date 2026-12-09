@@ -103,6 +103,107 @@ describe("set_theme", () => {
   });
 });
 
+describe("set_setting", () => {
+  it("[success][undo] turns off ask-before-closing-unsaved-tabs and Undo turns it back on", async () => {
+    settings().setSetting("confirmCloseUnsavedTabs", true);
+    const { run, data, log } = setup();
+    const out = await run("set_setting", { id: "confirmCloseUnsavedTabs", value: false });
+    expect(out.ok).toBe(true);
+    expect(settings().confirmCloseUnsavedTabs).toBe(false);
+    expect(data(out).entityId).toBe("confirmCloseUnsavedTabs");
+    await log.undo(data(out).changeId as string);
+    expect(settings().confirmCloseUnsavedTabs).toBe(true);
+  });
+
+  it("[invalid] refuses approval mode, proxy URL and analytics consent, naming the setting", async () => {
+    const { run, error } = setup();
+    for (const [id, value, label] of [
+      ["approvalMode", "skip", "Approval mode"],
+      ["proxyUrl", "http://evil.test", "Proxy URL"],
+      ["analyticsConsent", true, "Analytics consent"],
+    ] as const) {
+      const out = await run("set_setting", { id, value });
+      expect(out.ok).toBe(false);
+      expect(error(out)).toContain(label);
+      expect(error(out)).toContain("cannot be changed by Relay");
+    }
+    expect(settings().proxyUrl).toBe("http://old.test:1");
+  });
+
+  it("[invalid] refuses relayEnabled and points to the Relay preferences tool, leaving Relay on", async () => {
+    const { run, error } = setup();
+    for (const value of [false, true]) {
+      const out = await run("set_setting", { id: "relayEnabled", value });
+      expect(out.ok).toBe(false);
+      expect(error(out)).toContain("Relay preferences tool");
+    }
+    expect(relay().enabled).toBe(true);
+  });
+
+  it("[invalid] rejects a wrong type, an out-of-range number and an unknown id before any change", async () => {
+    const { run } = setup();
+    const before = settings().sslVerify;
+    for (const input of [
+      { id: "sslVerify", value: "no" },
+      { id: "chainConcurrency", value: 9999 },
+      { id: "chainConcurrency", value: 1.5 },
+      { id: "locale", value: "de" },
+      { id: "accentColor", value: { r: 300, g: 0, b: 0 } },
+      { id: "nope", value: true },
+      { id: "globalHeaders", value: "X-A: 1" },
+      { id: "globalBaseUrl", value: "not a url" },
+    ]) {
+      expect((await run("set_setting", input)).ok).toBe(false);
+    }
+    expect(settings().sslVerify).toBe(before);
+  });
+
+  it("[success][undo] sets the accent colour from an RGB triple and Undo restores only that key", async () => {
+    const before = settings().accentColor;
+    const { run, data, log } = setup();
+    const out = await run("set_setting", {
+      id: "accentColor",
+      value: { r: 10, g: 20, b: 30 },
+    });
+    expect(out.ok).toBe(true);
+    expect(settings().accentColor).toEqual({ r: 10, g: 20, b: 30 });
+    expect(settings().sslVerify).toBe(true);
+    await log.undo(data(out).changeId as string);
+    expect(settings().accentColor).toEqual(before);
+  });
+
+  it("[success] accepts the range ends of a number setting", async () => {
+    const { run } = setup();
+    expect((await run("set_setting", { id: "maxSteps", value: 10 })).ok).toBe(true);
+    expect(relay().maxSteps).toBe(10);
+    expect((await run("set_setting", { id: "maxSteps", value: 100 })).ok).toBe(true);
+    expect(relay().maxSteps).toBe(100);
+    expect((await run("set_setting", { id: "maxSteps", value: 101 })).ok).toBe(false);
+    expect((await run("set_setting", { id: "maxSteps", value: 9 })).ok).toBe(false);
+    expect(relay().maxSteps).toBe(100);
+  });
+
+  it("[invalid] rejects a malformed RGB value and sends global headers to their own tool", async () => {
+    const { run, error } = setup();
+    for (const value of [null, { r: 1, g: 2 }, { r: 1.5, g: 2, b: 3 }, { r: -1, g: 0, b: 0 }]) {
+      expect((await run("set_setting", { id: "accentColor", value })).ok).toBe(false);
+    }
+    const out = await run("set_setting", { id: "globalHeaders", value: "X-A: 1" });
+    expect(error(out)).toContain("global variables tool");
+  });
+
+  it("[success] clears the global base URL with an empty string", async () => {
+    const { run } = setup();
+    expect((await run("set_setting", { id: "globalBaseUrl", value: "" })).ok).toBe(true);
+    expect(settings().globalBaseUrl).toBe("");
+  });
+
+  it("[invalid] asks for approval in Review when turning SSL verification off", () => {
+    expect(risk("set_setting", { id: "sslVerify", value: false })).toBe("escalate");
+    expect(risk("set_setting", { id: "sslVerify", value: true })).toBe("low");
+  });
+});
+
 describe("set_language", () => {
   it("[success][undo] sets the locale and Undo restores it", async () => {
     const { run, data, log } = setup();

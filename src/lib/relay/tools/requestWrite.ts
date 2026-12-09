@@ -10,6 +10,7 @@ import {
   redactValue,
 } from "../redact";
 import type { StoreAccess } from "../storeAccess";
+import { requestNotFound } from "./notFound";
 import type {
   ConfirmPreview,
   ToolContext,
@@ -190,7 +191,7 @@ async function editRequest(
   edit: (request: RequestModel) => Partial<RequestModel> | string,
 ): Promise<ToolOutcome> {
   const first = findRequest(store, requestId);
-  if (!first) return fail(`request not found: ${requestId}`);
+  if (!first) return fail(requestNotFound(store, requestId));
   const problem = edit(first);
   if (typeof problem === "string") return fail(problem);
 
@@ -333,7 +334,7 @@ const duplicateRequest: ToolImpl<"duplicate_request"> = {
   ],
   run: async ({ requestId, toCollectionId }, { store, write }) => {
     const source = findRequest(store, requestId);
-    if (!source) return fail(`request not found: ${requestId}`);
+    if (!source) return fail(requestNotFound(store, requestId));
     const collectionId = toCollectionId ?? source.collectionId;
     const now = Date.now();
     const copy: RequestModel = {

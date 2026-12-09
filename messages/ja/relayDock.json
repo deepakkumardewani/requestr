@@ -69,6 +69,11 @@
   },
   "tools": {
     "failed": "手順に失敗しました",
+    "failedNamed": "{name} を完了できませんでした",
+    "notFound": {
+      "request": "そのリクエストが見つかりませんでした",
+      "chain": "そのチェーンが見つかりませんでした"
+    },
     "unknown": {
       "running": "手順を実行中",
       "done": "手順が完了しました"
@@ -310,6 +315,10 @@
       "running": "言語を変更中",
       "done": "言語を変更しました"
     },
+    "set_setting": {
+      "running": "設定を変更中",
+      "done": "設定を変更しました"
+    },
     "update_proxy_settings": {
       "running": "プロキシ設定を更新中",
       "done": "プロキシ設定を更新しました"
@@ -449,6 +458,7 @@
       "get_app_settings": "設定を読み取り中…",
       "set_theme": "テーマを変更中…",
       "set_language": "言語を変更中…",
+      "set_setting": "設定を変更中…",
       "update_proxy_settings": "プロキシ設定を更新中…",
       "set_global_variables": "グローバル設定を更新中…",
       "set_relay_preferences": "Relay の設定を更新中…",

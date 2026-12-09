@@ -30,6 +30,7 @@ import { loadToolsTools } from "./loadTools";
 import { navigationTools } from "./navigationTools";
 import type { NetworkPort } from "./network";
 import { networkTools } from "./network";
+import { chainNotFound, requestNotFound, resolveRequestId } from "./notFound";
 import { requestWriteTools } from "./requestWrite";
 import {
   approvalNeeded,
@@ -234,6 +235,29 @@ function findMissingRef(
   return refs.find((ref) => !store.exists(ref.kind, ref.id));
 }
 
+function describeMissing(ref: EntityRef, store: StoreAccess): string {
+  if (ref.kind === "request") return requestNotFound(store, ref.id);
+  if (ref.kind === "chain") return chainNotFound(store, ref.id);
+  return `${ref.kind} not found: ${ref.id}`;
+}
+
+/** Swaps every string equal to `from`, so a corrected id reaches the tool wherever it was given. */
+function replaceString<T>(value: T, from: string, to: string): T {
+  if (value === from) return to as T;
+  if (Array.isArray(value)) {
+    return value.map((item) => replaceString(item, from, to)) as T;
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        replaceString(item, from, to),
+      ]),
+    ) as T;
+  }
+  return value;
+}
+
 async function runValidated(
   tool: RegisteredTool,
   rawInput: unknown,
@@ -250,12 +274,21 @@ async function runValidated(
     return { ok: false, error: loadToolsFirstError(tool.name) };
   }
   // Fail fast: a call that names nothing real never reaches a card (L-06).
-  const missing = findMissingRef(tool.refs(parsed.data), context.store);
+  let input = parsed.data;
+  const missing = findMissingRef(tool.refs(input), context.store);
   if (missing) {
-    return { ok: false, error: `${missing.kind} not found: ${missing.id}` };
+    // An unambiguous prefix or exact name is the real request, so carry on.
+    const resolved =
+      missing.kind === "request"
+        ? resolveRequestId(context.store, missing.id)
+        : null;
+    if (!resolved) {
+      return { ok: false, error: describeMissing(missing, context.store) };
+    }
+    input = replaceString(input, missing.id, resolved);
   }
   try {
-    const problem = await tool.validate?.(parsed.data, context);
+    const problem = await tool.validate?.(input, context);
     if (problem) return { ok: false, error: problem };
   } catch (error) {
     console.error("[relay] tool validation failed", { tool: tool.name, error });
@@ -265,14 +298,14 @@ async function runValidated(
   // comes from tool input.
   const needsApproval = approvalNeeded(
     tool.name,
-    parsed.data,
+    input,
     context.permissionMode,
   );
   if (needsApproval && !isGranted(context.approval)) {
     return { ok: false, error: APPROVAL_REQUIRED };
   }
   try {
-    return await tool.run(parsed.data, context);
+    return await tool.run(input, context);
   } catch (error) {
     console.error("[relay] tool failed", { tool: tool.name, error });
     return { ok: false, error: "the tool failed unexpectedly" };

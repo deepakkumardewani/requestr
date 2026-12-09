@@ -23,7 +23,7 @@ describe("relay tool schemas", () => {
     const ofKind = (kind: string) =>
       names.filter((name) => RELAY_TOOL_SCHEMAS[name].kind === kind);
     expect(ofKind("read")).toHaveLength(18);
-    expect(ofKind("auto")).toHaveLength(44);
+    expect(ofKind("auto")).toHaveLength(45);
     expect(ofKind("confirm").sort()).toEqual([
       "clear_history",
       "delete_chain",
@@ -40,7 +40,7 @@ describe("relay tool schemas", () => {
       "send_request",
     ]);
     expect(ofKind("ui")).toEqual(["ask_user"]);
-    expect(names).toHaveLength(76);
+    expect(names).toHaveLength(77);
   });
 
   it("makes the user answer confirm tools, questions and large bulk edits", () => {

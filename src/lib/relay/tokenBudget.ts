@@ -32,7 +32,12 @@ export function truncateHeadTail(
   const tail = cap - head;
   const omitted = text.length - cap;
   return {
-    text: `${text.slice(0, head)}\n...[truncated ${omitted} characters]...\n${text.slice(text.length - tail)}`,
+    text: `${text.slice(
+      0,
+      head,
+    )}\n...[truncated ${omitted} characters]...\n${text.slice(
+      text.length - tail,
+    )}`,
     truncated: true,
   };
 }
@@ -142,10 +147,55 @@ type Part = UIMessage["parts"][number];
 
 /** Only finished results are stubbed; pending and awaiting-approval parts must stay intact (A18). */
 const STUBBABLE_STATES = new Set(["output-available"]);
-const STUB_OUTPUT = {
-  stubbed: true,
-  note: "Older tool result omitted to save space.",
+const STUB_NOTE =
+  "Older tool result shortened to save space. Ids and names are kept; read the item again if you need more. Never reconstruct an id.";
+
+type DigestEntry = {
+  id: string;
+  name?: string;
+  kind?: string;
+  method?: string;
 };
+
+const asText = (value: unknown): string | undefined =>
+  typeof value === "string" && value !== "" ? value : undefined;
+
+function toDigestEntry(node: Record<string, unknown>): DigestEntry | undefined {
+  const id = asText(node.id);
+  if (!id) return undefined;
+  const entry: DigestEntry = { id };
+  const name = asText(node.name);
+  const kind = asText(node.kind);
+  const method = asText(node.method);
+  if (name) entry.name = name;
+  if (kind) entry.kind = kind;
+  if (method) entry.method = method;
+  return entry;
+}
+
+/** Walks the output and keeps every `{id, name, kind|method}` found, capped. */
+function collectDigest(
+  value: unknown,
+  found: DigestEntry[] = [],
+): DigestEntry[] {
+  if (
+    found.length >= MAX_RESULT_ARRAY_ITEMS ||
+    typeof value !== "object" ||
+    value === null
+  ) {
+    return found;
+  }
+  if (!Array.isArray(value)) {
+    const entry = toDigestEntry(value as Record<string, unknown>);
+    if (entry) found.push(entry);
+  }
+  for (const child of Object.values(value)) collectDigest(child, found);
+  return found.slice(0, MAX_RESULT_ARRAY_ITEMS);
+}
+
+function buildStubOutput(output: unknown) {
+  return { stubbed: true, note: STUB_NOTE, items: collectDigest(output) };
+}
 
 function isStubbableResult(part: Part): boolean {
   const state = (part as { state?: string }).state;
@@ -175,7 +225,10 @@ export function stubOlderToolResults(
     const parts = message.parts.map((part) => {
       if (toStub <= 0 || !isStubbableResult(part)) return part;
       toStub -= 1;
-      return { ...part, output: STUB_OUTPUT } as Part;
+      return {
+        ...part,
+        output: buildStubOutput((part as { output?: unknown }).output),
+      } as Part;
     });
     return { ...message, parts };
   });

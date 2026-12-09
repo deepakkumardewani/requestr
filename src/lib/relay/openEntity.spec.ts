@@ -65,7 +65,7 @@ describe("openEntity", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "request not found: unknown",
+      error: expect.stringContaining("request not found: unknown"),
     });
     expect(commit).not.toHaveBeenCalled();
   });
@@ -166,7 +166,7 @@ describe("openEntity", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "chain not found: unknown",
+      error: expect.stringContaining("chain not found: unknown"),
     });
   });
 

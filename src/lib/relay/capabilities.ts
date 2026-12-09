@@ -8,6 +8,7 @@ import type { RelayPermissionMode } from "./permission";
 import {
   approvalNeeded,
   BULK_CONFIRM_THRESHOLD,
+  CATEGORY_SUMMARY,
   type CapabilityTopic,
   CORE_TOPIC,
   LOAD_TOOLS_FIRST_CODE,
@@ -16,6 +17,8 @@ import {
 
 /** Categories are the topics `load_tools` can enable: one list, defined beside the schemas. */
 export type CapabilityCategory = CapabilityTopic;
+
+export { CATEGORY_SUMMARY };
 
 export type CapabilityIcon =
   | "book-open"
@@ -80,6 +83,7 @@ export const CAPABILITY_CATEGORY_BY_TOOL = {
   get_app_settings: "settings",
   set_theme: "settings",
   set_language: "settings",
+  set_setting: "settings",
   update_proxy_settings: "settings",
   set_global_variables: "settings",
   set_relay_preferences: "settings",
@@ -127,7 +131,7 @@ export const CORE_TOOLS: ReadonlySet<RelayToolName> = new Set(
 
 /** The error a tool outside the enabled set returns; it names the group to load. */
 export const loadToolsFirstError = (tool: RelayToolName): string =>
-  `${LOAD_TOOLS_FIRST_CODE}: ${tool} is not enabled; call load_tools with topic "${CAPABILITY_CATEGORY_BY_TOOL[tool]}" first`;
+  `${LOAD_TOOLS_FIRST_CODE}: ${tool} is not enabled; call load_tools with topics ["${CAPABILITY_CATEGORY_BY_TOOL[tool]}"] first`;
 
 /** Display order. */
 export const CAPABILITY_CATEGORIES: readonly CapabilityCategoryEntry[] = [
@@ -206,6 +210,7 @@ export const CAPABILITY_CATEGORIES: readonly CapabilityCategoryEntry[] = [
       "get_app_settings",
       "set_theme",
       "set_language",
+      "set_setting",
       "update_proxy_settings",
       "set_global_variables",
       "set_relay_preferences",

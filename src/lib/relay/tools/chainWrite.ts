@@ -25,6 +25,7 @@ import {
 import { commitChange } from "../changeLog";
 import { type RedactContext, redactUrl, redactValue } from "../redact";
 import type { StoreAccess } from "../storeAccess";
+import { chainNotFound, requestNotFound } from "./notFound";
 import type { ToolImpl, ToolOutcome } from "./registry";
 import type { RelayToolInput } from "./schemas";
 import { UNTRUSTED_NOTICE } from "./workspaceRead";
@@ -161,7 +162,7 @@ const getChain: ToolImpl<"get_chain"> = {
     const chain = findChain(store, chainId);
     return chain
       ? ok(describeChain(store, chain, redact))
-      : fail(`chain not found: ${chainId}`);
+      : fail(chainNotFound(store, chainId));
   },
 };
 
@@ -201,7 +202,7 @@ const getChainRun: ToolImpl<"get_chain_run"> = {
   refs: ({ chainId }) => [{ kind: "chain", id: chainId }],
   run: ({ chainId }, { store }) => {
     const chain = findChain(store, chainId);
-    if (!chain) return fail(`chain not found: ${chainId}`);
+    if (!chain) return fail(chainNotFound(store, chainId));
     const runState = store.chainRunState(chainId);
     if (!runState) return ok({ chainId, available: false });
     const nodes = Object.entries(runState).map(([nodeId, result]) =>
@@ -350,7 +351,7 @@ function buildRequest(
   const requestId = input.requestId;
   if (!requestId) return missing("requestId", "request");
   if (!store.exists("request", requestId)) {
-    return { error: `request not found: ${requestId}` };
+    return { error: requestNotFound(store, requestId) };
   }
   if (chain.nodeIds.includes(requestId)) {
     return { error: `request is already in this chain: ${requestId}` };
@@ -550,7 +551,7 @@ const renameChain: ToolImpl<"rename_chain"> = {
     const label = name.trim();
     if (!label) return fail(NAME_REQUIRED);
     const chain = findChain(store, id);
-    if (!chain) return fail(`chain not found: ${id}`);
+    if (!chain) return fail(chainNotFound(store, id));
     return commitChange(write, {
       entity: "chain",
       entityId: id,
@@ -566,7 +567,7 @@ const addChainNode: ToolImpl<"add_chain_node"> = {
   refs: ({ chainId }) => [{ kind: "chain", id: chainId }],
   run: async ({ chainId, block, after, afterHandle }, { store, write }) => {
     const chain = findChain(store, chainId);
-    if (!chain) return fail(`chain not found: ${chainId}`);
+    if (!chain) return fail(chainNotFound(store, chainId));
     if (after && !hasNode(chain, after)) {
       return fail(`node not found in chain: ${after}`);
     }
@@ -737,7 +738,7 @@ const updateChainNode: ToolImpl<"update_chain_node"> = {
   refs: ({ chainId }) => [{ kind: "chain", id: chainId }],
   run: async ({ chainId, nodeId, patch }, { store, write }) => {
     const chain = findChain(store, chainId);
-    if (!chain) return fail(`chain not found: ${chainId}`);
+    if (!chain) return fail(chainNotFound(store, chainId));
     const target = chain.blocks.find((block) => block.id === nodeId);
     if (!target) {
       return fail(
@@ -777,6 +778,16 @@ const sameWire = (
   edge.targetRequestId === to &&
   (edge.branchId ?? null) === handle;
 
+/** Self-sufficient error: lists the live wiring so the model needs no recovery read. */
+function noSuchConnection(chain: Chain): string {
+  const wires = chain.edges.map(
+    (edge) =>
+      `${edge.sourceRequestId} -> ${edge.targetRequestId}${edge.branchId ? ` (handle ${edge.branchId})` : ""}`,
+  );
+  const current = wires.length ? wires.join("; ") : "none";
+  return `no such connection to remove. Current connections in "${chain.name}": ${current}`;
+}
+
 function nodeType(chain: Chain, nodeId: string): string {
   return chain.blocks.find((block) => block.id === nodeId)?.type ?? "api";
 }
@@ -786,7 +797,7 @@ const connectChainNodes: ToolImpl<"connect_chain_nodes"> = {
   refs: ({ chainId }) => [{ kind: "chain", id: chainId }],
   run: async ({ chainId, from, to, handle, remove }, { store, write }) => {
     const chain = findChain(store, chainId);
-    if (!chain) return fail(`chain not found: ${chainId}`);
+    if (!chain) return fail(chainNotFound(store, chainId));
     for (const nodeId of [from, to]) {
       if (!hasNode(chain, nodeId))
         return fail(`node not found in chain: ${nodeId}`);
@@ -798,7 +809,7 @@ const connectChainNodes: ToolImpl<"connect_chain_nodes"> = {
       const edge = chain.edges.find((item) =>
         sameWire(item, from, to, source.handle),
       );
-      if (!edge) return fail("no such connection to remove");
+      if (!edge) return fail(noSuchConnection(chain));
       return commitChainChange(
         write,
         chain,

@@ -7,6 +7,11 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import {
+  containsRawId,
+  type FailedTarget,
+  failedTarget,
+} from "@/lib/relay/activity";
 import { RELAY_COARSE_TOUCH_CLASS } from "@/lib/relay/constants";
 import { formatDuration } from "@/lib/relay/duration";
 import {
@@ -15,6 +20,8 @@ import {
 } from "@/lib/relay/errors";
 import { createdTarget } from "@/lib/relay/openEntity";
 import { isRelayToolName } from "@/lib/relay/tools/schemas";
+import { useChainStore } from "@/stores/useChainStore";
+import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useOpenTarget } from "./ChangeCard";
 
 const TOOL_PART_PREFIX = "tool-";
@@ -91,6 +98,17 @@ function revealChanges(anchorId: string): void {
     ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
+/** Names what failed; an unknown id says so in plain words instead of printing it. */
+function failedLabel(
+  t: ReturnType<typeof useTranslations>,
+  target: FailedTarget | null,
+): string {
+  if (!target) return t("failed");
+  return target.name
+    ? t("failedNamed", { name: target.name })
+    : t(`notFound.${target.kind}`);
+}
+
 type ToolRowProps = {
   part: ToolRowPart;
   /** How long the step took; shown by the Worked group for steps of a second or more. */
@@ -115,7 +133,21 @@ export function ToolRow({ part, seconds, changesAnchor }: ToolRowProps) {
   const failed = rawFailure !== undefined;
   // An interrupted call is not a plain failure: it may or may not have applied.
   const interruption = readToolInterruption(part.output);
-  const failureText = interruption ? null : toUserFacingToolError(rawFailure);
+  const requests = useCollectionsStore((state) => state.requests);
+  const chains = useChainStore((state) => state.chains);
+  const target = failed
+    ? failedTarget(part.input, {
+        requestName: (id) => requests.find((r) => r.id === id)?.name,
+        chainName: (id) => chains[id]?.name,
+      })
+    : null;
+  // The raw error can carry an id the model made up; the row shows a name instead.
+  const safeFailure = toUserFacingToolError(rawFailure);
+  const hideFailure =
+    interruption ||
+    target?.name === null ||
+    (safeFailure !== undefined && containsRawId(safeFailure));
+  const failureText = hideFailure ? null : safeFailure;
   const finished = part.state === "output-available";
   const phase = failed ? "failed" : finished ? "done" : "running";
   const detail = describeTarget(name, part, t("noResponse"));
@@ -125,7 +157,7 @@ export function ToolRow({ part, seconds, changesAnchor }: ToolRowProps) {
   const label = interruption
     ? t(interruption === "maybe_applied" ? "maybeApplied" : "interrupted")
     : phase === "failed"
-      ? t("failed")
+      ? failedLabel(t, target)
       : t(`${key}.${phase}`, { detail });
 
   return (

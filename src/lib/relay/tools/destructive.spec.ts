@@ -301,7 +301,7 @@ describe("chain deletes", () => {
 
   it("[invalid] fails for an unknown chain or node and changes nothing", async () => {
     const { run, state } = setup();
-    expect(await run("delete_chain", { id: "nope" })).toEqual({ ok: false, error: "chain not found: nope" });
+    expect(await run("delete_chain", { id: "nope" })).toEqual({ ok: false, error: expect.stringContaining("chain not found: nope") });
     expect(await run("delete_chain_node", { chainId: "nope", nodeId: "d1" })).toMatchObject({ ok: false });
     expect(await run("delete_chain_node", { chainId: "ch1", nodeId: "ghost" })).toMatchObject({ ok: false });
     expect(state.chains[0].blocks).toHaveLength(1);
@@ -325,7 +325,7 @@ describe("delete_requests", () => {
     expect(await run("delete_requests", { ids: tooMany })).toMatchObject({ ok: false });
     expect(await run("delete_requests", { ids: ["r1", "nope"] })).toEqual({
       ok: false,
-      error: "request not found: nope",
+      error: expect.stringContaining("request not found: nope"),
     });
     expect(state.requests).toHaveLength(3);
   });
@@ -389,7 +389,7 @@ describe("delete_requests", () => {
         approval: grantApproval(),
       },
     );
-    expect(out).toEqual({ ok: false, error: "request not found: r1" });
+    expect(out).toEqual({ ok: false, error: expect.stringContaining("request not found: r1") });
   });
 });
 
@@ -614,10 +614,10 @@ describe("run guards when live state changes after the id check", () => {
   };
 
   it.each([
-    ["delete_requests", { ids: ["gone"] }, "request not found: gone"],
+    ["delete_requests", { ids: ["gone"] }, expect.stringContaining("request not found: gone")],
     ["delete_environment", { id: "gone" }, "environment not found: gone"],
-    ["delete_chain", { id: "gone" }, "chain not found: gone"],
-    ["delete_chain_node", { chainId: "gone", nodeId: "d1" }, "chain not found: gone"],
+    ["delete_chain", { id: "gone" }, expect.stringContaining("chain not found: gone")],
+    ["delete_chain_node", { chainId: "gone", nodeId: "d1" }, expect.stringContaining("chain not found: gone")],
   ])("[invalid] %s reports the missing target and deletes nothing", async (name, input, error) => {
     const { out, state } = runDirect(name, input);
     expect(await out).toEqual({ ok: false, error });
@@ -673,8 +673,8 @@ describe("delete_collection with a chain and open tabs (HH-H09)", () => {
 
 describe("multi-delete with one bad id (HH-M10)", () => {
   it.each([
-    ["delete_requests", { ids: ["r1", "ghost-1"] }, "request not found: ghost-1"],
-    ["delete_requests", { ids: ["r1", "ghost-1", "ghost-2"] }, "request not found: ghost-1"],
+    ["delete_requests", { ids: ["r1", "ghost-1"] }, expect.stringContaining("request not found: ghost-1")],
+    ["delete_requests", { ids: ["r1", "ghost-1", "ghost-2"] }, expect.stringContaining("request not found: ghost-1")],
     ["delete_collection", { ids: ["c1", "ghost-1", "ghost-2"] }, "collection not found: ghost-1, ghost-2"],
     ["delete_folder", { id: "ghost-1" }, "folder not found: ghost-1"],
   ])("[invalid] %s deletes nothing and names the bad id", async (name, input, error) => {
@@ -695,8 +695,8 @@ describe("multi-delete run directly, past the registry's id check (HH-M10)", () 
   const tool = (name: string) => destructiveTools.find((t) => t.name === name)!;
 
   it.each([
-    ["delete_requests", { ids: ["r1", "ghost-1", "ghost-2"] }, "request not found: ghost-1, ghost-2"],
-    ["delete_requests", { ids: ["ghost-2", "r2", "ghost-1"] }, "request not found: ghost-2, ghost-1"],
+    ["delete_requests", { ids: ["r1", "ghost-1", "ghost-2"] }, expect.stringContaining("request not found: ghost-1, ghost-2")],
+    ["delete_requests", { ids: ["ghost-2", "r2", "ghost-1"] }, expect.stringContaining("request not found: ghost-2, ghost-1")],
   ])("[invalid] %s names every unknown id and deletes nothing", async (name, input, error) => {
     const fake = setup();
     const before = structuredClone(fake.state);

@@ -10,6 +10,7 @@ import { buildCurl, type CurlDraft, parseCurl, templateSecrets } from "../curl";
 import { fenceUntrustedBody } from "../fence";
 import { diffResponses } from "../responseDiff";
 import type { StoreAccess } from "../storeAccess";
+import { requestNotFound } from "./notFound";
 import type { ToolContext, ToolImpl, ToolOutcome } from "./registry";
 import { requestWriteTools } from "./requestWrite";
 import type { RelayToolInput } from "./schemas";
@@ -96,7 +97,7 @@ const exportCurl: ToolImpl<"export_curl"> = {
   refs: ({ requestId }) => [{ kind: "request", id: requestId }],
   run: ({ requestId }, { store, redact }) => {
     const request = store.requests().find((item) => item.id === requestId);
-    if (!request) return fail(`request not found: ${requestId}`);
+    if (!request) return fail(requestNotFound(store, requestId));
     return ok({ name: request.name, curl: buildCurl(request, redact) });
   },
 };

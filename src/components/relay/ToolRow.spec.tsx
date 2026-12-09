@@ -7,6 +7,7 @@ import {
   TOOL_INTERRUPTED_ERROR,
   TOOL_MAYBE_APPLIED_ERROR,
 } from "@/lib/relay/errors";
+import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { relayMessages } from "./relayIntlMock";
 import { isToolPart, ToolRow, type ToolRowPart } from "./ToolRow";
 
@@ -143,6 +144,52 @@ describe("ToolRow failures", () => {
     );
     expect(row()).toHaveAttribute("data-state", "failed");
     expect(screen.queryByTestId("relay-tool-error")).toBeNull();
+  });
+});
+
+describe("ToolRow failed lookups show names, not ids", () => {
+  const UNKNOWN_ID = "3c8d5f2c-9d1e-4b7a-8c0f-1a2b3c4d5e6f";
+  const NOT_FOUND = `request not found: ${UNKNOWN_ID}. use an exact id from search_workspace`;
+
+  it("says plainly that an unknown request could not be found", () => {
+    render(
+      <ToolRow
+        part={part({
+          type: "tool-get_request",
+          input: { requestId: UNKNOWN_ID },
+          output: { ok: false, error: NOT_FOUND },
+        })}
+      />,
+    );
+    expect(row()).toHaveTextContent("Couldn't find that request");
+    expect(row()).not.toHaveTextContent(UNKNOWN_ID);
+    expect(screen.queryByTestId("relay-tool-error")).toBeNull();
+  });
+
+  it("names the request when the id resolves", () => {
+    useCollectionsStore.setState({
+      requests: [{ id: "r-login", name: "Login" } as never],
+    });
+    render(
+      <ToolRow
+        part={part({
+          type: "tool-send_request",
+          input: { requestId: "r-login" },
+          output: { ok: false, error: "network unreachable" },
+        })}
+      />,
+    );
+    expect(row()).toHaveTextContent("Couldn't finish Login");
+    useCollectionsStore.setState({ requests: [] });
+  });
+
+  it("never prints an id found in other error text", () => {
+    render(
+      <ToolRow
+        part={part({ type: "tool-delete_chain", output: { ok: false, error: `missing ${UNKNOWN_ID}` } })}
+      />,
+    );
+    expect(row()).not.toHaveTextContent(UNKNOWN_ID);
   });
 });
 

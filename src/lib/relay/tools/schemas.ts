@@ -45,18 +45,27 @@ export const CAPABILITY_TOPICS = [CORE_TOPIC, ...LOADABLE_TOPICS] as const;
 export type CapabilityTopic = (typeof CAPABILITY_TOPICS)[number];
 export type LoadableTopic = (typeof LOADABLE_TOPICS)[number];
 
-/** One line per loadable topic, shown to the model so it picks the right group. */
-const LOADABLE_TOPIC_HELP: Record<LoadableTopic, string> = {
-  write: "create and edit requests, collections, chains, environments and tabs",
-  run: "send requests, run chains, generate tests",
-  organize: "rename, move, open, close and delete items and folders",
-  transfer: "import and export (cURL, Postman, API catalog, history)",
-  settings: "theme, language, proxy, global variables, Relay preferences",
-  navigation: "open pages and sidebar tabs",
-  backup: "export or restore a workspace backup",
+/**
+ * The one prose description of each capability category. The load_tools
+ * description and the system prompt both read it, so a category is never
+ * described twice. Lives here, not in capabilities.ts, because this file must
+ * not import the registry (a cycle would leave it undefined at load).
+ */
+export const CATEGORY_SUMMARY: Record<CapabilityTopic, string> = {
+  read: "read requests, collections, environments, chains, request history and responses",
+  write:
+    "create, edit and duplicate requests (HTTP, GraphQL, WebSocket, Socket.IO), collections, chains, environments and tabs",
+  run: "send requests, run chains and generate tests",
+  organize:
+    "rename, move, open, close and delete items, manage folders and clear history",
+  transfer:
+    'import and export cURL commands, Postman collections, API catalog entries and the user\'s request history ("export my history")',
+  settings: "change app settings and Relay preferences",
+  navigation: "move the user to a page or sidebar tab",
+  backup: "save or restore a workspace backup",
 };
 const LOADABLE_TOPIC_LIST = LOADABLE_TOPICS.map(
-  (topic) => `${topic} (${LOADABLE_TOPIC_HELP[topic]})`,
+  (topic) => `${topic} (${CATEGORY_SUMMARY[topic]})`,
 ).join("; ");
 
 /** Confirm tools ask in Review and Always-ask only, so no description may promise a card in every mode (L-01). */
@@ -77,11 +86,16 @@ ${SCRIPT_RULES}
 /** Prefix of the error a tool returns when its group was not enabled for the turn. */
 export const LOAD_TOOLS_FIRST_CODE = "load_tools_first";
 
+/** Longest registry id a `set_setting` call may name. */
+const MAX_SETTING_ID_CHARS = 64;
+
 export const RESPONSE_PARTS = ["summary", "headers", "body"] as const;
 
 export const SEARCH_RESULT_LIMIT_MAX = 20;
 export const SEARCH_RESULT_LIMIT_DEFAULT = 10;
 export const COLLECTION_DEPTH_MAX = 3;
+/** `summary` adds URL, auth, script and body facts to each request of a collection read. */
+export const COLLECTION_INCLUDES = ["summary"] as const;
 export const HISTORY_LIST_LIMIT_DEFAULT = 20;
 export const HISTORY_LIST_LIMIT_MAX = 50;
 const MAX_QUERY_CHARS = 200;
@@ -405,7 +419,7 @@ export const RELAY_TOOL_SCHEMAS = {
   get_workspace_summary: {
     kind: "read",
     description:
-      "Counts and names of collections, requests, environments and chains. Use first to find ids. Do not use it to read request details; use get_request for that.",
+      "Counts and ids of collections, environments and chains (no request ids). Use it for the overall shape; use get_collection or search_workspace to find request ids. Do not use it to read request details; use get_request for that.",
     inputSchema: empty,
   },
   search_workspace: {
@@ -427,10 +441,11 @@ export const RELAY_TOOL_SCHEMAS = {
   get_collection: {
     kind: "read",
     description:
-      "Read a collection's folders and requests (names and methods only). Use to see what a collection contains. Do not use it to read request bodies.",
+      "Read a collection's folders and requests with their ids, names and methods; every request at any folder depth is listed. Set include to summary to also get each request's URL, auth type, script presence and body type, enough to judge what a request does without a get_request per request. Do not use it to read request bodies.",
     inputSchema: z.strictObject({
       collectionId: id,
       depth: z.number().int().min(1).max(COLLECTION_DEPTH_MAX).nullable(),
+      include: z.enum(COLLECTION_INCLUDES).nullish(),
     }),
   },
   list_environments: {
@@ -748,7 +763,7 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   open_item: {
     kind: "auto",
-    description: `Show the user an item. kind: ${OPEN_ITEM_KIND_HELP}. Use after creating or changing something the user should look at.`,
+    description: `Show the user an item. kind: ${OPEN_ITEM_KIND_HELP}. Use after creating or changing something the user should look at. Opening only shows the item; it does not send or run it.`,
     inputSchema: z.strictObject({ kind: z.enum(OPEN_ITEM_KINDS), id }),
   },
   close_tab: {
@@ -845,6 +860,24 @@ export const RELAY_TOOL_SCHEMAS = {
     description:
       "Change the app language (en, fr or ja). The user can undo it.",
     inputSchema: z.strictObject({ locale: z.enum(SETTINGS_LOCALES) }),
+  },
+  set_setting: {
+    kind: "auto",
+    description:
+      "Change one app setting by its id (ids and current values come from get_app_settings). The value must match the setting's type: true or false, a whole number in range, text, one of its listed options, or {r, g, b} (0-255) for a colour. The approval mode, the proxy URL, analytics consent and header values cannot be changed by Relay; the user does that in Settings. The user can undo it.",
+    inputSchema: z.strictObject({
+      id: z.string().min(1).max(MAX_SETTING_ID_CHARS),
+      value: z.union([
+        z.boolean(),
+        z.number(),
+        z.string().max(MAX_URL_CHARS),
+        z.strictObject({
+          r: z.number().int().min(0).max(255),
+          g: z.number().int().min(0).max(255),
+          b: z.number().int().min(0).max(255),
+        }),
+      ]),
+    }),
   },
   update_proxy_settings: {
     kind: "auto",
@@ -986,8 +1019,13 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   load_tools: {
     kind: "read",
-    description: `Enable more tools for the rest of this turn. Only read tools are on at first; call this once with the group you need before using a tool outside it. Groups: ${LOADABLE_TOPIC_LIST}.`,
-    inputSchema: z.strictObject({ topic: z.enum(LOADABLE_TOPICS) }),
+    description: `Enable more tools for the rest of this turn. Only read tools are on at first; call this once with every group the whole request needs (for example write, organize and run together) before using a tool outside them. If no loaded tool does what the user asked, check these groups before saying you can't. Groups: ${LOADABLE_TOPIC_LIST}.`,
+    inputSchema: z.strictObject({
+      topics: z
+        .array(z.enum(LOADABLE_TOPICS))
+        .min(1)
+        .max(LOADABLE_TOPICS.length),
+    }),
   },
 } as const satisfies Record<string, ToolDefinition>;
 
@@ -1118,6 +1156,9 @@ function globalVariablesRisk(
   return addsOrChanges ? "escalate" : "low";
 }
 
+/** Settings that widen what a send does or what the model sees; changing them asks in Review. */
+const ESCALATING_SETTING_IDS: ReadonlySet<string> = new Set(["globalBaseUrl"]);
+
 const RISK_TABLE: Partial<Record<RelayToolName, RiskRule>> = {
   // Always escalates, even for an unchanged script: no diffing shortcut (HH-H03).
   set_request_scripts: () => "escalate",
@@ -1137,6 +1178,14 @@ const RISK_TABLE: Partial<Record<RelayToolName, RiskRule>> = {
   // The only `auto` tools that write a file to the user's disk (L-05).
   export_history: () => "escalate",
   export_postman: () => "escalate",
+  set_setting: (input) => {
+    const { id, value } = input as { id?: unknown; value?: unknown };
+    const weakensSsl = id === "sslVerify" && value === false;
+    const sharesValues = id === "shareValues" && value === true;
+    const redirectsTraffic =
+      typeof id === "string" && ESCALATING_SETTING_IDS.has(id);
+    return weakensSsl || sharesValues || redirectsTraffic ? "escalate" : "low";
+  },
   set_global_variables: (input, ctx) =>
     globalVariablesRisk(input as GlobalVariablesInput, ctx),
   // Only turning shared values ON exposes data to the model (HH-H04).

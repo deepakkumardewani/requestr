@@ -3,6 +3,7 @@ import type { RequestModel } from "@/types";
 import type { Chain } from "@/types/chain";
 import { captureTree, commitChange, type WriteContext } from "../changeLog";
 import type { StoreAccess } from "../storeAccess";
+import { chainNotFound, requestNotFound } from "./notFound";
 import type {
   ConfirmPreview,
   ToolContext,
@@ -36,7 +37,7 @@ function missingRequestsError(
   const known = new Set(store.requests().map((request) => request.id));
   const missing = unique(ids).filter((id) => !known.has(id));
   if (missing.length === 0) return null;
-  return fail(`request not found: ${missing.join(", ")}`);
+  return fail(requestNotFound(store, missing));
 }
 
 function treeName(store: StoreAccess, id: string): string | null {
@@ -299,7 +300,7 @@ const deleteChain: ToolImpl<"delete_chain"> = {
   },
   run: async ({ id }, { store, write }) => {
     const chain = findChain(store, id);
-    if (!chain) return fail(`chain not found: ${id}`);
+    if (!chain) return fail(chainNotFound(store, id));
     return commitChange(write, {
       entity: "chain",
       entityId: id,
@@ -326,7 +327,7 @@ const deleteChainNode: ToolImpl<"delete_chain_node"> = {
   },
   run: async ({ chainId, nodeId }, { store, write }) => {
     const chain = findChain(store, chainId);
-    if (!chain) return fail(`chain not found: ${chainId}`);
+    if (!chain) return fail(chainNotFound(store, chainId));
     const name = chainNodeName(store, chain, nodeId);
     if (name === null) {
       return fail(`node not found in chain: ${nodeId}`);

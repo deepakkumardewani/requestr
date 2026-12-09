@@ -364,7 +364,7 @@ describe("tools and context", () => {
   const loadToolsCall = (topic: string) => ({
     id: "a1",
     role: "assistant",
-    parts: [{ type: "tool-load_tools", toolCallId: "l1", state: "output-available", input: { topic }, output: {} }],
+    parts: [{ type: "tool-load_tools", toolCallId: "l1", state: "output-available", input: { topics: [topic] }, output: {} }],
   });
 
   it("adds the slash command's topic to the core tools (HH-M03)", async () => {
@@ -386,9 +386,9 @@ describe("tools and context", () => {
     for (const tool of toolsForTopic("settings")) expect(names).toContain(tool);
   });
 
-  it("ignores load_tools calls from before the last user message and unknown topics", async () => {
+  it("keeps groups opened in earlier turns so a follow-up can call them, and ignores unknown topics", async () => {
     const before = await sentTools([userMessage(), loadToolsCall("settings"), { ...userMessage("again"), id: "u2" }]);
-    expect(before.has("set_theme")).toBe(false);
+    for (const tool of toolsForTopic("settings")) expect(before).toContain(tool);
     const bogus = await sentTools([userMessage(), loadToolsCall("nonsense")]);
     expect(bogus).toEqual(new Set(CORE_TOOLS));
   });

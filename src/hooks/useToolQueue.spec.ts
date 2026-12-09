@@ -457,7 +457,7 @@ describe("useToolQueue", () => {
     });
 
     it("enables a tool once load_tools opened its group earlier in the turn (HH-M03)", async () => {
-      const loaded = openCall("c0", "load_tools", { topic: "transfer" });
+      const loaded = openCall("c0", "load_tools", { topics: ["transfer"] });
       const s = setup([userMsg("u1"), assistantWith(loaded, openCall("c1", "export_history", {}))]);
 
       act(() =>
