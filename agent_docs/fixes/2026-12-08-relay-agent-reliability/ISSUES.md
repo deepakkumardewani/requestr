@@ -203,28 +203,29 @@
 **Area:** relay-model
 **Round:** 1
 **Decision (user):** Use deepseek-v4-pro with thinking enabled and reasoning effort "high" (the API default).
+**Decision (user):** Output tokens: one constant per route in constants.ts (AI_MAX_OUTPUT_TOKENS=4000 for /api/ai, thinking off; RELAY_MAX_OUTPUT_TOKENS=16000 for relay chat), per the security review; not a single shared constant.
 **Decision (planner):** There is no separate "-thinking" model id; thinking is a request parameter, so the config is `RELAY_MODEL_ID = "deepseek-v4-pro"` with `providerOptions.deepseek = { thinking: { type: "enabled" }, reasoningEffort: "high" }`. The SDK treats ids containing "deepseek-v4" as V4 and passes reasoning back for the whole history, which the API requires when tools are sent (otherwise 400); `deepseek-flash` would drop it.
 **Decision (planner):** `MAX_OUTPUT_TOKENS = 4000` in route.ts is too small once reasoning tokens count toward the cap; raise it (about 16000) and make `AI_MAX_OUTPUT_TOKENS` in constants.ts the single constant. Relay must set no temperature or penalties (ignored in thinking mode).
 **Decision (planner):** Cost note: v4-pro output is about 3.3x flash and reasoning tokens bill as output; check `rateLimit.ts` only if it encodes flash pricing.
 **Screenshots:** none
 **Try in UI:** Ask Relay a multi-step question ; the answer arrives after visible thinking ; send two more follow-ups in the same thread ; no error appears
 
-### F2.1 Switch to deepseek-v4-pro with thinking enabled ☐
+### ✅ F2.1 Switch to deepseek-v4-pro with thinking enabled
 - **Files:** `src/lib/relay/server/model.ts` (edit), `src/app/api/relay/chat/route.ts` (edit), `src/lib/relay/constants.ts` (edit)
 - **Risk:** high
 - **Surfaces:** logic
-- **Do:** Set `RELAY_MODEL_ID = "deepseek-v4-pro"` and `relayProviderOptions = { deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" } }`. Unify the output-token constant on `AI_MAX_OUTPUT_TOKENS` and raise it. Update comments that say reasoning is never streamed. Spike first: an existing thread whose earlier assistant turns have no stored reasoning (all current threads) plus tools must complete a 3-turn tool conversation without a 400 (the SDK sends `reasoning_content: ""` for V4). If it 400s, handle the empty-reasoning case before shipping. Check `rateLimit.ts` for flash cost assumptions.
+- **Do:** Set `RELAY_MODEL_ID = "deepseek-v4-pro"` and `relayProviderOptions = { deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" } }`. Keep one output-token constant per route in `constants.ts` (`AI_MAX_OUTPUT_TOKENS` for /api/ai, `RELAY_MAX_OUTPUT_TOKENS` raised for relay chat); no local literals. Update comments that say reasoning is never streamed. Spike first: an existing thread whose earlier assistant turns have no stored reasoning (all current threads) plus tools must complete a 3-turn tool conversation without a 400 (the SDK sends `reasoning_content: ""` for V4). If it 400s, handle the empty-reasoning case before shipping. Check `rateLimit.ts` for flash cost assumptions.
 - **Acceptance:**
   - [ ] Requests use `deepseek-v4-pro` with thinking enabled and effort high
   - [ ] A 3-turn tool conversation on an existing thread completes without a 400
   - [ ] No `temperature` or penalty parameters are sent
-  - [ ] Only one output-token constant exists
+  - [ ] One output-token constant per route, both in `constants.ts`, no local literals
 - **Verify:**
-  - `rg -n "deepseek-flash|MAX_OUTPUT_TOKENS" src` shows no stale flash id and a single constant
+  - `rg -n "deepseek-flash|MAX_OUTPUT_TOKENS" src` shows no stale flash id and only the two per-route constants defined in constants.ts
   - `bun run test src/lib/relay/server`
   - agent-browser: on an existing thread send three follow-ups that use tools and confirm none ends in an error
 
-### F2.2 Unit: model constants and provider options ☐
+### ✅ F2.2 Unit: model constants and provider options
 - **Kind:** unit
 - **Spec:** `src/lib/relay/server/model.spec.ts`
 - **Files:** none
@@ -250,7 +251,7 @@
 **Screenshots:** none
 **Try in UI:** Ask Relay a multi-step question ; reasoning text streams live in a muted block ; when the answer starts it collapses to "Thought for Ns" ; click to reopen ; reload and the thread still shows it
 
-### F3.1 Stream reasoning to the client and keep it in history ☐
+### ✅ F3.1 Stream reasoning to the client and keep it in history
 - **Files:** `src/app/api/relay/chat/route.ts` (edit), `src/lib/relay/redact.ts` (edit)
 - **Risk:** medium
 - **Surfaces:** logic, security
@@ -265,8 +266,8 @@
   - `bun run test src/app/api/relay`
   - agent-browser: send a prompt and confirm `reasoning-delta` events in the network stream
 
-### F3.2 ReasoningBlock component: live, then collapsed ☐
-- **Files:** `src/components/relay/ReasoningBlock.tsx` (new), `src/components/relay/MessageParts.tsx` (edit), `src/components/relay/WorkedGroup.tsx` (edit), `src/lib/relay/activity.ts` (edit), `messages/en/relayDock.json` (edit)
+### ✅ F3.2 ReasoningBlock component: live, then collapsed
+- **Files:** `src/components/relay/ReasoningBlock.tsx` (new), `src/components/relay/MessageParts.tsx` (edit), `src/components/relay/WorkedGroup.tsx` (edit), `src/lib/relay/activity.ts` (edit), `messages/en/relayDock.json` (edit), `src/components/relay/RelayConversation.tsx` (edit)
 - **Risk:** medium
 - **Surfaces:** ui
 - **Depends on:** F3.1
@@ -280,7 +281,7 @@
   - `bun run test src/components/relay`
   - agent-browser: send "list my collections", screenshot streaming, collapsed and re-expanded states in light and dark at 1440 and 375
 
-### F3.3 Unit: reasoning rendering and activity ☐
+### ✅ F3.3 Unit: reasoning rendering and activity
 - **Kind:** unit
 - **Spec:** `src/components/relay/ReasoningBlock.spec.tsx`
 - **Files:** none
@@ -293,7 +294,7 @@
 - **Verify:**
   - `bun run test src/components/relay/ReasoningBlock.spec.tsx src/lib/relay/activity.spec.ts`
 
-### F3.4 E2E: thinking is visible and survives reload ☐
+### ✅ F3.4 E2E: thinking is visible and survives reload
 - **Kind:** e2e
 - **Spec:** `e2e/qa/relay/relay-thinking.spec.ts`
 - **Scenarios:** reasoning streams then collapses to "Thought for Ns" @critical ; collapsed block reopens on click @high ; thread keeps the reasoning after reload @high
