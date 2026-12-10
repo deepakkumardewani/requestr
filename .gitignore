@@ -61,8 +61,10 @@ monocart-report/
 coverage/
 tasks/
 # agent_docs/
-marketing/
-/features/
+agent_docs/*
+
+# .dashboard
+.dashboard/*
 
 
 !.env.example
