@@ -233,11 +233,11 @@ describe("isSameOrigin", () => {
 });
 
 describe("model", () => {
-  it("disables thinking mode explicitly (FR-24)", () => {
+  it("enables thinking with high effort on deepseek-v4-pro (FR-24)", () => {
     expect(relayProviderOptions).toEqual({
-      deepseek: { thinking: { type: "disabled" } },
+      deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" },
     });
-    expect(RELAY_MODEL_ID).toBe("deepseek-flash");
+    expect(RELAY_MODEL_ID).toBe("deepseek-v4-pro");
   });
 });
 

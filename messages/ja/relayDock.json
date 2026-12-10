@@ -934,6 +934,9 @@
     "failed": "{duration}後に失敗",
     "interrupted": "{duration}後に中断",
     "thought": "{duration}考えました",
+    "thoughtShort": "考えました",
+    "thoughtBrief": "1秒未満考えました",
+    "thinking": "考え中",
     "stepLimit": "Relayは1回のメッセージで実行できるステップ数の上限に達しました。「続けて」と伝えると再開します。",
     "summary": {
       "readRequest": "{count, plural, one {#件のリクエストを読み取り} other {#件のリクエストを読み取り}}",

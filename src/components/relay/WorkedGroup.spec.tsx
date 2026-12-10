@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { READ_SEGMENT } from "@/lib/relay/stepLabels";
 import type { TurnLabel } from "@/lib/relay/timing";
-import { ReadsLine, ThoughtLine, WorkedGroup } from "./WorkedGroup";
+import { ReadsLine, WorkedGroup } from "./WorkedGroup";
 
 vi.mock("next-intl", async () => {
   const { relayIntlMock } = await import("./relayIntlMock");
@@ -96,12 +96,5 @@ describe("ReadsLine", () => {
   it("shows the duration when given, including zero", () => {
     render(<ReadsLine segments={[{ key: READ_SEGMENT.item, count: 1 }]} seconds={0} />);
     expect(screen.getByTestId("relay-step-duration")).toHaveTextContent("0s");
-  });
-});
-
-describe("ThoughtLine", () => {
-  it("shows the thinking duration", () => {
-    render(<ThoughtLine seconds={75} />);
-    expect(screen.getByTestId("relay-thought-line")).toHaveTextContent("Thought 1m 15s");
   });
 });

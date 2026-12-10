@@ -145,8 +145,11 @@ export const RELAY_DAILY_REQUEST_CAP = relayDailyRequestCap(
   RELAY_DEFAULT_MAX_STEPS,
 );
 
-/** Output cap for one inline AI action (`/api/ai`). */
+/** Output cap for one inline AI action (`/api/ai`); thinking is off there. */
 export const AI_MAX_OUTPUT_TOKENS = 4000;
+
+/** Output cap for one Relay chat step; thinking tokens count toward it, so it is generous. */
+export const RELAY_MAX_OUTPUT_TOKENS = 16_000;
 
 /** Bounds the in-memory counter so spoofed keys cannot grow it without limit. */
 export const RELAY_MAX_RATE_KEYS = 10_000;

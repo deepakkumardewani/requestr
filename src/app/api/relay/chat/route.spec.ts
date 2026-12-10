@@ -4,6 +4,7 @@ import { MockLanguageModelV3 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildAttachmentMetadata } from "@/lib/relay/attachments";
 import {
+  RELAY_MAX_OUTPUT_TOKENS,
   RELAY_DEFAULT_MAX_STEPS,
   RELAY_MAX_MAX_STEPS,
   RELAY_MAX_STEPS_HEADER,
@@ -123,6 +124,42 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("POST /api/relay/chat reasoning", () => {
+  it("streams reasoning and redacts secrets in its deltas", async () => {
+    holder.model = new MockLanguageModelV3({
+      doStream: async () => ({
+        stream: new ReadableStream({
+          start(controller) {
+            const parts = [
+              { type: "stream-start", warnings: [] },
+              { type: "reasoning-start", id: "r1" },
+              {
+                type: "reasoning-delta",
+                id: "r1",
+                delta: "The header is Bearer abcdef1234567890SECRET ok",
+              },
+              { type: "reasoning-end", id: "r1" },
+              { type: "text-start", id: "t1" },
+              { type: "text-delta", id: "t1", delta: "Done" },
+              { type: "text-end", id: "t1" },
+              FINISH,
+            ] as LanguageModelV3StreamPart[];
+            for (const part of parts) controller.enqueue(part);
+            controller.close();
+          },
+        }),
+      }),
+    });
+    const res = await POST(
+      chatRequest({ messages: [userMessage()] }, { headers: { "x-real-ip": "10.1.1.9" } }),
+    );
+    const text = await res.text();
+    expect(text).toContain('"type":"reasoning-delta"');
+    expect(text).toContain("[redacted]");
+    expect(text).not.toContain("abcdef1234567890SECRET");
+  });
+});
+
 describe("POST /api/relay/chat streaming", () => {
   it("streams a turn with a UI message stream", async () => {
     const res = await POST(
@@ -141,7 +178,7 @@ describe("POST /api/relay/chat streaming", () => {
     await (await POST(chatRequest({ messages: [userMessage()] }))).text();
     const call = model.doStreamCalls[0];
     expect(call.providerOptions).toEqual(relayProviderOptions);
-    expect(call.maxOutputTokens).toBe(4000);
+    expect(call.maxOutputTokens).toBe(RELAY_MAX_OUTPUT_TOKENS);
   });
 
   it("emits no vendor token, model id or provider metadata in any chunk or header", async () => {

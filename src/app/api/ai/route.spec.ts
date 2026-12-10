@@ -103,6 +103,16 @@ describe("POST /api/ai", () => {
       );
     });
 
+    it("turns thinking off for inline actions", async () => {
+      mockGenerateText.mockResolvedValue({ text: "ok" } as never);
+      await POST(makeRequest({ action: "explain-error", payload: {} }));
+      expect(mockGenerateText).toHaveBeenCalledWith(
+        expect.objectContaining({
+          providerOptions: { deepseek: { thinking: { type: "disabled" } } },
+        }),
+      );
+    });
+
     it("keeps working with the Relay flag off", async () => {
       vi.stubEnv("NEXT_PUBLIC_RELAY_ENABLED", "false");
       mockGenerateText.mockResolvedValue({ text: "ok" } as never);

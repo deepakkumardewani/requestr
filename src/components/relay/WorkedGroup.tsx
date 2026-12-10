@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { RELAY_COARSE_TOUCH_CLASS } from "@/lib/relay/constants";
@@ -76,19 +76,6 @@ export function ChangesRunLine({
   );
 }
 
-/** A reasoning step; it is always timed, however short. */
-export function ThoughtLine({ seconds }: { seconds: number }) {
-  const t = useTranslations("relay");
-  return (
-    <p
-      data-testid="relay-thought-line"
-      className="my-1 text-xs text-muted-foreground"
-    >
-      {t("turn.thought", { duration: formatDuration(seconds) })}
-    </p>
-  );
-}
-
 type WorkedGroupProps = { label: TurnLabel; children: ReactNode };
 
 /**
@@ -100,7 +87,6 @@ export function WorkedGroup({ label, children }: WorkedGroupProps) {
   const t = useTranslations("relay");
   const [open, setOpen] = useState(false);
   const bodyId = useId();
-  const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
   const text = t(LABEL_KEYS[label.kind], {
     duration: formatDuration(label.seconds ?? 0),
   });
@@ -112,9 +98,12 @@ export function WorkedGroup({ label, children }: WorkedGroupProps) {
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((current) => !current)}
-        className={`flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${RELAY_COARSE_TOUCH_CLASS}`}
+        className={`flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground active:opacity-70 transition-[color,opacity] duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${RELAY_COARSE_TOUCH_CLASS}`}
       >
-        <Chevron aria-hidden className="size-3.5 shrink-0" />
+        <ChevronRightIcon
+          aria-hidden
+          className={`size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+        />
         <span>{text}</span>
       </button>
       {open ? (

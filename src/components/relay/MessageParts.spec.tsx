@@ -1,6 +1,12 @@
 /** @vitest-environment happy-dom */
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UIMessage } from "ai";
 import { MessageParts } from "./MessageParts";
@@ -23,9 +29,7 @@ vi.mock("./RelayMarkdown", () => ({
 }));
 
 vi.mock("./ToolRow", () => ({
-  ToolRow: ({ part }: { part: unknown }) => (
-    <div data-testid="tool-row" />
-  ),
+  ToolRow: ({ part }: { part: unknown }) => <div data-testid="tool-row" />,
   isToolPart: (part: unknown) => {
     if (typeof part !== "object" || !part) return false;
     const p = part as Record<string, unknown>;
@@ -50,7 +54,10 @@ vi.mock("./AskUserCard", () => ({
       <div data-testid="ask-user-card">
         <span data-testid="ask-question">{props.question}</span>
         <span data-testid="ask-options">{props.options.join(",")}</span>
-        <button data-testid="ask-user-choose" onClick={() => props.onChoose(props.options[0])}>
+        <button
+          data-testid="ask-user-choose"
+          onClick={() => props.onChoose(props.options[0])}
+        >
           Choose {props.options[0]}
         </button>
       </div>
@@ -63,10 +70,16 @@ vi.mock("./CloseTabsConfirmCard", () => ({
     mocks.closeTabsCardProps = props;
     return (
       <div data-testid="close-tabs-card">
-        <button data-testid="close-tabs-choose" onClick={() => props.onChoose("keep")}>
+        <button
+          data-testid="close-tabs-choose"
+          onClick={() => props.onChoose("keep")}
+        >
           Keep
         </button>
-        <button data-testid="close-tabs-cancel" onClick={() => props.onCancel()}>
+        <button
+          data-testid="close-tabs-cancel"
+          onClick={() => props.onCancel()}
+        >
           Cancel
         </button>
       </div>
@@ -94,8 +107,18 @@ vi.mock("./ConfirmCard", () => ({
 }));
 
 vi.mock("./TurnChangeBar", () => ({
-  TurnChangeBar: ({ turnId, settled }: { turnId: string; settled: boolean }) => (
-    <div data-testid="turn-change-bar" data-turn-id={turnId} data-settled={settled} />
+  TurnChangeBar: ({
+    turnId,
+    settled,
+  }: {
+    turnId: string;
+    settled: boolean;
+  }) => (
+    <div
+      data-testid="turn-change-bar"
+      data-turn-id={turnId}
+      data-settled={settled}
+    />
   ),
 }));
 
@@ -111,6 +134,7 @@ vi.mock("@/lib/relay/tools/schemas", async (importOriginal) => ({
   risk: mocks.riskMock,
   registerRiskContext: vi.fn(),
   RELAY_TOOL_SCHEMAS: {
+    get_request: { kind: "read" },
     ask_user: {
       inputSchema: {
         safeParse: vi.fn((input: unknown) => {
@@ -134,7 +158,11 @@ vi.mock("@/lib/relay/tools/schemas", async (importOriginal) => ({
 
 vi.mock("@/lib/relay/tools/tabs", () => ({
   isCloseTabsTool: mocks.isCloseTabsToolMock,
-  previewCloseTabs: vi.fn(() => ({ dirty: [], pinnedKept: 0, deleting: false })),
+  previewCloseTabs: vi.fn(() => ({
+    dirty: [],
+    pinnedKept: 0,
+    deleting: false,
+  })),
 }));
 
 vi.mock("@/lib/relay/storeAccess", () => ({
@@ -170,7 +198,9 @@ describe("MessageParts", () => {
       />
     );
 
-    expect(screen.getByTestId("relay-markdown")).toHaveTextContent("Hello world");
+    expect(screen.getByTestId("relay-markdown")).toHaveTextContent(
+      "Hello world"
+    );
   });
 
   it("renders multiple text parts separately", () => {
@@ -487,7 +517,10 @@ describe("MessageParts", () => {
   });
 
   it("renders ChangeCard when readChangeOutput returns a change", () => {
-    mocks.readChangeOutputMock.mockReturnValue({ changeId: "ch-1", type: "created" });
+    mocks.readChangeOutputMock.mockReturnValue({
+      changeId: "ch-1",
+      type: "created",
+    });
     const message: UIMessage = {
       id: "msg-1",
       role: "assistant",
@@ -665,24 +698,38 @@ describe("MessageParts", () => {
 
   it.each([
     ["a picked option", { ok: true, data: { choice: "A" } }, "sent"],
-    ["a composer message", { ok: true, data: { choice: "typed", viaComposer: true } }, "answeredViaComposer"],
-  ])("tells the card an answered question came from %s", (_label, output, phase) => {
-    const message: UIMessage = {
-      id: "msg-1",
-      role: "assistant",
-      parts: [
-        {
-          type: "tool-ask_user",
-          toolCallId: "1",
-          state: "output-available",
-          input: { question: "Pick one", options: ["A", "B"] },
-          output,
-        } as any,
-      ],
-    };
-    render(<MessageParts message={message} turnId="turn-1" settled={false} onResolveTool={() => {}} />);
-    expect(mocks.askUserCardProps.settled.phase).toBe(phase);
-  });
+    [
+      "a composer message",
+      { ok: true, data: { choice: "typed", viaComposer: true } },
+      "answeredViaComposer",
+    ],
+  ])(
+    "tells the card an answered question came from %s",
+    (_label, output, phase) => {
+      const message: UIMessage = {
+        id: "msg-1",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-ask_user",
+            toolCallId: "1",
+            state: "output-available",
+            input: { question: "Pick one", options: ["A", "B"] },
+            output,
+          } as any,
+        ],
+      };
+      render(
+        <MessageParts
+          message={message}
+          turnId="turn-1"
+          settled={false}
+          onResolveTool={() => {}}
+        />
+      );
+      expect(mocks.askUserCardProps.settled.phase).toBe(phase);
+    }
+  );
 
   it("keeps a pending question card idle", () => {
     const message: UIMessage = {
@@ -697,7 +744,14 @@ describe("MessageParts", () => {
         } as any,
       ],
     };
-    render(<MessageParts message={message} turnId="turn-1" settled={false} onResolveTool={() => {}} />);
+    render(
+      <MessageParts
+        message={message}
+        turnId="turn-1"
+        settled={false}
+        onResolveTool={() => {}}
+      />
+    );
     expect(mocks.askUserCardProps.settled.phase).toBe("idle");
   });
 
@@ -760,7 +814,10 @@ describe("MessageParts", () => {
     expect(mocks.closeTabsCardProps).not.toBeNull();
     // Call the callback to exercise the onResolve invocation
     mocks.closeTabsCardProps.onChoose("keep");
-    expect(onResolveTool).toHaveBeenCalledWith("1", { kind: "answer", choice: "keep" });
+    expect(onResolveTool).toHaveBeenCalledWith("1", {
+      kind: "answer",
+      choice: "keep",
+    });
   });
 
   it("calls onCancel for isCloseTabsTool", () => {
@@ -1000,7 +1057,10 @@ describe("MessageParts", () => {
     expect(mocks.askUserCardProps).not.toBeNull();
     expect(typeof mocks.askUserCardProps.onChoose).toBe("function");
     mocks.askUserCardProps.onChoose("A");
-    expect(onResolveTool).toHaveBeenCalledWith("1", { kind: "answer", choice: "A" });
+    expect(onResolveTool).toHaveBeenCalledWith("1", {
+      kind: "answer",
+      choice: "A",
+    });
   });
 
   it("calls onResolve with approve payload when ConfirmCard approve is clicked", () => {
@@ -1177,7 +1237,9 @@ describe("MessageParts", () => {
       const textEl = screen.getByTestId("relay-markdown");
       const cardEl = screen.getByTestId("ask-user-card");
       const position = textEl.compareDocumentPosition(cardEl);
-      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
     });
 
     it("renders tool then text with tool preceding the text", () => {
@@ -1206,7 +1268,9 @@ describe("MessageParts", () => {
       const toolGroupEl = screen.getByTestId("relay-tool-group");
       const textEl = screen.getByTestId("relay-markdown");
       const position = toolGroupEl.compareDocumentPosition(textEl);
-      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
     });
 
     it("renders text, tool, text in order with correct document positions", () => {
@@ -1238,12 +1302,14 @@ describe("MessageParts", () => {
       const first = textElements[0];
       const second = textElements[1];
 
-      expect(first.compareDocumentPosition(toolGroup) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING
-      );
-      expect(toolGroup.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING
-      );
+      expect(
+        first.compareDocumentPosition(toolGroup) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(
+        toolGroup.compareDocumentPosition(second) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 
@@ -1252,9 +1318,7 @@ describe("MessageParts", () => {
       const message: UIMessage = {
         id: "msg-1",
         role: "assistant",
-        parts: [
-          { type: "step-start", title: "Thinking" } as any,
-        ],
+        parts: [{ type: "step-start", title: "Thinking" } as any],
       };
 
       render(
@@ -1299,7 +1363,9 @@ describe("MessageParts", () => {
       const toolGroup = screen.getByTestId("relay-tool-group");
       const text = screen.getByTestId("relay-markdown");
       const position = toolGroup.compareDocumentPosition(text);
-      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
     });
   });
 
@@ -1416,7 +1482,7 @@ describe("MessageParts", () => {
       expect(screen.getByTestId("tool-row")).toBeInTheDocument();
     });
 
-    it("skips non-text, non-tool parts like reasoning", () => {
+    it("keeps a finished reasoning part collapsed, rendering only the text parts", () => {
       const message: UIMessage = {
         id: "msg-1",
         role: "assistant",
@@ -1444,6 +1510,78 @@ describe("MessageParts", () => {
   });
 });
 
+describe("MessageParts reasoning parts", () => {
+  const renderParts = (parts: unknown[], settled = false) =>
+    render(
+      <MessageParts
+        message={{ id: "m-r", role: "assistant", parts } as UIMessage}
+        turnId="turn-1"
+        settled={settled}
+        onResolveTool={() => {}}
+      />
+    );
+
+  it("renders a streaming reasoning part expanded with its text", () => {
+    renderParts([{ type: "reasoning", state: "streaming", text: "pondering" }]);
+    const block = screen.getByTestId("relay-reasoning");
+    expect(block).toHaveAttribute("data-streaming", "true");
+    expect(screen.getByTestId("relay-reasoning-body")).toHaveTextContent(
+      "pondering"
+    );
+  });
+
+  it("renders a done reasoning part collapsed, before the answer", () => {
+    renderParts([
+      { type: "reasoning", state: "done", text: "thought" },
+      { type: "text", text: "Answer" },
+    ]);
+    const block = screen.getByTestId("relay-reasoning");
+    expect(block).toHaveAttribute("data-streaming", "false");
+    expect(screen.getByTestId("relay-reasoning-body")).not.toBeVisible();
+    const answer = screen.getByText("Answer");
+    expect(
+      block.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it("labels a timed thought with its duration", () => {
+    render(
+      <MessageParts
+        message={
+          {
+            id: "m-t",
+            role: "assistant",
+            metadata: {
+              turn: {
+                startedAt: 0,
+                status: "done",
+                steps: [
+                  { id: "p0", kind: "thinking", startedAt: 0, endedAt: 5000 },
+                ],
+              },
+            },
+            parts: [
+              { type: "reasoning", state: "done", text: "thought" },
+              { type: "text", text: "Answer" },
+            ],
+          } as UIMessage
+        }
+        turnId="turn-1"
+        settled={false}
+        onResolveTool={() => {}}
+      />
+    );
+    const block = screen.getByTestId("relay-reasoning");
+    expect(block).toHaveTextContent("turn.thought");
+    expect(block).not.toHaveTextContent("turn.thoughtShort");
+  });
+
+  it("skips a reasoning part with no visible text", () => {
+    renderParts([{ type: "reasoning", state: "streaming", text: "  " }]);
+    expect(screen.queryByTestId("relay-reasoning")).toBeNull();
+  });
+});
+
 describe("MessageParts stale cards inside the Worked group (CONV-09)", () => {
   const stale = (output: object): UIMessage => ({
     id: "msg-stale",
@@ -1466,26 +1604,182 @@ describe("MessageParts stale cards inside the Worked group (CONV-09)", () => {
         turnId="turn-1"
         settled
         onResolveTool={() => {}}
-      />,
+      />
     );
 
   it("keeps the auto-declined note out of the visible message until the group opens", () => {
     renderSettled(
-      stale({ ok: false, error: "User declined", autoDeclined: true }),
+      stale({ ok: false, error: "User declined", autoDeclined: true })
     );
     expect(screen.queryByTestId("declined-note")).toBeNull();
     const group = screen.getByTestId("relay-worked-group");
     fireEvent.click(within(group).getByRole("button"));
     expect(
       within(screen.getByTestId("relay-worked-group-body")).getByTestId(
-        "declined-note",
-      ),
+        "declined-note"
+      )
     ).toHaveAttribute("data-automatic", "true");
+  });
+
+  it("renders a collapsed reasoning block inside the opened Worked group", () => {
+    renderSettled({
+      id: "msg-think",
+      role: "assistant",
+      parts: [
+        { type: "reasoning", state: "done", text: "weighing options" } as never,
+        {
+          type: "tool-delete_request",
+          toolCallId: "d2",
+          state: "output-available",
+          input: {},
+          output: { ok: false, error: "User declined", autoDeclined: true },
+        } as never,
+        { type: "text", text: "Moving on." },
+      ],
+    });
+    fireEvent.click(
+      within(screen.getByTestId("relay-worked-group")).getByRole("button")
+    );
+    const body = screen.getByTestId("relay-worked-group-body");
+    const block = within(body).getByTestId("relay-reasoning");
+    expect(block).toHaveAttribute("data-streaming", "false");
+  });
+
+  it("folds consecutive reads into one line inside the opened group", () => {
+    const read = (id: string) =>
+      ({
+        type: "tool-get_request",
+        toolCallId: id,
+        state: "output-available",
+        input: {},
+        output: { ok: true },
+      } as never);
+    renderSettled({
+      id: "msg-reads",
+      role: "assistant",
+      metadata: {
+        turn: {
+          startedAt: 0,
+          status: "done",
+          steps: [
+            { id: "t:r1", kind: "tool", startedAt: 0, endedAt: 3000 },
+            { id: "t:r2", kind: "tool", startedAt: 3000, endedAt: 6000 },
+          ],
+        },
+      },
+      parts: [read("r1"), read("r2"), { type: "text", text: "Done." }],
+    });
+    fireEvent.click(
+      within(screen.getByTestId("relay-worked-group")).getByRole("button")
+    );
+    const body = screen.getByTestId("relay-worked-group-body");
+    expect(within(body).queryAllByTestId("tool-row")).toHaveLength(0);
+    expect(body).toHaveTextContent(/summary\.readRequest.*6s/i);
+  });
+
+  it("keeps a failed read as its own row, not folded into the reads line", () => {
+    const read = (id: string, state: string) =>
+      ({
+        type: "tool-get_request",
+        toolCallId: id,
+        state,
+        input: {},
+        output: { ok: true },
+      } as never);
+    renderSettled({
+      id: "msg-failed-read",
+      role: "assistant",
+      parts: [
+        read("r1", "output-available"),
+        read("r2", "output-error"),
+        { type: "text", text: "Done." },
+      ],
+    });
+    fireEvent.click(
+      within(screen.getByTestId("relay-worked-group")).getByRole("button")
+    );
+    const body = screen.getByTestId("relay-worked-group-body");
+    expect(within(body).getAllByTestId("tool-row")).toHaveLength(1);
+  });
+
+  it("folds a settled turn that ends on a tool call, with no answer text", () => {
+    renderSettled({
+      id: "msg-no-answer",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-get_request",
+          toolCallId: "r1",
+          state: "output-available",
+          input: {},
+          output: { ok: true },
+        } as never,
+      ],
+    });
+    expect(screen.getByTestId("relay-worked-group")).toBeInTheDocument();
+    expect(screen.queryByTestId("relay-markdown")).toBeNull();
+  });
+
+  it("does not fold a settled turn that made no tool calls", () => {
+    renderSettled({
+      id: "msg-text-only",
+      role: "assistant",
+      parts: [{ type: "text", text: "Just words." }],
+    });
+    expect(screen.queryByTestId("relay-worked-group")).toBeNull();
+    expect(screen.getByText("Just words.")).toBeInTheDocument();
+  });
+
+  it("keeps interim narration inside the opened group, ahead of the answer", () => {
+    renderSettled({
+      id: "msg-narration",
+      role: "assistant",
+      parts: [
+        { type: "text", text: "Checking first." },
+        {
+          type: "tool-get_request",
+          toolCallId: "r1",
+          state: "output-available",
+          input: {},
+          output: { ok: true },
+        } as never,
+        { type: "text", text: "All set." },
+      ],
+    });
+    expect(screen.queryByText("Checking first.")).toBeNull();
+    fireEvent.click(
+      within(screen.getByTestId("relay-worked-group")).getByRole("button")
+    );
+    expect(
+      within(screen.getByTestId("relay-worked-group-body")).getByText(
+        "Checking first."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("All set.")).toBeInTheDocument();
+  });
+
+  it("does not fold a settled turn while a card still awaits the user", () => {
+    mocks.awaitsUserMock.mockReturnValue(true);
+    renderSettled({
+      id: "msg-pending",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-delete_request",
+          toolCallId: "p1",
+          state: "input-available",
+          input: {},
+        } as never,
+        { type: "text", text: "Waiting." },
+      ],
+    });
+    mocks.awaitsUserMock.mockReset();
+    expect(screen.queryByTestId("relay-worked-group")).toBeNull();
   });
 
   it("leaves the final answer outside the group", () => {
     renderSettled(
-      stale({ ok: false, error: "User declined", autoDeclined: true }),
+      stale({ ok: false, error: "User declined", autoDeclined: true })
     );
     const group = screen.getByTestId("relay-worked-group");
     expect(within(group).queryByText("Moving on.")).toBeNull();
@@ -1516,9 +1810,16 @@ describe("MessageParts stale cards inside the Worked group (CONV-09)", () => {
       ],
     };
     render(
-      <MessageParts message={message} turnId="t" settled={false} onResolveTool={vi.fn()} />,
+      <MessageParts
+        message={message}
+        turnId="t"
+        settled={false}
+        onResolveTool={vi.fn()}
+      />
     );
-    expect(mocks.riskMock).toHaveBeenCalledWith("set_relay_preferences", { enabled: false });
+    expect(mocks.riskMock).toHaveBeenCalledWith("set_relay_preferences", {
+      enabled: false,
+    });
     expect(mocks.confirmCardProps.risk?.kind ?? null).toBe(kind);
   });
 });

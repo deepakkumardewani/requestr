@@ -12,6 +12,7 @@ import {
   zodSchema,
 } from "ai";
 import { z } from "zod";
+import { RELAY_MAX_OUTPUT_TOKENS } from "@/lib/relay/constants";
 import {
   mapProviderError,
   type RelayErrorCode,
@@ -20,6 +21,7 @@ import {
 import {
   hasUnredactedHistorySecret,
   hasUnredactedSecret,
+  redactValue,
 } from "@/lib/relay/redact";
 import { readBodyWithLimit } from "@/lib/relay/server/bodyLimit";
 import {
@@ -43,7 +45,6 @@ import {
 
 export const maxDuration = 60;
 
-const MAX_OUTPUT_TOKENS = 4000;
 const MAX_MESSAGES = 200;
 
 const HTTP_BAD_REQUEST = 400;
@@ -177,6 +178,23 @@ function stripProviderMetadata(): TransformStream<
 }
 
 /**
+ * Reasoning is model-written free text and may echo a secret from context;
+ * each delta gets the same pattern redaction as other free text. A secret
+ * split across two deltas is not caught here.
+ */
+function redactReasoning(): TransformStream<UIMessageChunk, UIMessageChunk> {
+  return new TransformStream({
+    transform(chunk, controller) {
+      controller.enqueue(
+        chunk.type === "reasoning-delta"
+          ? { ...chunk, delta: redactValue(chunk.delta) }
+          : chunk,
+      );
+    },
+  });
+}
+
+/**
  * The SDK follows a rejected call's input error with an output error that
  * carries only the message string, which onStreamError cannot tell from an
  * outage; this gives that output error the input error's wording.
@@ -264,16 +282,17 @@ export async function POST(req: Request): Promise<Response> {
       // The setting is clamped, never trusted as sent.
       stopWhen: stepCountIs(maxSteps),
       providerOptions: relayProviderOptions,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      maxOutputTokens: RELAY_MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
     });
     const stream = result
       .toUIMessageStream({
         onError: onStreamError,
-        sendReasoning: false,
+        sendReasoning: true,
         sendSources: false,
         messageMetadata: finishMetadata,
       })
+      .pipeThrough(redactReasoning())
       .pipeThrough(keepInvalidCallText())
       .pipeThrough(stripProviderMetadata());
     return createUIMessageStreamResponse({ stream });

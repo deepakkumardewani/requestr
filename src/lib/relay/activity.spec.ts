@@ -1,7 +1,7 @@
 import type { UIMessage } from "ai";
 import { describe, expect, it } from "vitest";
 import type { RelayChatStatus } from "@/hooks/useRelayChat";
-import { deriveActivity } from "./activity";
+import { containsRawId, deriveActivity, failedTarget } from "./activity";
 
 const user: UIMessage = {
   id: "u1",
@@ -125,5 +125,92 @@ describe("deriveActivity", () => {
       toolName: "mystery",
       input: undefined,
     });
+  });
+
+  describe("reasoning tail", () => {
+    const reasoning = (state: string, text: string) => ({
+      type: "reasoning",
+      state,
+      text,
+    });
+
+    it("yields to live reasoning text instead of a bare Thinking label", () => {
+      const parts = [reasoning("streaming", "weighing the options")];
+      expect(deriveActivity([user, assistant(parts)], "streaming")).toBeNull();
+    });
+
+    it("still shows Thinking while the streaming reasoning is empty", () => {
+      const parts = [reasoning("streaming", "  ")];
+      expect(deriveActivity([user, assistant(parts)], "streaming")).toEqual(
+        THINKING,
+      );
+    });
+
+    it("shows Thinking once the reasoning is done and nothing else follows", () => {
+      const parts = [reasoning("done", "finished thought")];
+      expect(deriveActivity([user, assistant(parts)], "streaming")).toEqual(
+        THINKING,
+      );
+    });
+
+    it("shows the tool step when a tool call follows the reasoning", () => {
+      const parts = [
+        reasoning("streaming", "plan"),
+        toolPart("tool-list_collections", "input-streaming"),
+      ];
+      expect(deriveActivity([user, assistant(parts)], "streaming")).toEqual({
+        kind: "tool",
+        toolName: "list_collections",
+        input: undefined,
+      });
+    });
+
+    it("is null when not generating, even with streaming reasoning", () => {
+      const parts = [reasoning("streaming", "plan")];
+      expect(deriveActivity([user, assistant(parts)], "ready")).toBeNull();
+    });
+  });
+});
+
+describe("failedTarget", () => {
+  const lookup = {
+    requestName: (id: string) => (id === "r1" ? "Login" : undefined),
+    chainName: (id: string) => (id === "c1" ? "Checkout" : undefined),
+  };
+
+  it("names a request by id", () => {
+    expect(failedTarget({ requestId: "r1" }, lookup)).toEqual({
+      kind: "request",
+      name: "Login",
+    });
+  });
+
+  it("names a chain by id", () => {
+    expect(failedTarget({ chainId: "c1" }, lookup)).toEqual({
+      kind: "chain",
+      name: "Checkout",
+    });
+  });
+
+  it("gives a null name for an id that matches nothing", () => {
+    expect(failedTarget({ requestId: "nope" }, lookup)).toEqual({
+      kind: "request",
+      name: null,
+    });
+  });
+
+  it("returns null for non-object or id-less input", () => {
+    expect(failedTarget(null, lookup)).toBeNull();
+    expect(failedTarget("x", lookup)).toBeNull();
+    expect(failedTarget({ other: 1 }, lookup)).toBeNull();
+  });
+});
+
+describe("containsRawId", () => {
+  it("detects a uuid and ignores plain names", () => {
+    expect(
+      containsRawId("see 123e4567-e89b-12d3-a456-426614174000 here"),
+    ).toBe(true);
+    expect(containsRawId("Login request")).toBe(false);
   });
 });

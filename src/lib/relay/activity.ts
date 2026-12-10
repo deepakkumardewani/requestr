@@ -10,6 +10,8 @@ export type RelayActivity =
 const TOOL_PART_PREFIX = "tool-";
 /** Parts that carry no visible progress, so they never decide the activity. */
 const NON_VISIBLE_PART_TYPES = new Set(["step-start", "reasoning"]);
+/** Part state while the model is still writing it. */
+const STREAMING_STATE = "streaming";
 /** Tool part states before a result exists. */
 const IN_FLIGHT_TOOL_STATES = new Set(["input-streaming", "input-available"]);
 
@@ -36,6 +38,15 @@ export function deriveActivity(
   if (!isGenerating(status)) return null;
   const last = messages.at(-1);
   if (last?.role !== "assistant") return { kind: "thinking" };
+  // Live reasoning text is its own progress; the bare label would repeat it.
+  const tail = last.parts.at(-1);
+  if (
+    tail?.type === "reasoning" &&
+    tail.state === STREAMING_STATE &&
+    tail.text.trim().length > 0
+  ) {
+    return null;
+  }
   const part = lastVisiblePart(last);
   if (!part) return { kind: "thinking" };
   if (part.type === "text") {

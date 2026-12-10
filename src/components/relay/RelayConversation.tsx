@@ -81,6 +81,12 @@ function StreamingCaret() {
   );
 }
 
+/** The reasoning block already pulses while it streams, so the caret waits for answer text. */
+function isLastPartLiveReasoning(message: UIMessage): boolean {
+  const last = message.parts.at(-1);
+  return last?.type === "reasoning" && last.state === "streaming";
+}
+
 type MessageItemProps = {
   message: UIMessage;
   turnId: string;
@@ -109,6 +115,7 @@ function MessageItem({
   const isAssistant = message.role === "assistant";
   const streaming = isAssistant && isLast && status === "streaming";
   const text = messageText(message);
+  const reasoningLast = isLastPartLiveReasoning(message);
   const settled = !(isLast && generating);
   const showAnswerActions = isAssistant && settled && text.length > 0;
   const showEdit = isLastUser && !generating && text.length > 0;
@@ -128,7 +135,7 @@ function MessageItem({
         ) : (
           <UserMessageBody text={text} metadata={message.metadata} />
         )}
-        {streaming ? <StreamingCaret /> : null}
+        {streaming && !reasoningLast ? <StreamingCaret /> : null}
         {interrupted ? (
           <p className="text-xs text-muted-foreground">{t("interrupted")}</p>
         ) : null}

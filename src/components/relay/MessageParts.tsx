@@ -37,6 +37,7 @@ import { ConfirmCard, DeclinedNote } from "./ConfirmCard";
 import { confirmRiskFor } from "./confirmRisk";
 import { ExportBackupConfirm } from "./ExportBackupConfirm";
 import { ImportBackupConfirm } from "./ImportBackupConfirm";
+import { ReasoningBlock } from "./ReasoningBlock";
 import { RelayMarkdown } from "./RelayMarkdown";
 import { ResponseBodiesProvider } from "./ResponseBodiesContext";
 import { isToolPart, ToolRow, type ToolRowPart } from "./ToolRow";
@@ -45,7 +46,6 @@ import {
   ChangesRunLine,
   MIN_STEP_SECONDS_SHOWN,
   ReadsLine,
-  ThoughtLine,
   WorkedGroup,
 } from "./WorkedGroup";
 
@@ -226,7 +226,13 @@ type ToolPartEntry = { part: ToolRowPart; index: number };
 
 type PartBlock =
   | { kind: "text"; text: string; key: string }
-  | { kind: "thought"; key: string; stepId: string }
+  | {
+      kind: "thought";
+      key: string;
+      stepId: string;
+      text: string;
+      streaming: boolean;
+    }
   | { kind: "tools"; parts: ToolPartEntry[]; key: string };
 
 /** Groups parts in stream order: one block per text part, one per run of tool parts. */
@@ -239,7 +245,14 @@ function toBlocks(parts: readonly MessagePart[]): PartBlock[] {
       return;
     }
     if (part.type === "reasoning") {
-      blocks.push({ kind: "thought", key: `r${index}`, stepId: `p${index}` });
+      if (!part.text.trim()) return;
+      blocks.push({
+        kind: "thought",
+        key: `r${index}`,
+        stepId: `p${index}`,
+        text: part.text,
+        streaming: part.state === "streaming",
+      });
       return;
     }
     if (!isToolPart(part)) return;
@@ -346,7 +359,16 @@ function LiveBlocks({
   changesAnchor,
 }: BlocksProps) {
   return blocks.map((block) => {
-    if (block.kind === "thought") return null;
+    if (block.kind === "thought") {
+      return (
+        <ReasoningBlock
+          key={block.key}
+          text={block.text}
+          streaming={block.streaming}
+          seconds={seconds.get(block.stepId)}
+        />
+      );
+    }
     if (block.kind === "text") {
       return <RelayMarkdown key={block.key} text={block.text} />;
     }
@@ -386,9 +408,13 @@ function GroupBlocks({
       return <RelayMarkdown key={block.key} text={block.text} />;
     }
     if (block.kind === "thought") {
-      const took = seconds.get(block.stepId);
-      return took === undefined ? null : (
-        <ThoughtLine key={block.key} seconds={took} />
+      return (
+        <ReasoningBlock
+          key={block.key}
+          text={block.text}
+          streaming={false}
+          seconds={seconds.get(block.stepId)}
+        />
       );
     }
     const lines = summariseSteps(

@@ -5,7 +5,7 @@ import { AI_MAX_OUTPUT_TOKENS } from "@/lib/relay/constants";
 import { mapProviderError, type RelayErrorCode } from "@/lib/relay/errors";
 import { ACTION_PROMPTS, type ActionName } from "@/lib/relay/prompts";
 import { guardRelayRequest, isSameOrigin } from "@/lib/relay/server/guard";
-import { getRelayModel } from "@/lib/relay/server/model";
+import { getRelayModel, inlineProviderOptions } from "@/lib/relay/server/model";
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_FORBIDDEN = 403;
@@ -67,6 +67,7 @@ async function generatePlainText(prompt: string): Promise<string> {
   const { text } = await generateText({
     model: getRelayModel(),
     prompt,
+    providerOptions: inlineProviderOptions,
     maxOutputTokens: AI_MAX_OUTPUT_TOKENS,
   });
   return text;
@@ -80,6 +81,7 @@ async function generateStructured<T>(
     model: getRelayModel(),
     output: Output.object({ schema }),
     prompt,
+    providerOptions: inlineProviderOptions,
     maxOutputTokens: AI_MAX_OUTPUT_TOKENS,
   });
   return output;

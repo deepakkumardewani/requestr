@@ -933,7 +933,10 @@
     "stopped": "Arrêté après {duration}",
     "failed": "Échec après {duration}",
     "interrupted": "Interrompu après {duration}",
-    "thought": "A réfléchi {duration}",
+    "thought": "A réfléchi pendant {duration}",
+    "thoughtShort": "A réfléchi",
+    "thoughtBrief": "A réfléchi <1 s",
+    "thinking": "Réflexion en cours",
     "stepLimit": "Relay a atteint sa limite d'étapes pour un message. Dites « continue » pour poursuivre.",
     "summary": {
       "readRequest": "{count, plural, one {a lu # requête} other {a lu # requêtes}}",

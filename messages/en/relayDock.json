@@ -933,7 +933,10 @@
     "stopped": "Stopped after {duration}",
     "failed": "Failed after {duration}",
     "interrupted": "Interrupted after {duration}",
-    "thought": "Thought {duration}",
+    "thought": "Thought for {duration}",
+    "thoughtShort": "Thought",
+    "thoughtBrief": "Thought for <1s",
+    "thinking": "Thinking",
     "stepLimit": "Relay reached its step limit for one message. Say 'continue' to keep going.",
     "summary": {
       "readRequest": "{count, plural, one {read # request} other {read # requests}}",
