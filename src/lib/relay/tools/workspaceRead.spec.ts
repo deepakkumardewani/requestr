@@ -101,6 +101,20 @@ describe("workspace summary and search", () => {
     expect(await run("search_workspace", { query: "  ", kinds: null, limit: null })).toMatchObject({ ok: false });
   });
 
+  it("[success] a 300-match search reports total 300 and pages through all via offset", async () => {
+    const requests = Array.from({ length: 300 }, (_, i) => request(`m${i}`, { name: `Match ${i}` }));
+    const { run } = setup({ requests: requests as never });
+    const seen: string[] = [];
+    let offset: number | null = 0;
+    while (offset !== null) {
+      const page = data(await run("search_workspace", { query: "match", kinds: ["request"], limit: 20, offset }));
+      expect(page).toMatchObject({ total: 300, offset });
+      seen.push(...page.hits.map((h: any) => h.id));
+      offset = page.nextOffset;
+    }
+    expect(seen).toEqual(requests.map((r) => r.id));
+  });
+
   it("[invalid] rejects a limit above 20", async () => {
     const { run } = setup();
     expect(await run("search_workspace", { query: "a", kinds: null, limit: 50 })).toMatchObject({ ok: false });
@@ -120,35 +134,137 @@ describe("get_request and get_collection", () => {
     expect(await run("get_request", { requestId: "zz" })).toMatchObject({ ok: false });
   });
 
-  it("[success] nests folders to the requested depth", async () => {
+  it("[success] lists every request as [id, name, method, folderPath] with an overview", async () => {
     const { run } = setup();
-    const full = data(await run("get_collection", { collectionId: "c1", depth: null }));
-    expect(full.folders[0].folders[0].name).toBe("Refunds");
-    expect(full.requests.map((r: any) => r.id)).toEqual(["r1"]);
-    const shallow = data(await run("get_collection", { collectionId: "c1", depth: 1 }));
-    expect(shallow.folders[0]).toMatchObject({ name: "Charges", requestCount: 1 });
-    expect(shallow.folders[0].folders).toBeUndefined();
+    const out = data(await run("get_collection", { collectionId: "c1", depth: null }));
+    expect(out.rows).toEqual([
+      ["r1", "Request r1", "GET", ""],
+      ["r2", "Create charge", "GET", "Charges"],
+    ]);
+    expect(out).toMatchObject({ total: 2, shown: 2, offset: 0, nextOffset: null });
+    expect(out.overview).toMatchObject({ requestCount: 2, methods: { GET: 2 } });
+    expect(out.overview.folders).toEqual([
+      { id: "f1", path: "Charges", requestCount: 1 },
+      { id: "f2", path: "Charges/Refunds", requestCount: 0 },
+    ]);
   });
 
-  it("[success] lists every request at any depth, even past the depth cap", async () => {
-    const { run } = setup();
-    const shallow = data(await run("get_collection", { collectionId: "c1", depth: 1 }));
-    const ids = shallow.folders.flatMap((f: any) => f.requests.map((r: any) => r.id));
-    expect(ids).toContain("r2");
-    expect(shallow.folders[0].requests[0]).not.toHaveProperty("url");
+  it("[success] depth limits the overview folders but never the rows", async () => {
+    const { run } = setup({
+      requests: [request("r1"), request("deep", { folderId: "f2" })] as never,
+    });
+    const out = data(await run("get_collection", { collectionId: "c1", depth: 1 }));
+    expect(out.overview.folders.map((f: any) => f.path)).toEqual(["Charges"]);
+    expect(out.overview.folders[0].requestCount).toBe(1);
+    expect(out.rows.map((r: any) => r[0])).toContain("deep");
   });
 
-  it("[success] include summary adds url, auth, script and body facts per request", async () => {
+  it("[success] include summary adds url, auth, script and body facts per row", async () => {
     const { run } = setup();
     const out = data(await run("get_collection", { collectionId: "c1", depth: null, include: "summary" }));
-    expect(out.requests[0]).toMatchObject({ id: "r1", url: "https://api.test/r1", auth: "bearer", hasScript: false });
-    expect(out.requests[0]).toHaveProperty("body");
+    expect(out.rows[0]).toMatchObject({ id: "r1", url: "https://api.test/r1", auth: "bearer", hasScript: false, folderPath: "" });
+    expect(out.rows[0]).toHaveProperty("body");
   });
 
-  it("[success][invalid] rejects depth above 3 and unknown collections", async () => {
+  it("[success][invalid] rejects depth above 3 and unknown collections or folders", async () => {
     const { run } = setup();
     expect(await run("get_collection", { collectionId: "c1", depth: 4 })).toMatchObject({ ok: false });
     expect(await run("get_collection", { collectionId: "nope", depth: null })).toMatchObject({ ok: false });
+    expect(await run("get_collection", { collectionId: "c1", depth: null, folderId: "nope" })).toMatchObject({ ok: false });
+  });
+
+  it("[success] folderId and method filters narrow rows and totals", async () => {
+    const { run } = setup({
+      requests: [
+        request("a", { method: "POST" }),
+        request("b", { folderId: "f1" }),
+        request("c", { folderId: "f2", method: "POST" }),
+      ] as never,
+    });
+    const inFolder = data(await run("get_collection", { collectionId: "c1", depth: null, folderId: "f1" }));
+    expect(inFolder.rows.map((r: any) => r[0])).toEqual(["b", "c"]);
+    expect(inFolder.total).toBe(2);
+    const posts = data(await run("get_collection", { collectionId: "c1", depth: null, method: "POST" }));
+    expect(posts.rows.map((r: any) => r[0])).toEqual(["a", "c"]);
+    expect(posts.overview.methods).toEqual({ POST: 2 });
+    const both = data(await run("get_collection", { collectionId: "c1", depth: null, folderId: "f1", method: "POST" }));
+    expect(both.rows.map((r: any) => r[0])).toEqual(["c"]);
+  });
+
+  it("[success] keeps the same name in two folders as two rows and root rows at path empty", async () => {
+    const { run } = setup({
+      requests: [
+        request("a", { name: "Same" }),
+        request("b", { name: "Same", folderId: "f1" }),
+      ] as never,
+    });
+    const out = data(await run("get_collection", { collectionId: "c1", depth: null }));
+    expect(out.rows).toEqual([
+      ["a", "Same", "GET", ""],
+      ["b", "Same", "GET", "Charges"],
+    ]);
+  });
+
+  it("[success] an empty collection returns total 0 and an offset past the end an empty page", async () => {
+    const { run } = setup({ requests: [] });
+    const empty = data(await run("get_collection", { collectionId: "c1", depth: null }));
+    expect(empty).toMatchObject({ total: 0, shown: 0, rows: [], nextOffset: null });
+    const many = setup({ requests: [request("a")] as never });
+    const past = data(await many.run("get_collection", { collectionId: "c1", depth: null, offset: 9 }));
+    expect(past).toMatchObject({ rows: [], nextOffset: null, total: 1 });
+  });
+
+  it("[success] view overview returns counts only; view rows skips the overview", async () => {
+    const { run } = setup();
+    const overview = data(await run("get_collection", { collectionId: "c1", depth: null, view: "overview" }));
+    expect(overview).not.toHaveProperty("rows");
+    expect(overview.overview.requestCount).toBe(2);
+    const rows = data(await run("get_collection", { collectionId: "c1", depth: null, view: "rows" }));
+    expect(rows).not.toHaveProperty("overview");
+  });
+
+  it("[success] a 1000-request collection pages with no gaps or duplicates and no bare marker", async () => {
+    const requests = Array.from({ length: 1000 }, (_, i) =>
+      request(`r${i}`, { name: `Request number ${i}` }),
+    );
+    const { run } = setup({ requests: requests as never });
+    const ids: string[] = [];
+    let offset: number | null = 0;
+    let first = true;
+    while (offset !== null) {
+      const out = await run("get_collection", { collectionId: "c1", depth: null, offset });
+      const text = JSON.stringify(out);
+      expect(text.length).toBeLessThanOrEqual(16_000);
+      expect(text).not.toContain("more omitted");
+      const page = data(out);
+      if (first) expect(page.overview.requestCount).toBe(1000);
+      first = false;
+      ids.push(...page.rows.map((r: any) => r[0]));
+      offset = page.nextOffset;
+    }
+    expect(ids).toEqual(requests.map((r) => r.id));
+  });
+
+  it("[success] reassembles every row in stable order when the workspace changes between pages", async () => {
+    const requests = Array.from({ length: 1000 }, (_, i) => request(`r${i}`, { name: `Request ${i}` }));
+    const originalIds = requests.map((r) => r.id);
+    const { run, state } = setup({ requests: requests as never });
+    const ids: string[] = [];
+    let offset: number | null = 0;
+    while (offset !== null) {
+      const out = await run("get_collection", { collectionId: "c1", depth: null, view: "rows", offset });
+      expect(JSON.stringify(out).length).toBeLessThanOrEqual(16_000);
+      const page = data(out);
+      ids.push(...page.rows.map((r: any) => r[0]));
+      if (offset === 0) {
+        const live = state.requests as unknown as Array<Record<string, unknown>>;
+        live[0] = { ...live[0], name: "Renamed between pages" };
+        live.push(request("late", { name: "Added between pages" }));
+      }
+      offset = page.nextOffset;
+    }
+    expect(ids.slice(0, 1000)).toEqual(originalIds);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 
@@ -448,7 +564,7 @@ describe("tool bodies when the live recheck is bypassed", () => {
     expect(runDirect("get_environment", { environmentId: "e1" }, setup()).data.active).toBe(true);
   });
 
-  it("[success] get_collection defaults a null depth to the maximum and orders sibling folders", () => {
+  it("[success] get_collection orders sibling folders by their order field", () => {
     const fake = setup({
       folders: [
         { id: "fb", collectionId: "c1", name: "Second", parentFolderId: null, order: 1 },
@@ -456,7 +572,7 @@ describe("tool bodies when the live recheck is bypassed", () => {
       ] as never,
     });
     const out = runDirect("get_collection", { collectionId: "c1", depth: null }, fake).data;
-    expect(out.folders.map((f: any) => f.name)).toEqual(["First", "Second"]);
+    expect(out.overview.folders.map((f: any) => f.path)).toEqual(["First", "Second"]);
   });
 });
 
@@ -538,5 +654,59 @@ describe("HH-M15: get_request extras and folders in search", () => {
     const { access, redact } = setup();
     const { hits } = searchWorkspaceItems(access, { query: "refund", redact });
     expect(hits).toEqual([]);
+  });
+});
+
+describe("attached collection chip with a large collection", () => {
+  const CHIP = [{ kind: "collection", id: "c1", label: "Payments" }] as const;
+  // Store order interleaves folders and the root, so it differs from get_collection's folder order.
+  const FOLDERS = [
+    { id: "fa", collectionId: "c1", name: "Alpha", parentFolderId: null, order: 2 },
+    { id: "fb", collectionId: "c1", name: "Beta", parentFolderId: null, order: 0 },
+    { id: "fc", collectionId: "c1", name: "Gamma", parentFolderId: "fb", order: 1 },
+  ];
+  const interleaved = (count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      request(`r${i}`, i % 7 === 0 ? {} : { folderId: FOLDERS[i % FOLDERS.length].id }),
+    );
+
+  const walk = async (run: ReturnType<typeof setup>["run"], from: number | null) => {
+    const ids: string[] = [];
+    for (let offset = from; offset !== null; ) {
+      const page = data(await run("get_collection", { collectionId: "c1", depth: null, view: "rows", offset }));
+      ids.push(...page.rows.map((row: string[]) => row[0]));
+      offset = page.nextOffset;
+    }
+    return ids;
+  };
+
+  it("[success] chip rows plus get_collection from the stated offset cover all 98 in get_collection order", async () => {
+    const { run } = setup({ folders: FOLDERS as never, requests: interleaved(98) as never });
+    const chip = data(await run("get_active_context", {}, undefined, [...CHIP])).attached[0];
+    expect(chip).toMatchObject({ total: 98, offset: 0, shown: chip.rows.length });
+    expect(chip.nextOffset).toBe(chip.rows.length);
+    expect(chip.hint).toContain(`get_collection with collectionId c1 and offset ${chip.nextOffset}`);
+
+    const union = [...chip.rows.map((row: string[]) => row[0]), ...(await walk(run, chip.nextOffset))];
+    expect(union).toHaveLength(98);
+    expect(new Set(union).size).toBe(98);
+    expect(union).toEqual(await walk(run, 0));
+  });
+
+  it("[success] a small collection lists every row with no hint", async () => {
+    const { run } = setup({ folders: FOLDERS as never, requests: interleaved(5) as never });
+    const chip = data(await run("get_active_context", {}, undefined, [...CHIP])).attached[0];
+    expect(chip).toMatchObject({ total: 5, shown: 5, nextOffset: null });
+    expect(chip.rows.slice(0, 2)).toEqual([
+      ["r0", "Request r0", "GET", ""],
+      ["r1", "Request r1", "GET", "Beta"],
+    ]);
+    expect(chip).not.toHaveProperty("hint");
+  });
+
+  it("[success] an empty collection reports total 0 and no rows", async () => {
+    const { run } = setup({ requests: [] });
+    const chip = data(await run("get_active_context", {}, undefined, [...CHIP])).attached[0];
+    expect(chip).toMatchObject({ total: 0, shown: 0, nextOffset: null, rows: [] });
   });
 });

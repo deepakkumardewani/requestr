@@ -9,7 +9,9 @@ import {
   grantApproval,
   previewConfirmation,
 } from "./registry";
+import { requestsMatchingSelector } from "./bulkSelector";
 import { requestWriteTools, secretPairProblem } from "./requestWrite";
+import { BULK_SELECTOR_MAX, registerSelectorCounter } from "./schemas";
 import { readTools } from "./workspaceRead";
 
 vi.mock("@/lib/idb", () => ({ getDB: vi.fn(() => null) }));
@@ -740,5 +742,98 @@ describe("branch coverage: validation edges", () => {
     const op = { method: "PUT", urlReplace: null, upsertHeaders: null, removeHeaders: null };
     expect(await direct(fake, "bulk_update_requests", { ids: ["r1"], op })).toMatchObject({ ok: false, error: waiting });
     expect(fake.req("r1")).toMatchObject({ method: "GET", body: { type: "none", content: "" } });
+  });
+});
+
+describe("bulk_update_requests with a selector", () => {
+  const op = { method: "PUT", urlReplace: null, upsertHeaders: null, removeHeaders: null };
+
+  function setupSelector(requests: object[]) {
+    const fake = createFakeWriteContext({
+      collections: [
+        { id: "c1", name: "Orders", createdAt: 1, updatedAt: 1 },
+        { id: "c2", name: "Other", createdAt: 1, updatedAt: 1 },
+      ],
+      folders: [
+        { id: "f1", collectionId: "c1", name: "Admin", parentFolderId: null, order: 0 },
+        { id: "f1a", collectionId: "c1", name: "Deep", parentFolderId: "f1", order: 0 },
+      ],
+      requests,
+    } as never);
+    // The production counter reads live stores; point it at this fixture.
+    registerSelectorCounter((selector) => requestsMatchingSelector(fake.store, selector).length);
+    const run = (input: unknown, approved = false) =>
+      executeTool(registry, "bulk_update_requests", input, {
+        store: fake.store,
+        redact: DEFAULT_REDACT_CONTEXT,
+        write: fake.write,
+        approval: approved ? grantApproval() : undefined,
+      });
+    const methodOf = (id: string) => fake.state.requests.find((r) => r.id === id)!.method;
+    return { ...fake, run, methodOf };
+  }
+
+  const many = (count: number, over: object = {}) =>
+    Array.from({ length: count }, (_, i) => baseRequest(`s${i}`, over));
+
+  it("[success] a 1000-request selector edit applies to exactly the matching requests", async () => {
+    const posts = many(1000, { method: "POST" });
+    const { run, methodOf } = setupSelector([
+      ...posts,
+      baseRequest("keep-get"),
+      baseRequest("keep-other", { collectionId: "c2", method: "POST" }),
+    ]);
+    const selector = { collectionId: "c1", folderId: null, method: "POST" };
+    expect((await run({ selector, op }, true)).ok).toBe(true);
+    expect(posts.every((r) => methodOf(r.id) === "PUT")).toBe(true);
+    expect(methodOf("keep-get")).toBe("GET");
+    expect(methodOf("keep-other")).toBe("POST");
+  });
+
+  it("[success] a folder selector includes nested folders and nothing outside", async () => {
+    const { run, methodOf } = setupSelector([
+      baseRequest("in-f1", { folderId: "f1" }),
+      baseRequest("in-deep", { folderId: "f1a" }),
+      baseRequest("root"),
+    ]);
+    await run({ selector: { collectionId: "c1", folderId: "f1", method: null }, op }, true);
+    expect([methodOf("in-f1"), methodOf("in-deep"), methodOf("root")]).toEqual(["PUT", "PUT", "GET"]);
+  });
+
+  it("[invalid] rejects both ids and a selector, and neither", async () => {
+    const { run } = setupSelector([baseRequest("r1")]);
+    const selector = { collectionId: "c1", folderId: null, method: null };
+    expect((await run({ ids: ["r1"], selector, op })).ok).toBe(false);
+    expect((await run({ op })).ok).toBe(false);
+  });
+
+  it("[invalid] a selector matching nothing or too much changes nothing", async () => {
+    const { run, methodOf } = setupSelector(many(BULK_SELECTOR_MAX + 1));
+    const none = await run({ selector: { collectionId: "c2", folderId: null, method: null }, op }, true);
+    expect(none).toMatchObject({ ok: false });
+    const huge = await run({ selector: { collectionId: "c1", folderId: null, method: null }, op }, true);
+    expect(huge).toMatchObject({ ok: false, error: expect.stringContaining("narrow it") });
+    expect(methodOf("s0")).toBe("GET");
+  });
+
+  it("[success] the over-threshold approval rule counts the selector's matches", async () => {
+    const small = setupSelector(many(10));
+    const selector = { collectionId: "c1", folderId: null, method: null };
+    expect((await small.run({ selector, op })).ok).toBe(true);
+    const large = setupSelector(many(11));
+    expect(await large.run({ selector, op })).toEqual({ ok: false, error: APPROVAL_REQUIRED });
+    expect(large.methodOf("s0")).toBe("GET");
+  });
+
+  it("[success] the card shows the match count and the first names before anything changes", () => {
+    const { store, methodOf } = setupSelector(many(11));
+    const selector = { collectionId: "c1", folderId: null, method: null };
+    expect(previewConfirmation(registry, "bulk_update_requests", { selector, op }, store)).toEqual({
+      action: "bulkUpdate",
+      severity: "caution",
+      targets: ["Req s0", "Req s1", "Req s2", "Req s3", "Req s4"],
+      count: 11,
+    });
+    expect(methodOf("s0")).toBe("GET");
   });
 });

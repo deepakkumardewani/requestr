@@ -2,6 +2,7 @@ import { clearHistory } from "@/lib/history/clearHistory";
 import { exportHistory } from "@/lib/history/exportHistory";
 import { useHistoryStore } from "@/stores/useHistoryStore";
 import { redactUrl } from "../redact";
+import { pageEnvelope } from "../tokenBudget";
 import type { ConfirmPreview, ToolImpl } from "./registry";
 import { HISTORY_LIST_LIMIT_DEFAULT } from "./schemas";
 
@@ -39,12 +40,15 @@ const listHistoryTool: ToolImpl<"list_history"> = {
   run: ({ limit, offset }, { redact }) => {
     const { entries } = useHistoryStore.getState();
     const start = offset ?? 0;
-    const end = start + (limit ?? HISTORY_LIST_LIMIT_DEFAULT);
+    const page = entries.slice(
+      start,
+      start + (limit ?? HISTORY_LIST_LIMIT_DEFAULT),
+    );
     return {
       ok: true,
       data: {
-        total: entries.length,
-        entries: entries.slice(start, end).map((entry) => ({
+        ...pageEnvelope(entries.length, start, page.length),
+        entries: page.map((entry) => ({
           id: entry.id,
           method: entry.method,
           url: redactUrl(entry.url, redact),
@@ -52,7 +56,6 @@ const listHistoryTool: ToolImpl<"list_history"> = {
           durationMs: entry.duration,
           timestamp: entry.timestamp,
         })),
-        nextOffset: end < entries.length ? end : null,
       },
     };
   },

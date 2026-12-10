@@ -7,7 +7,7 @@ export const RELAY_INPUT_TOKEN_BUDGET = 24_000;
 export const RELAY_MAX_BODY_BYTES = 256 * 1024;
 /** Response bodies handed to the model are cut to this many characters (FR-52). */
 export const RESPONSE_BODY_CAP_CHARS = 4096;
-/** Longest array a tool result may carry before the rest is dropped. */
+/** Most ids a stubbed tool result keeps in its digest. */
 export const MAX_RESULT_ARRAY_ITEMS = 50;
 /** A whole serialized tool result is cut to this many characters. */
 export const MAX_TOOL_RESULT_CHARS = 16_000;
@@ -64,38 +64,138 @@ export function prepareBodyForModel(input: {
   return { kind: "text", text, truncated, totalChars: body.length };
 }
 
-function capValue(value: unknown): unknown {
-  if (typeof value === "string") return truncateHeadTail(value).text;
-  if (Array.isArray(value)) {
-    const kept = value.slice(0, MAX_RESULT_ARRAY_ITEMS).map(capValue);
-    const dropped = value.length - kept.length;
-    return dropped > 0 ? [...kept, `...${dropped} more omitted`] : kept;
+/** Page rows leave this much of the result cap for the envelope around them. */
+export const PAGE_ENVELOPE_RESERVE_CHARS = 1_500;
+
+export type PageEnvelope = {
+  total: number;
+  shown: number;
+  offset: number;
+  /** Where the next page starts; null on the last page. */
+  nextOffset: number | null;
+};
+
+export type PagedResult<T> = PageEnvelope & { rows: T[] };
+
+/** For lists paged by the caller (limit/offset) rather than by size. */
+export function pageEnvelope(
+  total: number,
+  offset: number,
+  shown: number,
+): PageEnvelope {
+  const end = offset + shown;
+  return { total, shown, offset, nextOffset: end < total ? end : null };
+}
+
+/**
+ * The one contract for any list that can outgrow a tool result: a page that
+ * fits `budgetChars` plus the numbers needed to fetch the rest. At least one
+ * row is returned per page so paging always advances.
+ */
+export function pageResult<T>(
+  rows: readonly T[],
+  options: { offset?: number; budgetChars?: number } = {},
+): PagedResult<T> {
+  const total = rows.length;
+  const offset = Math.min(Math.max(options.offset ?? 0, 0), total);
+  const budget =
+    options.budgetChars ?? MAX_TOOL_RESULT_CHARS - PAGE_ENVELOPE_RESERVE_CHARS;
+  let used = 0;
+  let end = offset;
+  while (end < total) {
+    const size = (JSON.stringify(rows[end]) ?? "null").length + 1;
+    if (end > offset && used + size > budget) break;
+    used += size;
+    end += 1;
   }
+  return {
+    ...pageEnvelope(total, offset, end - offset),
+    rows: rows.slice(offset, end) as T[],
+  };
+}
+
+type ArrayMarker = {
+  truncated: true;
+  total: number;
+  shown: number;
+  next: number;
+};
+
+const isArrayMarker = (item: unknown): item is ArrayMarker =>
+  typeof item === "object" &&
+  item !== null &&
+  (item as ArrayMarker).truncated === true &&
+  typeof (item as ArrayMarker).next === "number";
+
+function capStrings(value: unknown): unknown {
+  if (typeof value === "string") return truncateHeadTail(value).text;
+  if (Array.isArray(value)) return value.map(capStrings);
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, capValue(item)]),
+      Object.entries(value).map(([key, item]) => [key, capStrings(item)]),
     );
   }
   return value;
 }
 
+const sizeOf = (value: unknown): number =>
+  (JSON.stringify(value) ?? "null").length;
+
+function collectArrays(value: unknown, found: unknown[][] = []): unknown[][] {
+  if (Array.isArray(value)) found.push(value);
+  if (value && typeof value === "object") {
+    for (const child of Object.values(value)) collectArrays(child, found);
+  }
+  return found;
+}
+
+/** Halves the biggest array that still has more than one real row; false when none is left. */
+function shrinkLargestArray(root: unknown): boolean {
+  const candidates = collectArrays(root)
+    .map((array) => ({
+      array,
+      rows: array.filter((item) => !isArrayMarker(item)),
+    }))
+    .filter(({ rows }) => rows.length > 1)
+    .sort((a, b) => sizeOf(b.array) - sizeOf(a.array));
+  const target = candidates[0];
+  if (!target) return false;
+  const marker = target.array.find(isArrayMarker);
+  const total = marker ? marker.total : target.rows.length;
+  const shown = Math.ceil(target.rows.length / 2);
+  target.array.splice(0, target.array.length, ...target.rows.slice(0, shown), {
+    truncated: true,
+    total,
+    shown,
+    next: shown,
+  });
+  return true;
+}
+
 /**
- * Caps strings, arrays and the overall size of a tool result (FR-46).
- * `requiredShape` is kept on the truncated stand-in so a consumer that
+ * Keeps a tool result inside MAX_TOOL_RESULT_CHARS and always valid JSON
+ * (FR-46). A result already within the cap is returned untouched, so nothing
+ * is cut twice. An over-cap one first has long strings cut, then its largest
+ * arrays halved, each leaving a `{truncated, total, shown, next}` marker.
+ * `requiredShape` is kept on the last-resort stand-in so a consumer that
  * validates the shape (the route's context) still accepts it.
  */
 export function capToolResult(
   value: unknown,
   requiredShape: Record<string, unknown> = {},
 ): unknown {
-  const capped = capValue(value);
-  const serialized = JSON.stringify(capped) ?? "null";
-  if (serialized.length <= MAX_TOOL_RESULT_CHARS) return capped;
-  return {
-    ...requiredShape,
-    truncated: true,
-    preview: `${serialized.slice(0, MAX_TOOL_RESULT_CHARS)}...`,
-  };
+  if (sizeOf(value) <= MAX_TOOL_RESULT_CHARS) return value;
+  const working = JSON.parse(JSON.stringify(capStrings(value)) ?? "null");
+  while (sizeOf(working) > MAX_TOOL_RESULT_CHARS) {
+    if (!shrinkLargestArray(working)) {
+      return {
+        ...requiredShape,
+        truncated: true,
+        note: "result too large to return; narrow the request",
+      };
+    }
+  }
+  return working;
 }
 
 type TurnSized = { messages: UIMessage[]; tokens: number };

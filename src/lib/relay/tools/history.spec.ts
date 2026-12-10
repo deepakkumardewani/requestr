@@ -129,6 +129,7 @@ describe("list_history", () => {
     expect(out.data.total).toBe(5);
     expect(out.data.entries.map((entry) => entry.id)).toEqual(["h0", "h1"]);
     expect(out.data.nextOffset).toBe(2);
+    expect(out.data).toMatchObject({ shown: 2, offset: 0 });
   });
 
   it("[invalid] rejects a limit above the maximum", async () => {
@@ -147,7 +148,10 @@ describe("list_history: paging and privacy", () => {
     executeTool(registry, "list_history", { limit: null, offset: null, ...input }, ctx) as Promise<Page>;
 
   it("[success] an empty history lists nothing and has no next page", async () => {
-    expect(await list({})).toEqual({ ok: true, data: { total: 0, entries: [], nextOffset: null } });
+    expect(await list({})).toEqual({
+      ok: true,
+      data: { total: 0, shown: 0, offset: 0, entries: [], nextOffset: null },
+    });
   });
 
   it("[success] the default page is 20 entries", async () => {

@@ -5,6 +5,7 @@ import { useTabsStore } from "@/stores/useTabsStore";
 import type { RequestModel, TabState } from "@/types";
 import { captureTree } from "../changeLog";
 import { createZustandStoreAccess } from "../storeAccess";
+import { resolveBulkTargets } from "./bulkSelector";
 import type { ToolImpl, ToolOutcome } from "./registry";
 import { type RelayToolName, registerConfirmGate } from "./schemas";
 
@@ -269,7 +270,11 @@ const EDIT_TARGETS = {
   set_request_body: (input) => [(input as { requestId: string }).requestId],
   set_request_auth: (input) => [(input as { requestId: string }).requestId],
   set_request_scripts: (input) => [(input as { requestId: string }).requestId],
-  bulk_update_requests: (input) => (input as { ids: string[] }).ids,
+  bulk_update_requests: (input) =>
+    resolveBulkTargets(
+      createZustandStoreAccess(),
+      input as Parameters<typeof resolveBulkTargets>[1],
+    ).map((request) => request.id),
 } as const satisfies Partial<
   Record<RelayToolName, (input: unknown) => string[]>
 >;

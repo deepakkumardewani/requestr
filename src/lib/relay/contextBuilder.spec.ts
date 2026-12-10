@@ -110,6 +110,39 @@ describe("buildRelayContext", () => {
     }
   });
 
+  it("renders 60 collections as valid JSON with no bare omitted marker", () => {
+    const collections = Array.from({ length: 60 }, (_, i) => ({
+      id: `c${i}`,
+      name: `Collection ${i}`,
+      createdAt: 0,
+      updatedAt: 0,
+    }));
+    const { store, redact } = seeded({ collections });
+    const text = JSON.stringify(buildRelayContext({ store, redact }));
+    expect(text).not.toContain("more omitted");
+    expect(JSON.parse(text).workspace.collections).toHaveLength(60);
+  });
+
+  it("keeps three 1000-request collections counts-only and under budget", () => {
+    const collections = ["a", "b", "c"].map((id) => ({
+      id,
+      name: `Big ${id}`,
+      createdAt: 0,
+      updatedAt: 0,
+    }));
+    const requests = collections.flatMap((c) =>
+      Array.from({ length: 1000 }, (_, i) => request(`${c.id}${i}`, { collectionId: c.id })),
+    );
+    const { store, redact } = seeded({ collections, requests });
+    const text = JSON.stringify(buildRelayContext({ store, redact }));
+    expect(text.length).toBeLessThan(4000);
+    expect(JSON.parse(text).workspace.collections).toEqual([
+      expect.objectContaining({ requestCount: 1000 }),
+      expect.objectContaining({ requestCount: 1000 }),
+      expect.objectContaining({ requestCount: 1000 }),
+    ]);
+  });
+
   it("never carries secret fixtures", () => {
     const { store, redact } = seeded();
     const text = JSON.stringify(buildRelayContext({ store, redact }));

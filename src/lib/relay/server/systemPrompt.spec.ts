@@ -23,6 +23,21 @@ describe("buildSystemPrompt", () => {
     expect(prompt).not.toMatch(/Step budget:/);
   });
 
+  it("tells the model how to handle data questions, large results and stopping", () => {
+    expect(prompt).toMatch(/call query_data with a short pure function/);
+    expect(prompt).toMatch(/Never edit, create, send or re-send anything to work out an answer/);
+    expect(prompt).toMatch(/marked truncated is final for that call/);
+    expect(prompt).toMatch(/replaced by a stub/);
+    expect(prompt).toMatch(/pick the exact or closest match/);
+    expect(prompt).toMatch(/Counting, ranking.*including the arithmetic it needs/);
+    expect(prompt).toMatch(/arithmetic unrelated to the user's workspace data/);
+  });
+
+  it("no longer pushes include=summary on every collection read", () => {
+    expect(prompt).not.toMatch(/read a collection once with include set to summary/);
+    expect(prompt).toMatch(/ask for include=summary only when the task needs URLs/);
+  });
+
   it("retries a failed tool with the suggested candidate instead of giving up", () => {
     expect(prompt).toMatch(/retry with the suggested candidate/);
     expect(prompt).toMatch(/two different fixes have failed/);
@@ -109,8 +124,8 @@ describe("buildSystemPrompt", () => {
     );
   });
 
-  it("[success] steers collection reads to one summary read instead of a read per request", () => {
-    expect(prompt).toMatch(/read a collection once with include set to summary/);
+  it("[success] steers collection reads to one read instead of a read per request", () => {
+    expect(prompt).toMatch(/read a collection once; use the overview for counts/);
     expect(prompt).toMatch(/do not call get_request or the environment tools per item/);
   });
 

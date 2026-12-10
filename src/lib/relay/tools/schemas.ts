@@ -96,6 +96,8 @@ export const SEARCH_RESULT_LIMIT_DEFAULT = 10;
 export const COLLECTION_DEPTH_MAX = 3;
 /** `summary` adds URL, auth, script and body facts to each request of a collection read. */
 export const COLLECTION_INCLUDES = ["summary"] as const;
+/** overview: counts only; rows: one page of requests without the overview. Unset: overview plus the first page. */
+export const COLLECTION_VIEWS = ["overview", "rows"] as const;
 export const HISTORY_LIST_LIMIT_DEFAULT = 20;
 export const HISTORY_LIST_LIMIT_MAX = 50;
 const MAX_QUERY_CHARS = 200;
@@ -182,6 +184,8 @@ export const folderIdError = (id: string, folderTool: string): string =>
 
 /** Largest id list a bulk tool accepts (SPEC section 5). */
 export const BULK_IDS_MAX = 50;
+/** Most requests one selector-based bulk edit may touch; beyond it the model narrows the selector. */
+export const BULK_SELECTOR_MAX = 2000;
 /** A bulk edit touching more requests than this needs Approve (FR-42). */
 export const BULK_CONFIRM_THRESHOLD = 10;
 /** Names a Confirmation Card lists; the rest are summarised by a count. */
@@ -228,6 +232,12 @@ const body = z.strictObject({
   type: z.enum(BODY_TYPES),
   content: z.string().max(MAX_BODY_CHARS),
 });
+const bulkSelector = z.strictObject({
+  collectionId: id,
+  folderId: id.nullish(),
+  method: method.nullish(),
+});
+
 const bulkOp = z.strictObject({
   method: method.nullable(),
   urlReplace: z
@@ -425,11 +435,12 @@ export const RELAY_TOOL_SCHEMAS = {
   search_workspace: {
     kind: "read",
     description:
-      "Find requests, collections, folders, environments or chains by text. Use when you know part of a name or URL but not the id. Do not use it when the id is already known.",
+      "Find requests, collections, folders, environments or chains by text. Returns total matches and one page of hits; when nextOffset is not null, pass it as offset for the next page. Use when you know part of a name or URL but not the id. Do not use it when the id is already known.",
     inputSchema: z.strictObject({
       query: z.string().min(1).max(MAX_QUERY_CHARS),
       kinds: z.array(z.enum(SEARCH_KINDS)).max(SEARCH_KINDS.length).nullable(),
       limit: z.number().int().min(1).max(SEARCH_RESULT_LIMIT_MAX).nullable(),
+      offset: z.number().int().min(0).nullish(),
     }),
   },
   get_request: {
@@ -441,11 +452,15 @@ export const RELAY_TOOL_SCHEMAS = {
   get_collection: {
     kind: "read",
     description:
-      "Read a collection's folders and requests with their ids, names and methods; every request at any folder depth is listed. Set include to summary to also get each request's URL, auth type, script presence and body type, enough to judge what a request does without a get_request per request. Do not use it to read request bodies.",
+      "Read a collection: an overview (request counts per folder and per HTTP method) plus requests as rows [id, name, method, folderPath] in a stable order. Rows are paged to fit the result size: total, shown, offset and nextOffset say what is left; pass nextOffset as offset to continue. Set view to overview for counts only, folderId or method to narrow rows and totals. Set include to summary for rows with URL, auth type, script presence and body type instead of tuples (fewer per page). Do not use it to read request bodies.",
     inputSchema: z.strictObject({
       collectionId: id,
       depth: z.number().int().min(1).max(COLLECTION_DEPTH_MAX).nullable(),
       include: z.enum(COLLECTION_INCLUDES).nullish(),
+      view: z.enum(COLLECTION_VIEWS).nullish(),
+      folderId: id.nullish(),
+      method: method.nullish(),
+      offset: z.number().int().min(0).nullish(),
     }),
   },
   list_environments: {
@@ -463,7 +478,7 @@ export const RELAY_TOOL_SCHEMAS = {
   get_active_context: {
     kind: "read",
     description:
-      "The items the user has attached to the conversation: tab, request, collection or environment. Returns nothing when nothing is attached; the open tab is never read on its own. Use when the user says 'this request' or 'the current environment'; if nothing is attached, ask them to attach Current tab.",
+      "The items the user has attached to the conversation: tab, request, collection or environment. Returns nothing when nothing is attached; the open tab is never read on its own. An attached collection lists its first rows as [id, name, method, folderPath] in get_collection order; when nextOffset is set, call get_collection from that offset for the rest. Use when the user says 'this request' or 'the current environment'; if nothing is attached, ask them to attach Current tab.",
     inputSchema: empty,
   },
   get_last_response: {
@@ -731,11 +746,16 @@ export const RELAY_TOOL_SCHEMAS = {
   },
   bulk_update_requests: {
     kind: "auto",
-    description: `Apply one change (method, URL find/replace, header upsert/remove) to up to ${BULK_IDS_MAX} requests at once. More than ${BULK_CONFIRM_THRESHOLD} requests need the user to approve first in Review mode. Use when the same edit applies to many requests.`,
-    inputSchema: z.strictObject({
-      ids: z.array(id).min(1).max(BULK_IDS_MAX),
-      op: bulkOp,
-    }),
+    description: `Apply one change (method, URL find/replace, header upsert/remove) to many requests at once. Target them with exactly one of: ids (up to ${BULK_IDS_MAX}) or selector {collectionId, folderId, method} (every matching request, up to ${BULK_SELECTOR_MAX}; use it instead of listing ids). More than ${BULK_CONFIRM_THRESHOLD} requests need the user to approve first in Review mode. Use when the same edit applies to many requests.`,
+    inputSchema: z
+      .strictObject({
+        ids: z.array(id).min(1).max(BULK_IDS_MAX).nullish(),
+        selector: bulkSelector.nullish(),
+        op: bulkOp,
+      })
+      .refine((input) => Boolean(input.ids) !== Boolean(input.selector), {
+        message: "pass exactly one of ids or selector",
+      }),
   },
   create_environment: {
     kind: "auto",
@@ -1266,9 +1286,29 @@ export function requiresDisableApproval(name: string, input: unknown): boolean {
   return (input as { enabled?: unknown }).enabled === false;
 }
 
+type SelectorCounter = (selector: BulkSelectorInput) => number;
+type BulkSelectorInput = z.infer<typeof bulkSelector>;
+
+/** Without a registered counter a selector is assumed large, so it asks. */
+let countSelectorMatches: SelectorCounter = () => Number.POSITIVE_INFINITY;
+
+/**
+ * Lets the registry tell this store-free file how many requests a selector
+ * matches right now (FR-40: no store imports here).
+ */
+export function registerSelectorCounter(counter: SelectorCounter) {
+  countSelectorMatches = counter;
+}
+
 /** The N=10 gate (FR-42): more distinct requests than the threshold need Approve. */
 export function requiresBulkApproval(name: string, input: unknown): boolean {
   if (name !== "bulk_update_requests") return false;
-  const ids = (input as { ids?: unknown }).ids;
-  return Array.isArray(ids) && new Set(ids).size > BULK_CONFIRM_THRESHOLD;
+  const { ids, selector } = input as {
+    ids?: unknown;
+    selector?: BulkSelectorInput | null;
+  };
+  if (Array.isArray(ids)) return new Set(ids).size > BULK_CONFIRM_THRESHOLD;
+  return selector
+    ? countSelectorMatches(selector) > BULK_CONFIRM_THRESHOLD
+    : false;
 }

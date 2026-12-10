@@ -1,9 +1,12 @@
-import type { AuthConfig, KVPair, RequestModel, TabState } from "@/types";
+import type {
+  AuthConfig,
+  CollectionFolderModel,
+  KVPair,
+  RequestModel,
+  TabState,
+} from "@/types";
 import type { ContextChip } from "../chips";
-import {
-  type CollectionSummary,
-  summarizeCollection,
-} from "../collectionSummary";
+import { RELAY_COLLECTION_ITEM_CAP } from "../constants";
 import { fenceUntrustedBody } from "../fence";
 import {
   type RedactContext,
@@ -16,7 +19,14 @@ import {
   redactValue,
 } from "../redact";
 import type { StoreAccess } from "../storeAccess";
-import { prepareBodyForModel } from "../tokenBudget";
+import {
+  MAX_TOOL_RESULT_CHARS,
+  PAGE_ENVELOPE_RESERVE_CHARS,
+  type PagedResult,
+  pageEnvelope,
+  pageResult,
+  prepareBodyForModel,
+} from "../tokenBudget";
 import { requestNotFound } from "./notFound";
 import type { ToolImpl, ToolOutcome } from "./registry";
 import {
@@ -190,6 +200,7 @@ export function searchWorkspaceItems(
     query: string;
     kinds?: readonly string[] | null;
     limit?: number;
+    offset?: number;
     includeFolders?: boolean;
     redact: RedactContext;
   },
@@ -198,6 +209,7 @@ export function searchWorkspaceItems(
     query,
     kinds,
     limit = PICKER_RESULT_LIMIT,
+    offset = 0,
     includeFolders = false,
     redact,
   } = options;
@@ -208,9 +220,11 @@ export function searchWorkspaceItems(
     needle,
   );
   return {
-    hits: matched.slice(0, limit).map((candidate) => toHit(candidate, redact)),
+    hits: matched
+      .slice(offset, offset + limit)
+      .map((candidate) => toHit(candidate, redact)),
     total: matched.length,
-    truncated: matched.length > limit,
+    truncated: matched.length > offset + limit,
   };
 }
 
@@ -309,92 +323,198 @@ type RequestRef = {
   id: string;
   name: string;
   method: string;
+  folderPath: string;
   url?: string;
   auth?: string;
   hasScript?: boolean;
   body?: string;
 };
 
+/** Default rows are tuples: the cheapest shape that still names every request. */
+type CollectionRow = [
+  id: string,
+  name: string,
+  method: string,
+  folderPath: string,
+];
+
+/** A request in collection order, with the folders it sits under. */
+type OrderedRequest = {
+  request: RequestModel;
+  folderPath: string;
+  folderChain: string[];
+};
+
 /** Facts that tell a login from a data request without a `get_request` each. */
-function requestRef(
-  request: RequestModel,
-  summary: RedactContext | null,
+function summaryRow(
+  { request, folderPath }: OrderedRequest,
+  redact: RedactContext,
 ): RequestRef {
-  const ref = { id: request.id, name: request.name, method: request.method };
-  if (!summary) return ref;
   return {
-    ...ref,
-    url: redactUrl(request.url, summary),
+    id: request.id,
+    name: request.name,
+    method: request.method,
+    folderPath,
+    url: redactUrl(request.url, redact),
     auth: request.auth.type,
     hasScript: Boolean(request.preScript || request.postScript),
     body: request.body.type,
   };
 }
 
-type FolderNode = {
-  id: string;
-  name: string;
-  folders?: FolderNode[];
-  requests: RequestRef[];
-  requestCount?: number;
-};
+const tupleRow = ({ request, folderPath }: OrderedRequest): CollectionRow => [
+  request.id,
+  request.name,
+  request.method,
+  folderPath,
+];
 
-/** Every folder id at or under `folderId`, so a depth-capped folder still lists its requests. */
-function descendantFolderIds(store: StoreAccess, folderId: string): string[] {
-  const children = store
-    .folders()
-    .filter((f) => f.parentFolderId === folderId)
-    .flatMap((f) => descendantFolderIds(store, f.id));
-  return [folderId, ...children];
-}
-
-function childrenOf(
+/**
+ * Stable order: requests at a level in store order, then each sub-folder in
+ * folder order, recursively. A request pointing at a missing folder is listed
+ * at the collection root rather than dropped.
+ */
+function orderedCollectionRequests(
   store: StoreAccess,
   collectionId: string,
-  parentFolderId: string | null,
-  remainingDepth: number,
-  summary: RedactContext | null,
-) {
-  const requests = store
-    .requests()
-    .filter(
-      (r) =>
-        r.collectionId === collectionId &&
-        (r.folderId ?? null) === parentFolderId,
-    );
+): OrderedRequest[] {
   const folders = store
     .folders()
-    .filter(
-      (f) =>
-        f.collectionId === collectionId && f.parentFolderId === parentFolderId,
-    )
-    .sort((a, b) => a.order - b.order)
-    .map((folder): FolderNode => {
-      if (remainingDepth <= 1) {
-        const within = new Set(descendantFolderIds(store, folder.id));
-        const nested = store
-          .requests()
-          .filter((r) => r.folderId && within.has(r.folderId));
-        return {
-          id: folder.id,
-          name: folder.name,
-          requestCount: nested.length,
-          requests: nested.map((r) => requestRef(r, summary)),
-        };
-      }
-      return {
-        id: folder.id,
-        name: folder.name,
-        ...childrenOf(
-          store,
-          collectionId,
-          folder.id,
-          remainingDepth - 1,
-          summary,
-        ),
-      };
-    });
-  return { folders, requests: requests.map((r) => requestRef(r, summary)) };
+    .filter((f) => f.collectionId === collectionId);
+  const folderIds = new Set(folders.map((f) => f.id));
+  const requestsByFolder = new Map<string | null, RequestModel[]>();
+  for (const request of store.requests()) {
+    if (request.collectionId !== collectionId) continue;
+    const key =
+      request.folderId && folderIds.has(request.folderId)
+        ? request.folderId
+        : null;
+    requestsByFolder.set(key, [...(requestsByFolder.get(key) ?? []), request]);
+  }
+  const ordered: OrderedRequest[] = [];
+  const visited = new Set<string>();
+  const visit = (parentId: string | null, names: string[], chain: string[]) => {
+    for (const request of requestsByFolder.get(parentId) ?? []) {
+      ordered.push({
+        request,
+        folderPath: names.join("/"),
+        folderChain: chain,
+      });
+    }
+    folders
+      .filter((f) => f.parentFolderId === parentId && !visited.has(f.id))
+      .sort((a, b) => a.order - b.order)
+      .forEach((folder) => {
+        visited.add(folder.id);
+        visit(folder.id, [...names, folder.name], [...chain, folder.id]);
+      });
+  };
+  visit(null, [], []);
+  return ordered;
+}
+
+type FolderOverview = { id: string; path: string; requestCount: number };
+
+/** Folders to depth `levels`, each counting every request at or under it. */
+function folderOverview(
+  store: StoreAccess,
+  collectionId: string,
+  rows: readonly OrderedRequest[],
+  levels: number,
+): FolderOverview[] {
+  const counts = new Map<string, number>();
+  for (const { folderChain } of rows) {
+    for (const folderId of folderChain) {
+      counts.set(folderId, (counts.get(folderId) ?? 0) + 1);
+    }
+  }
+  const folders = store
+    .folders()
+    .filter((f) => f.collectionId === collectionId);
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  const chainOf = (
+    folderId: string,
+    guard = new Set<string>(),
+  ): CollectionFolderModel[] => {
+    const folder = byId.get(folderId);
+    if (!folder || guard.has(folderId)) return [];
+    guard.add(folderId);
+    return [
+      ...(folder.parentFolderId ? chainOf(folder.parentFolderId, guard) : []),
+      folder,
+    ];
+  };
+  const compareOrders = (
+    a: CollectionFolderModel[],
+    b: CollectionFolderModel[],
+  ): number => {
+    const depth = Math.min(a.length, b.length);
+    for (let i = 0; i < depth; i += 1) {
+      if (a[i].order !== b[i].order) return a[i].order - b[i].order;
+    }
+    return a.length - b.length;
+  };
+  return folders
+    .map((folder) => ({ folder, chain: chainOf(folder.id) }))
+    .filter(({ chain }) => chain.length <= levels)
+    .sort((a, b) => compareOrders(a.chain, b.chain))
+    .map(({ folder, chain }) => ({
+      id: folder.id,
+      path: chain.map((f) => f.name).join("/"),
+      requestCount: counts.get(folder.id) ?? 0,
+    }));
+}
+
+const countBy = (values: readonly string[]): Record<string, number> => {
+  const counts: Record<string, number> = {};
+  for (const value of values) counts[value] = (counts[value] ?? 0) + 1;
+  return counts;
+};
+
+/** Room for the folder list in the overview; the rest of the cap goes to rows. */
+const OVERVIEW_FOLDERS_BUDGET_CHARS = 4_000;
+
+function buildOverview(
+  store: StoreAccess,
+  collectionId: string,
+  rows: readonly OrderedRequest[],
+  levels: number,
+) {
+  const folders = pageResult(
+    folderOverview(store, collectionId, rows, levels),
+    { budgetChars: OVERVIEW_FOLDERS_BUDGET_CHARS },
+  );
+  return {
+    requestCount: rows.length,
+    methods: countBy(rows.map(({ request }) => request.method)),
+    folders: folders.rows,
+    foldersTotal: folders.total,
+    ...(folders.nextOffset === null
+      ? {}
+      : {
+          foldersHint: `showing ${folders.shown} of ${folders.total} folders; pass folderId (find ids with search_workspace kinds ["folder"]) to see the rest`,
+        }),
+  };
+}
+
+/** `folderId` plus every folder under it, so a filter on a parent folder keeps nested requests. */
+function folderScope(
+  rows: readonly OrderedRequest[],
+  folderId: string,
+): OrderedRequest[] {
+  return rows.filter(({ folderChain }) => folderChain.includes(folderId));
+}
+
+function pagingHint(page: {
+  total: number;
+  shown: number;
+  offset: number;
+  nextOffset: number | null;
+}): string | undefined {
+  if (page.nextOffset === null) return undefined;
+  return `showing ${page.offset + 1}-${page.offset + page.shown} of ${
+    page.total
+  }; pass offset ${page.nextOffset} to continue, or folderId/method to narrow`;
 }
 
 /* ---------------------------------- context --------------------------------- */
@@ -447,7 +567,9 @@ export type EnvironmentDescription = RedactedEnvironment;
 export type CollectionDescription = {
   id: string;
   name: string;
-} & CollectionSummary;
+  /** Present only when rows were left out; names the exact call that pages the rest. */
+  hint?: string;
+} & PagedResult<CollectionRow>;
 
 export type AttachedContext =
   | { kind: "request"; id: string; name: string; method: string; url: string }
@@ -504,11 +626,7 @@ export function describeAttached(
         return [
           {
             kind: "collection",
-            ...describeCollection(
-              store,
-              { id: chip.id, name: chip.label },
-              redact,
-            ),
+            ...describeCollection(store, { id: chip.id, name: chip.label }),
           },
         ];
       case "environment": {
@@ -523,17 +641,35 @@ export function describeAttached(
   });
 }
 
-/** Query-string secrets need the URL-aware redactor; the final text-pattern pass cannot see them (FR-60). */
+/** Room for one attached collection's rows, so several chips still fit one result. */
+const ATTACHED_COLLECTION_BUDGET_CHARS = 4_000;
+
+/**
+ * The first rows of an attached collection in `get_collection` order, so its
+ * `nextOffset` continues exactly where `get_collection` resumes.
+ */
 function describeCollection(
   store: StoreAccess,
   collection: { id: string; name: string },
-  redact: RedactContext,
-) {
-  const requests = store
-    .requests()
-    .filter((request) => request.collectionId === collection.id)
-    .map((request) => ({ ...request, url: redactUrl(request.url, redact) }));
-  return { ...collection, ...summarizeCollection(requests) };
+): CollectionDescription {
+  const all = orderedCollectionRequests(store, collection.id);
+  const page = pageResult(
+    all.slice(0, RELAY_COLLECTION_ITEM_CAP).map(tupleRow),
+    {
+      budgetChars: ATTACHED_COLLECTION_BUDGET_CHARS,
+    },
+  );
+  const envelope = pageEnvelope(all.length, 0, page.shown);
+  return {
+    ...collection,
+    ...envelope,
+    rows: page.rows,
+    ...(envelope.nextOffset === null
+      ? {}
+      : {
+          hint: `showing 1-${envelope.shown} of ${envelope.total}; call get_collection with collectionId ${collection.id} and offset ${envelope.nextOffset} to continue`,
+        }),
+  };
 }
 
 /* ---------------------------------- response -------------------------------- */
@@ -597,7 +733,7 @@ const getWorkspaceSummary: ToolImpl<"get_workspace_summary"> = {
 
 const searchWorkspace: ToolImpl<"search_workspace"> = {
   name: "search_workspace",
-  run: ({ query, kinds, limit }, { store, redact }) => {
+  run: ({ query, kinds, limit, offset }, { store, redact }) => {
     const needle = query.trim().toLowerCase();
     if (!needle) return fail("query must not be blank");
     const cap = Math.min(
@@ -608,10 +744,11 @@ const searchWorkspace: ToolImpl<"search_workspace"> = {
       query,
       kinds,
       limit: cap,
+      offset: offset ?? 0,
       includeFolders: true,
       redact,
     });
-    return ok({ total, hits });
+    return ok({ ...pageEnvelope(total, offset ?? 0, hits.length), hits });
   },
 };
 
@@ -629,24 +766,61 @@ const getRequest: ToolImpl<"get_request"> = {
 const getCollection: ToolImpl<"get_collection"> = {
   name: "get_collection",
   refs: ({ collectionId }) => [{ kind: "collection", id: collectionId }],
-  run: ({ collectionId, depth, include }, { store, redact }) => {
+  run: (input, { store, redact }) => {
+    const { collectionId, depth, include, view, folderId, method, offset } =
+      input;
     const collection = store.collections().find((c) => c.id === collectionId);
     if (!collection) return fail(`collection not found: ${collectionId}`);
+    if (
+      folderId &&
+      !store
+        .folders()
+        .some((f) => f.id === folderId && f.collectionId === collectionId)
+    ) {
+      return fail(`folder not found in this collection: ${folderId}`);
+    }
     const levels = Math.min(
       depth ?? COLLECTION_DEPTH_MAX,
       COLLECTION_DEPTH_MAX,
     );
-    return ok({
+    const start = offset ?? 0;
+    const all = orderedCollectionRequests(store, collectionId);
+    const scoped = folderId ? folderScope(all, folderId) : all;
+    const matching = method
+      ? scoped.filter((row) => row.request.method === method)
+      : scoped;
+    const head = {
       id: collection.id,
       name: collection.name,
       description: collection.description ?? null,
-      ...childrenOf(
-        store,
-        collectionId,
-        null,
-        levels,
-        include === "summary" ? redact : null,
+    };
+    const withOverview = view !== "rows" && start === 0;
+    const overview = withOverview
+      ? buildOverview(store, collectionId, matching, levels)
+      : undefined;
+    if (view === "overview") {
+      return ok({
+        ...head,
+        overview,
+        hint: "pass view rows (or leave view unset) to list requests",
+      });
+    }
+    const budgetChars =
+      MAX_TOOL_RESULT_CHARS -
+      PAGE_ENVELOPE_RESERVE_CHARS -
+      JSON.stringify(overview ?? null).length;
+    const page = pageResult(
+      matching.map((row) =>
+        include === "summary" ? summaryRow(row, redact) : tupleRow(row),
       ),
+      { offset: start, budgetChars },
+    );
+    const hint = pagingHint(page);
+    return ok({
+      ...head,
+      ...(overview ? { overview } : {}),
+      ...(hint ? { truncated: true, hint } : {}),
+      ...page,
     });
   },
 };

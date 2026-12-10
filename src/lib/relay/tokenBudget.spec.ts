@@ -4,8 +4,8 @@ import { RELAY_KEEP_TOOL_RESULTS } from "./constants";
 import {
   capToolResult,
   estimateTokens,
-  MAX_RESULT_ARRAY_ITEMS,
   MAX_TOOL_RESULT_CHARS,
+  pageResult,
   prepareBodyForModel,
   RESPONSE_BODY_CAP_CHARS,
   stubOlderToolResults,
@@ -71,24 +71,43 @@ describe("capToolResult", () => {
     expect(capToolResult({ a: [1, 2], b: "x", c: null })).toEqual({ a: [1, 2], b: "x", c: null });
   });
 
-  it("caps arrays and notes what was omitted", () => {
-    const out = capToolResult(Array.from({ length: 80 }, (_, i) => i)) as unknown[];
-    expect(out).toHaveLength(MAX_RESULT_ARRAY_ITEMS + 1);
-    expect(out.at(-1)).toBe("...30 more omitted");
+  it("leaves an in-cap result untouched, long strings and long arrays included", () => {
+    const value = { s: "z".repeat(9000), rows: Array.from({ length: 80 }, (_, i) => i) };
+    expect(capToolResult(value)).toEqual(value);
   });
 
-  it("truncates long strings", () => {
-    const out = capToolResult({ s: "z".repeat(9000) }) as { s: string };
+  it("cuts long strings only once the result is over the cap", () => {
+    const out = capToolResult({
+      s: "z".repeat(9000),
+      t: "y".repeat(9000),
+    }) as { s: string };
     expect(out.s).toContain("[truncated");
   });
 
-  it("replaces an oversized result with a bounded preview", () => {
+  it("shrinks an over-cap array to valid JSON with a structured marker", () => {
+    const rows = Array.from({ length: 2000 }, (_, i) => ({ id: `id-${i}`, name: `name ${i}` }));
+    const out = capToolResult({ ok: true, data: rows }) as { data: unknown[] };
+    const serialized = JSON.stringify(out);
+    expect(serialized.length).toBeLessThanOrEqual(MAX_TOOL_RESULT_CHARS);
+    expect(serialized).not.toContain("more omitted");
+    const marker = out.data.at(-1);
+    expect(marker).toEqual({
+      truncated: true,
+      total: 2000,
+      shown: out.data.length - 1,
+      next: out.data.length - 1,
+    });
+    expect(out.data.every((row) => typeof row !== "string")).toBe(true);
+  });
+
+  it("falls back to a valid-JSON stand-in with no preview slice", () => {
     const wide = Object.fromEntries(
       Array.from({ length: 200 }, (_, i) => [`key${i}`, "v".repeat(300)]),
     );
-    const out = capToolResult(wide) as { truncated: boolean; preview: string };
+    const out = capToolResult(wide) as Record<string, unknown>;
     expect(out.truncated).toBe(true);
-    expect(out.preview.length).toBeLessThanOrEqual(MAX_TOOL_RESULT_CHARS + 3);
+    expect(out).not.toHaveProperty("preview");
+    expect(() => JSON.parse(JSON.stringify(out))).not.toThrow();
   });
 
   it("keeps the required shape on the truncated stand-in", () => {
@@ -256,5 +275,35 @@ describe("stubOlderToolResults (HH-M26)", () => {
     const out = stubOlderToolResults([user, assistant("a1", parts)]);
     expect(out[1].parts[0]).toEqual({ type: "text", text: "hi" });
     expect(isStub(outputOf(out[1], 1))).toBe(true);
+  });
+});
+
+describe("pageResult", () => {
+  const rows = Array.from({ length: 1000 }, (_, i) => ({ id: `request-${i}`, name: `Request ${i}` }));
+
+  it("pages every row exactly once, in order, within the cap", () => {
+    const seen: string[] = [];
+    let offset: number | null = 0;
+    while (offset !== null) {
+      const page: ReturnType<typeof pageResult<(typeof rows)[number]>> = pageResult(rows, { offset });
+      expect(JSON.stringify(page).length).toBeLessThanOrEqual(MAX_TOOL_RESULT_CHARS);
+      expect(page).toMatchObject({ total: 1000, offset, shown: page.rows.length });
+      seen.push(...page.rows.map((row) => row.id));
+      offset = page.nextOffset;
+    }
+    expect(seen).toEqual(rows.map((row) => row.id));
+  });
+
+  it("returns total 0 for an empty list", () => {
+    expect(pageResult([])).toEqual({ total: 0, shown: 0, offset: 0, nextOffset: null, rows: [] });
+  });
+
+  it("returns an empty last page when offset is past the end", () => {
+    expect(pageResult(rows, { offset: 5000 })).toMatchObject({ shown: 0, nextOffset: null, rows: [] });
+  });
+
+  it("always advances by at least one row", () => {
+    const huge = [{ text: "x".repeat(500) }, { text: "y" }];
+    expect(pageResult(huge, { budgetChars: 10 })).toMatchObject({ shown: 1, nextOffset: 1 });
   });
 });

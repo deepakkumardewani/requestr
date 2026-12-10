@@ -10,6 +10,7 @@ import {
   redactValue,
 } from "../redact";
 import type { StoreAccess } from "../storeAccess";
+import { resolveBulkTargets } from "./bulkSelector";
 import { requestNotFound } from "./notFound";
 import type {
   ConfirmPreview,
@@ -17,7 +18,11 @@ import type {
   ToolImpl,
   ToolOutcome,
 } from "./registry";
-import { PREVIEW_TARGETS_MAX, type RelayToolInput } from "./schemas";
+import {
+  BULK_SELECTOR_MAX,
+  PREVIEW_TARGETS_MAX,
+  type RelayToolInput,
+} from "./schemas";
 import { dirtyTabsAmongRequests, settleDirtyTabsForEdit } from "./tabs";
 
 /**
@@ -490,13 +495,32 @@ function applyBulkOp(request: RequestModel, op: BulkOp): RequestModel | string {
   };
 }
 
+const BULK_NO_MATCH = "selector matched no requests";
+const bulkTooLarge = (count: number) =>
+  `selector matched ${count} requests, over the ${BULK_SELECTOR_MAX} limit; narrow it with folderId or method`;
+
 const bulkUpdateRequests: ToolImpl<"bulk_update_requests"> = {
   name: "bulk_update_requests",
-  refs: ({ ids }) => ids.map((id) => ({ kind: "request" as const, id })),
+  refs: ({ ids, selector }) => [
+    ...(ids ?? []).map((id) => ({ kind: "request" as const, id })),
+    ...(selector
+      ? [
+          { kind: "collection" as const, id: selector.collectionId },
+          ...(selector.folderId
+            ? [{ kind: "folder" as const, id: selector.folderId }]
+            : []),
+        ]
+      : []),
+  ],
   // Only shown above the bulk threshold; the registry decides when Approve is needed.
-  describe: ({ ids }, store): ConfirmPreview =>
-    editPreview(ids, store, { action: "bulkUpdate" }),
-  run: async ({ ids, op }, { store, write, selection }) => {
+  describe: (input, store): ConfirmPreview =>
+    editPreview(
+      resolveBulkTargets(store, input).map((request) => request.id),
+      store,
+      { action: "bulkUpdate" },
+    ),
+  run: async (input, { store, write, selection }) => {
+    const { op } = input;
     if (
       op.method === null &&
       op.urlReplace === null &&
@@ -508,19 +532,23 @@ const bulkUpdateRequests: ToolImpl<"bulk_update_requests"> = {
     const secretProblem = secretPairProblem(op.upsertHeaders ?? []);
     if (secretProblem) return fail(secretProblem);
 
-    const findTargets = () =>
-      [...new Set(ids)]
-        .map((id) => findRequest(store, id))
-        .filter((request): request is RequestModel => request !== undefined);
-    const refusal = findTargets()
+    const found = resolveBulkTargets(store, input);
+    if (input.selector && found.length === 0) return fail(BULK_NO_MATCH);
+    if (input.selector && found.length > BULK_SELECTOR_MAX) {
+      return fail(bulkTooLarge(found.length));
+    }
+    const refusal = found
       .map((request) => applyBulkOp(request, op))
       .find((item) => typeof item === "string");
     if (refusal) return fail(String(refusal));
 
-    const blocked = settleDirtyTabsForEdit(ids, selection);
+    const blocked = settleDirtyTabsForEdit(
+      found.map((request) => request.id),
+      selection,
+    );
     if (blocked) return blocked;
     // Read again: Save all may have changed the requests.
-    const targets = findTargets();
+    const targets = resolveBulkTargets(store, input);
     const updated = targets.map((request) => applyBulkOp(request, op));
 
     return commitChange(

@@ -17,6 +17,7 @@ import {
 import { capToolResult } from "../tokenBudget";
 import { appSettingsTools } from "./appSettings";
 import { backupTools } from "./backupTools";
+import { requestsMatchingSelector } from "./bulkSelector";
 import { catalogTools } from "./catalogTools";
 import { chainWriteTools } from "./chainWrite";
 import { collectionWriteTools } from "./collectionWrite";
@@ -40,6 +41,7 @@ import {
   type RelayToolKind,
   type RelayToolName,
   registerCallCheck,
+  registerSelectorCounter,
 } from "./schemas";
 import { settingsWriteTools } from "./settingsWrite";
 import { smartTools } from "./smart";
@@ -373,6 +375,12 @@ export const relayToolRegistry: ToolRegistry = createRegistry([
   ...networkTools,
   ...smartTools,
 ]);
+
+/** A selector's size decides the over-threshold approval, so it is read from live state. */
+registerSelectorCounter(
+  (selector) =>
+    requestsMatchingSelector(createZustandStoreAccess(), selector).length,
+);
 
 /** The card for a call is skipped when its ids are unknown or its sync check fails (L-06). */
 registerCallCheck((name, input) => {
