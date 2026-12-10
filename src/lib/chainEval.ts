@@ -3,9 +3,8 @@
  * network/storage globals as parameters (defence in depth). The real lockdown of the
  * worker global lives in chainEvalLockdown.ts and is applied by chainEvalWorker.ts, since
  * parameter shadowing alone is bypassable via `globalThis.fetch`.
- * Best-effort only, not a hard boundary: dynamic `import("https://...")` cannot be blocked
- * by neutralising globals, and no CSP (`connect-src 'none'`) or null-origin sandbox is
- * enforced, so a determined script may still reach the network.
+ * Dynamic `import("https://...")` cannot be blocked by neutralising globals; the worker
+ * CSP served with /sandbox/eval-worker.js (next.config.ts) is what refuses it.
  * Kept side-effect free and framework-agnostic so it is unit-testable in plain node
  * without mocking `Worker` — the worker/host layers (chainEvalWorker.ts, chainEvalHost.ts)
  * are thin wrappers around this function.
@@ -28,6 +27,12 @@ export type EvaluateRequest = EvaluateInput & { id: number };
 /** Worker -> host message echoing the request id. */
 export type EvaluateResponse = { id: number; result: EvaluateResult };
 
+/**
+ * Captured at load, before the worker lockdown can replace the global `Function`,
+ * so compiling the user's code keeps working while the user's code cannot.
+ */
+const CompileFunction = Function;
+
 const ARGUMENT_NAMES = ["data", "inputs", "env"] as const;
 const PARAMETER_NAMES = [...ARGUMENT_NAMES, ...BLOCKED_GLOBALS];
 
@@ -39,12 +44,12 @@ const PARAMETER_NAMES = [...ARGUMENT_NAMES, ...BLOCKED_GLOBALS];
  */
 function compileUserCode(code: string): (...args: unknown[]) => unknown {
   try {
-    return new Function(...PARAMETER_NAMES, `return (${code}\n);`) as (
+    return new CompileFunction(...PARAMETER_NAMES, `return (${code}\n);`) as (
       ...args: unknown[]
     ) => unknown;
   } catch (err) {
     if (!(err instanceof SyntaxError)) throw err;
-    return new Function(...PARAMETER_NAMES, code) as (
+    return new CompileFunction(...PARAMETER_NAMES, code) as (
       ...args: unknown[]
     ) => unknown;
   }

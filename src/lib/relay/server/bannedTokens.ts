@@ -1,4 +1,4 @@
-import { RELAY_MODEL_ID } from "./model";
+import { RELAY_FAST_MODEL_ID, RELAY_MODEL_ID } from "./model";
 
 /**
  * Words that must never reach Relay-owned client surfaces (FR-62, FR-63).
@@ -12,6 +12,7 @@ export const BANNED_TOKENS: readonly string[] = [
   "claude",
   "gpt",
   RELAY_MODEL_ID,
+  RELAY_FAST_MODEL_ID,
 ];
 
 /** Returns the banned tokens found in `text`, case-insensitively. */

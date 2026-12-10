@@ -13,7 +13,7 @@ import {
   getRelayApiKey,
   getRelayModel,
   isRelayConfigured,
-  relayProviderOptions,
+  relayPresetConfig,
 } from "./model";
 
 beforeEach(() => {
@@ -36,14 +36,32 @@ describe("relay model contract", () => {
     expect(getRelayModel()).toEqual({ modelId: "deepseek-v4-pro" });
   });
 
-  it("enables thinking with high reasoning effort, and nothing else", () => {
-    expect(relayProviderOptions).toEqual({
-      deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" },
+  it("defaults to balanced: pro with low effort", () => {
+    expect(relayPresetConfig(undefined)).toEqual({
+      modelId: "deepseek-v4-pro",
+      providerOptions: {
+        deepseek: { thinking: { type: "enabled" }, reasoningEffort: "low" },
+      },
     });
   });
 
+  it("maps deep to pro with high effort and fast to flash without thinking", () => {
+    expect(relayPresetConfig("deep").providerOptions).toEqual({
+      deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" },
+    });
+    expect(relayPresetConfig("fast")).toEqual({
+      modelId: "deepseek-flash",
+      providerOptions: { deepseek: { thinking: { type: "disabled" } } },
+    });
+  });
+
+  it("falls back to balanced for a forged preset", () => {
+    expect(relayPresetConfig("max")).toEqual(relayPresetConfig("balanced"));
+    expect(relayPresetConfig("../../gpt")).toEqual(relayPresetConfig("balanced"));
+  });
+
   it("passes no temperature or penalties", () => {
-    const serialized = JSON.stringify(relayProviderOptions).toLowerCase();
+    const serialized = JSON.stringify(relayPresetConfig("deep").providerOptions).toLowerCase();
     for (const forbidden of [
       "temperature",
       "top_p",

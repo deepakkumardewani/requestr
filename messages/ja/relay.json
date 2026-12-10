@@ -62,5 +62,25 @@
       "caution": "注意して使用"
     },
     "skipNotice": "承認はオフです"
+  },
+  "reasoning": {
+    "recommended": "おすすめ",
+    "title": "Relay にどれくらい考えさせますか？",
+    "groupLabel": "返信の深さ",
+    "triggerTooltip": "返信の深さ: {name}。次のメッセージから適用されます。",
+    "option": {
+      "fast": {
+        "label": "高速",
+        "description": "簡単な質問に最速で返信します。"
+      },
+      "balanced": {
+        "label": "バランス",
+        "description": "安定したペースで質の良い回答。"
+      },
+      "deep": {
+        "label": "じっくり",
+        "description": "難しい問題を時間をかけて考えます。"
+      }
+    }
   }
 }

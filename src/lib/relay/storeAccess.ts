@@ -101,17 +101,18 @@ function latestHistoryResponse(
   return latest?.response ?? null;
 }
 
+/** The newest response across every tab of the request; two tabs may hold different sends. */
 function tabResponse(source: StoreSource, requestId: string) {
-  const tabs = source.tabs.filter((tab) => tab.requestId === requestId);
-  const ordered = [
-    ...tabs.filter((tab) => tab.tabId === source.activeTabId),
-    ...tabs.filter((tab) => tab.tabId !== source.activeTabId),
-  ];
-  for (const tab of ordered) {
-    const response = source.responses[tab.tabId];
-    if (response) return response;
-  }
-  return null;
+  return source.tabs
+    .filter((tab) => tab.requestId === requestId)
+    .map((tab) => source.responses[tab.tabId])
+    .reduce<ResponseData | null>(
+      (best, response) =>
+        response && (!best || response.timestamp > best.timestamp)
+          ? response
+          : best,
+      null,
+    );
 }
 
 function existsIn(source: StoreSource, kind: EntityKind, id: string): boolean {

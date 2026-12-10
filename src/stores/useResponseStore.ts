@@ -4,6 +4,12 @@ import { create } from "zustand";
 import type { RequestError, ResponseData } from "@/types";
 import type { AssertionResult } from "@/types/chain";
 
+/**
+ * Where full response bodies live (relied on by Relay's `query_data`): here, in memory
+ * and keyed by tab, so two tabs of one request hold separate responses and the newest
+ * by `timestamp` wins; `HistoryEntry.response` is the full body in IndexedDB and is the
+ * fallback after a reload; chain step bodies are capped (`MAX_BODY_BYTES`).
+ */
 type ResponseState = {
   responses: Record<string, ResponseData | null>;
   loading: Record<string, boolean>;

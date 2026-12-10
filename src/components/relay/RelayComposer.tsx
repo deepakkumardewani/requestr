@@ -64,6 +64,7 @@ import { type MentionKeyHandler, MentionMenu } from "./MentionMenu";
 import { MicButton } from "./MicButton";
 import { PermissionShield } from "./PermissionShield";
 import { PromptEditor, segmentsToDoc } from "./PromptEditor";
+import { ReasoningPicker } from "./ReasoningPicker";
 import { RelayLauncher } from "./RelayLauncher";
 import { SlashMenu, type SlashMenuHandle } from "./SlashMenu";
 
@@ -529,7 +530,7 @@ export function RelayComposer({
           />
           <div
             data-testid="relay-composer-toolbar"
-            className="flex flex-wrap items-center gap-1 px-2 pb-2"
+            className="flex flex-wrap items-center gap-1 px-2 pb-2 @container/composer"
           >
             <ComposerTip label={t("composer.tooltip.add")}>
               <Button
@@ -551,6 +552,7 @@ export function RelayComposer({
               </Button>
             </ComposerTip>
             <PermissionShield touchTargets={touchTargets} />
+            <ReasoningPicker touchTargets={touchTargets} />
             <div className="ml-auto flex items-center gap-1">
               <MicButton
                 onInsertText={(text) =>

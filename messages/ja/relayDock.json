@@ -92,6 +92,10 @@
       "running": "ワークスペースの概要を読み取り中",
       "done": "ワークスペースの概要を読み取りました"
     },
+    "query_data": {
+      "running": "データを分析中",
+      "done": "データを分析しました"
+    },
     "search_workspace": {
       "running": "「{detail}」を検索中",
       "done": "「{detail}」を検索しました"
@@ -402,6 +406,7 @@
     "generic": "処理中…",
     "tools": {
       "get_workspace_summary": "ワークスペースの概要を読み込み中…",
+      "query_data": "データを分析中…",
       "search_workspace": "ワークスペースで「{name}」を検索中…",
       "get_request": "リクエストを読み込み中…",
       "get_collection": "コレクションを読み込み中…",

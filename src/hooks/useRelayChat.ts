@@ -10,6 +10,7 @@ import { type ChangeOrigin, getRelayChangeLog } from "@/lib/relay/changeLog";
 import {
   RELAY_CHAT_API,
   RELAY_MAX_STEPS_HEADER,
+  RELAY_PRESET_HEADER,
   RELAY_USER_HEADER,
 } from "@/lib/relay/constants";
 import { buildChatPayload } from "@/lib/relay/contextBuilder";
@@ -188,6 +189,7 @@ export function useRelayChat(): RelayChat {
         headers: () => ({
           [RELAY_USER_HEADER]: getAnonUserId(),
           [RELAY_MAX_STEPS_HEADER]: String(useRelayStore.getState().maxSteps),
+          [RELAY_PRESET_HEADER]: useRelayTurnStore.getState().pinnedPreset,
         }),
         prepareSendMessagesRequest: async ({ messages, body, ...rest }) => {
           const store = createZustandStoreAccess();
@@ -405,6 +407,7 @@ export function useRelayChat(): RelayChat {
     // The new turn replaces the cut-off one, so its notice must not outlive it.
     setRestoredInterrupted(false);
     useRelayTurnStore.getState().transition("streaming", "a turn began");
+    useRelayTurnStore.getState().pinPreset(useRelayStore.getState().preset);
     beginLiveTurn();
   }, []);
 

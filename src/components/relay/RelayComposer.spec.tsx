@@ -319,6 +319,7 @@ describe("RelayComposer", () => {
       "relay-composer",
       "relay-picker-trigger",
       "relay-permission-trigger",
+        "relay-reasoning-trigger",
       "relay-send",
     ]);
   });
@@ -1011,6 +1012,7 @@ describe("RelayComposer", () => {
         "relay-composer",
         "relay-picker-trigger",
         "relay-permission-trigger",
+        "relay-reasoning-trigger",
         "relay-mic",
         "relay-send",
       ]);

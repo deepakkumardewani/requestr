@@ -11,7 +11,12 @@ class FakeWorker {
   };
   posted: unknown[] = [];
 
-  constructor() {
+  url: unknown;
+  options: { name?: string; type?: string } | undefined;
+
+  constructor(url?: unknown, options?: { name?: string; type?: string }) {
+    this.url = url;
+    this.options = options;
     FakeWorker.instances.push(this);
   }
 
@@ -211,6 +216,79 @@ describe("chainEvalHost", () => {
     await expect(p1).resolves.toEqual({
       error: "Evaluation cancelled: the evaluation worker was restarted",
       errorCode: CHAIN_ERROR_CODE.EVALUATE_TERMINATED,
+    });
+  });
+
+  describe("worker URL", () => {
+    // A blob: or bundler-wrapped worker inherits the page's (absent) CSP; only a plain
+    // same-origin URL gets the worker CSP served with its response.
+    it.each([
+      ["chain", async () => (await import("@/lib/chainEvalHost")).runInWorker],
+      ["relay", async () => (await import("@/lib/chainEvalHost")).getRelayEvalHost().run],
+    ])("spawns the %s worker from the same-origin sandbox URL, never a blob:", async (_label, getRun) => {
+      const { EVAL_WORKER_URL } = await import("@/lib/chainEvalHost");
+      void (await getRun())({ code: "1", data: {}, inputs: {}, env: {} });
+      const [instance] = FakeWorker.instances;
+      expect(instance.url).toBe(EVAL_WORKER_URL);
+      expect(typeof instance.url).toBe("string");
+      const resolved = new URL(String(instance.url), "https://app.example");
+      expect(resolved.protocol).toBe("https:");
+      expect(resolved.origin).toBe("https://app.example");
+      expect(instance.options?.type).toBeUndefined();
+    });
+  });
+
+  describe("relay host", () => {
+    it("runs in its own named worker, separate from the chain worker", async () => {
+      const { runInWorker, getRelayEvalHost } = await import("@/lib/chainEvalHost");
+      const { RELAY_WORKER_NAME } = await import("@/lib/chainEvalLockdown");
+      const chain = runInWorker({ code: "1", data: {}, inputs: {}, env: {} });
+      const relay = getRelayEvalHost().run({ code: "2", data: {}, inputs: {}, env: {} });
+
+      expect(FakeWorker.instances).toHaveLength(2);
+      expect(FakeWorker.instances.map((w) => w.options?.name)).toEqual([undefined, RELAY_WORKER_NAME]);
+      FakeWorker.instances[0].emitMessage({ output: 1 });
+      FakeWorker.instances[1].emitMessage({ output: 2 });
+      await expect(chain).resolves.toEqual({ output: 1 });
+      await expect(relay).resolves.toEqual({ output: 2 });
+    });
+
+    it("a relay timeout never fails an in-flight chain evaluate", async () => {
+      const { runInWorker, getRelayEvalHost, EVAL_TIMEOUT_MS } = await import("@/lib/chainEvalHost");
+      const relay = getRelayEvalHost().run({ code: "hang", data: {}, inputs: {}, env: {} });
+      // The chain call starts later, so it is still in flight when the relay call times out.
+      await vi.advanceTimersByTimeAsync(EVAL_TIMEOUT_MS - 1000);
+      const chain = runInWorker({ code: "1", data: {}, inputs: {}, env: {} });
+      const [relayWorker, chainWorker] = FakeWorker.instances;
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(relay).resolves.toEqual(
+        expect.objectContaining({ errorCode: CHAIN_ERROR_CODE.EVALUATE_TIMEOUT }),
+      );
+      expect(relayWorker.terminated).toBe(true);
+      expect(chainWorker.terminated).toBe(false);
+      chainWorker.emitMessage({ output: 1 });
+      await expect(chain).resolves.toEqual({ output: 1 });
+    });
+
+    it("a chain timeout never fails an in-flight relay query", async () => {
+      const { runInWorker, getRelayEvalHost, EVAL_TIMEOUT_MS } = await import("@/lib/chainEvalHost");
+      const chain = runInWorker({ code: "hang", data: {}, inputs: {}, env: {} });
+      // The relay call starts later, so it is still in flight when the chain call times out.
+      await vi.advanceTimersByTimeAsync(EVAL_TIMEOUT_MS - 1000);
+      const relay = getRelayEvalHost().run({ code: "1", data: {}, inputs: {}, env: {} });
+      const [chainWorker, relayWorker] = FakeWorker.instances;
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(chain).resolves.toEqual(
+        expect.objectContaining({ errorCode: CHAIN_ERROR_CODE.EVALUATE_TIMEOUT }),
+      );
+      expect(chainWorker.terminated).toBe(true);
+      expect(relayWorker.terminated).toBe(false);
+      relayWorker.emitMessage({ output: 1 });
+      await expect(relay).resolves.toEqual({ output: 1 });
     });
   });
 });

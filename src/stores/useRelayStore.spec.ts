@@ -431,6 +431,23 @@ describe("maxSteps", () => {
   });
 });
 
+describe("preset", () => {
+  it("defaults to balanced, persists and is restored by hydrate", async () => {
+    expect(useRelayStore.getState().preset).toBe("balanced");
+    useRelayStore.getState().setPreset("deep");
+    expect(localStorage.getItem("rq_relay_preset")).toBe("deep");
+    resetStore();
+    await useRelayStore.getState().hydrate();
+    expect(useRelayStore.getState().preset).toBe("deep");
+  });
+
+  it("falls back to balanced for a corrupt stored value", async () => {
+    localStorage.setItem("rq_relay_preset", "gpt-9");
+    await useRelayStore.getState().hydrate();
+    expect(useRelayStore.getState().preset).toBe("balanced");
+  });
+});
+
 describe("shareValues", () => {
   it("defaults to false, persists, and is restored by hydrate", async () => {
     expect(useRelayStore.getState().shareValues).toBe(false);

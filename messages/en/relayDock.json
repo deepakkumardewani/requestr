@@ -92,6 +92,10 @@
       "running": "Reading workspace overview",
       "done": "Read workspace overview"
     },
+    "query_data": {
+      "running": "Querying data",
+      "done": "Queried data"
+    },
     "search_workspace": {
       "running": "Searching for {detail}",
       "done": "Searched for {detail}"
@@ -402,6 +406,7 @@
     "generic": "Working…",
     "tools": {
       "get_workspace_summary": "Reading workspace overview…",
+      "query_data": "Analyzing data…",
       "search_workspace": "Searching workspace for {name}…",
       "get_request": "Reading request…",
       "get_collection": "Reading collection…",

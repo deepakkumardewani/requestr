@@ -20,9 +20,26 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/**
+ * Applies to the sandbox worker script. A worker loaded from a real URL takes its CSP
+ * from that response (a `blob:` worker would inherit the page's, which is why
+ * chainEvalHost.ts spawns `/sandbox/eval-worker.js` directly): no remote `import()`
+ * and no network; `default-src 'none'` also closes font-src and every other fetch
+ * directive. `'unsafe-eval'` stays because the worker compiles the user's code with
+ * `new Function`; its constructors are blocked after that, in chainEvalLockdown.ts.
+ */
+const WORKER_CSP =
+  "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'";
+
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      {
+        source: "/sandbox/:path*",
+        headers: [{ key: "Content-Security-Policy", value: WORKER_CSP }],
+      },
+    ];
   },
   env: {
     // Drives the What's New dialog; release-please bumps package.json, so there is no second place to edit.

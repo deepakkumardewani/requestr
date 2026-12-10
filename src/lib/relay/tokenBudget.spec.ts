@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { RELAY_KEEP_TOOL_RESULTS } from "./constants";
 import {
   capToolResult,
+  DIGEST_MAX_CHARS,
+  digestBody,
   estimateTokens,
   MAX_TOOL_RESULT_CHARS,
   pageResult,
@@ -305,5 +307,104 @@ describe("pageResult", () => {
   it("always advances by at least one row", () => {
     const huge = [{ text: "x".repeat(500) }, { text: "y" }];
     expect(pageResult(huge, { budgetChars: 10 })).toMatchObject({ shown: 1, nextOffset: 1 });
+  });
+});
+
+const product = (i: number) => ({
+  id: i,
+  title: `Product ${i} with a rather long marketing title that keeps going`,
+  description: "d".repeat(180),
+  price: 10 + i,
+  tags: ["a", "b", "c"],
+  dimensions: { width: 1, height: 2, depth: 3 },
+  reviews: [{ rating: 5, comment: "c".repeat(120), reviewerEmail: "x@y.test" }],
+  images: ["https://cdn.test/1.png", "https://cdn.test/2.png"],
+});
+
+describe("digestBody", () => {
+  it("digests a 60 KB object body under 3k characters with array lengths and item keys", () => {
+    const body = JSON.stringify({
+      products: Array.from({ length: 30 }, (_, i) => product(i)),
+      total: 194,
+      limit: 30,
+    });
+    const digest = digestBody(body, "application/json");
+    const text = JSON.stringify(digest);
+    expect(digest?.root).toBe("object");
+    expect(text).toContain("array(30)");
+    expect(text).toContain("title");
+    expect(text).toContain("dimensions");
+    expect(text.length).toBeLessThanOrEqual(DIGEST_MAX_CHARS);
+  });
+
+  it("keeps a wide id-keyed object body under 3k characters", () => {
+    const body = JSON.stringify(
+      Object.fromEntries(
+        Array.from({ length: 3000 }, (_, i) => [`id-${i}`, { name: `n${i}`, tags: [1, 2], meta: { a: i } }]),
+      ),
+    );
+    const digest = digestBody(body, "application/json");
+    expect(digest?.root).toBe("object");
+    expect(JSON.stringify(digest).length).toBeLessThanOrEqual(DIGEST_MAX_CHARS);
+  });
+
+  it("guarantees the cap for a pathological 8-keys-by-4-levels body", () => {
+    const nest = (depth: number): unknown =>
+      depth === 0
+        ? "leaf"
+        : Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`key_${depth}_${i}`, nest(depth - 1)]));
+    const digest = digestBody(JSON.stringify(nest(6)), "application/json");
+    expect(digest?.root).toBe("object");
+    expect(JSON.stringify(digest).length).toBeLessThanOrEqual(DIGEST_MAX_CHARS);
+  });
+
+  it("handles an array at the root", () => {
+    const digest = digestBody(JSON.stringify([{ a: 1 }, { a: 2, b: "x" }]), "application/json");
+    expect(digest).toEqual({
+      root: "array",
+      shape: {
+        $type: "array(2)",
+        $items: { a: "number", b: "string" },
+        $sample: [{ a: 1 }, { a: 2, b: "x" }],
+      },
+    });
+  });
+
+  it("splits NDJSON by line and parses each", () => {
+    const digest = digestBody('{"id":1}\n{"id":2}\n{"id":3}\n', "application/x-ndjson");
+    expect(digest?.root).toBe("ndjson");
+    expect(JSON.stringify(digest)).toContain("array(3)");
+  });
+
+  it("parses SSE data lines and ignores events and DONE", () => {
+    const body = 'event: tick\ndata: {"n":1}\n\ndata: {"n":2}\n\ndata: [DONE]\n';
+    const digest = digestBody(body, "text/event-stream");
+    expect(digest?.root).toBe("sse");
+    expect(JSON.stringify(digest)).toContain("array(2)");
+  });
+
+  it("collapses levels past depth 4 and clips long sample strings", () => {
+    const deep = { a: { b: { c: { d: { e: 1 } } } }, list: [{ text: "z".repeat(500) }] };
+    const text = JSON.stringify(digestBody(JSON.stringify(deep), "application/json"));
+    expect(text).toContain('"d":"…"');
+    expect(text).not.toContain("z".repeat(100));
+  });
+
+  it("returns null for text that is not JSON", () => {
+    expect(digestBody("plain text body", "text/plain")).toBeNull();
+    expect(digestBody("1\n2\n", "text/plain")).toBeNull();
+  });
+});
+
+describe("prepareBodyForModel digest", () => {
+  it("digests an over-cap JSON body instead of cutting it", () => {
+    const body = JSON.stringify({ items: Array.from({ length: 300 }, (_, i) => product(i)) });
+    const out = prepareBodyForModel({ body, contentType: "application/json", sizeBytes: body.length });
+    expect(out).toMatchObject({ kind: "digest", truncated: true, totalChars: body.length });
+  });
+
+  it("keeps head/tail for over-cap text that is not JSON", () => {
+    const out = prepareBodyForModel({ body: "w ".repeat(5000), contentType: "text/html", sizeBytes: 10000 });
+    expect(out).toMatchObject({ kind: "text", truncated: true });
   });
 });

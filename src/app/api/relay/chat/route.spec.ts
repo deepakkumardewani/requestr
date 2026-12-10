@@ -16,7 +16,7 @@ import { buildRedactContext } from "@/lib/relay/redact";
 import { createFakeStoreAccess } from "@/lib/relay/storeAccess";
 import { capToolResult } from "@/lib/relay/tokenBudget";
 import { ENV_SECRET_VALUE, JWT_SECRET } from "@/lib/relay/redact.corpus";
-import { relayProviderOptions, RELAY_MODEL_ID } from "@/lib/relay/server/model";
+import { relayPresetConfig, RELAY_MODEL_ID } from "@/lib/relay/server/model";
 import { CORE_TOOLS, toolsForTopic } from "@/lib/relay/capabilities";
 
 const BANNED = new RegExp(
@@ -26,12 +26,17 @@ const BANNED = new RegExp(
 
 const holder = vi.hoisted(() => ({
   model: undefined as unknown,
+  modelIds: [] as string[],
   stepCaps: [] as number[],
 }));
 
 vi.mock("@/lib/relay/server/model", async (importActual) => {
   const actual = await importActual<typeof import("@/lib/relay/server/model")>();
-  return { ...actual, getRelayModel: () => holder.model };
+  return { ...actual, getRelayModel: (id: string) => {
+      holder.modelIds.push(id);
+      return holder.model;
+    },
+  };
 });
 
 vi.mock("ai", async (importActual) => {
@@ -177,8 +182,32 @@ describe("POST /api/relay/chat streaming", () => {
     holder.model = model;
     await (await POST(chatRequest({ messages: [userMessage()] }))).text();
     const call = model.doStreamCalls[0];
-    expect(call.providerOptions).toEqual(relayProviderOptions);
+    expect(call.providerOptions).toEqual(relayPresetConfig("balanced").providerOptions);
+    expect(holder.modelIds.at(-1)).toBe(RELAY_MODEL_ID);
     expect(call.maxOutputTokens).toBe(RELAY_MAX_OUTPUT_TOKENS);
+  });
+
+  it("uses the preset header, and a forged one falls back to balanced", async () => {
+    for (const [value, expected] of [
+      ["fast", "fast"],
+      ["deep", "deep"],
+      ["bogus-model", "balanced"],
+    ] as const) {
+      const model = textModel();
+      holder.model = model;
+      await (
+        await POST(
+          chatRequest(
+            { messages: [userMessage()] },
+            { headers: { "x-relay-preset": value } },
+          ),
+        )
+      ).text();
+      expect(model.doStreamCalls[0].providerOptions).toEqual(
+        relayPresetConfig(expected).providerOptions,
+      );
+      expect(holder.modelIds.at(-1)).toBe(relayPresetConfig(expected).modelId);
+    }
   });
 
   it("emits no vendor token, model id or provider metadata in any chunk or header", async () => {

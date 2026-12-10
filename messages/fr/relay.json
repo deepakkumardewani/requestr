@@ -62,5 +62,25 @@
       "caution": "À utiliser avec précaution"
     },
     "skipNotice": "Les approbations sont désactivées"
+  },
+  "reasoning": {
+    "recommended": "Recommandé",
+    "title": "Avec quel soin Relay doit-il réfléchir ?",
+    "groupLabel": "Profondeur de réponse",
+    "triggerTooltip": "Profondeur de réponse : {name}. S’applique à votre prochain message.",
+    "option": {
+      "fast": {
+        "label": "Rapide",
+        "description": "Réponses les plus rapides pour les questions simples."
+      },
+      "balanced": {
+        "label": "Équilibré",
+        "description": "De bonnes réponses à un rythme régulier."
+      },
+      "deep": {
+        "label": "Approfondi",
+        "description": "Prend plus de temps pour les problèmes complexes."
+      }
+    }
   }
 }

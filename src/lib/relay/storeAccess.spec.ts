@@ -123,11 +123,14 @@ describe("fake store access", () => {
     expect(createFakeStoreAccess().access.activeTab()).toBeNull();
   });
 
-  it("prefers the active tab's response, then any tab, then history", () => {
+  it("uses the newest tab response, then history", () => {
     const { access, state } = createFakeStoreAccess({
       tabs: [tab("t1", "r1"), tab("t2", "r1")],
-      activeTabId: "t2",
-      responses: { t1: response(200), t2: response(401) },
+      activeTabId: "t1",
+      responses: {
+        t1: { ...response(200), timestamp: 1 },
+        t2: { ...response(401), timestamp: 2 },
+      },
     });
     expect(access.lastResponseFor("r1")?.status).toBe(401);
     state.responses = { t1: response(200), t2: null };

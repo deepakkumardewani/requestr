@@ -101,6 +101,15 @@ describe("useRelayTurnStore", () => {
     });
   });
 
+  describe("pinned preset", () => {
+    it("defaults to balanced and keeps the pinned value until the next pin", () => {
+      expect(useRelayTurnStore.getState().pinnedPreset).toBe("balanced");
+      useRelayTurnStore.getState().pinPreset("fast");
+      useRelayTurnStore.getState().transition("streaming");
+      expect(useRelayTurnStore.getState().pinnedPreset).toBe("fast");
+    });
+  });
+
   describe("keep/undo request", () => {
     it("holds the request until it is cleared", () => {
       const resolve = vi.fn();

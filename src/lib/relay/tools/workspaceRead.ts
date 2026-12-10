@@ -307,7 +307,7 @@ export function describeHttpFields(
   };
 }
 
-function describeRequest(request: RequestModel, redact: RedactContext) {
+export function describeRequest(request: RequestModel, redact: RedactContext) {
   return {
     id: request.id,
     name: request.name,
@@ -674,16 +674,25 @@ function describeCollection(
 
 /* ---------------------------------- response -------------------------------- */
 
-function headerValue(headers: Record<string, string>, name: string): string {
+export function headerValue(
+  headers: Record<string, string>,
+  name: string,
+): string {
   const entry = Object.entries(headers).find(
     ([key]) => key.toLowerCase() === name,
   );
   return entry?.[1] ?? "";
 }
 
+/** The one line that sends a digested body's reader to the right `query_data` source. */
+export function digestHint(requestId: string): string {
+  return `This is the shape of the body, not its data. To count, filter, rank or read values, call query_data with source ${JSON.stringify({ kind: "response", requestId })} and a short JS function over data.`;
+}
+
 export function describeBody(
   response: { body: string; size: number; headers: Record<string, string> },
   redact: RedactContext,
+  requestId: string,
 ) {
   // Redact the whole body first: cutting it first could split a token in half.
   const prepared = prepareBodyForModel({
@@ -692,6 +701,15 @@ export function describeBody(
     sizeBytes: response.size,
   });
   if (prepared.kind === "binary") return prepared;
+  if (prepared.kind === "digest") {
+    const { digest, ...rest } = prepared;
+    return {
+      ...rest,
+      root: digest.root,
+      text: fenceUntrustedBody(JSON.stringify(digest.shape)),
+      hint: digestHint(requestId),
+    };
+  }
   return {
     ...prepared,
     text: fenceUntrustedBody(prepared.text),
@@ -889,7 +907,11 @@ const getLastResponse: ToolImpl<"get_last_response"> = {
       });
     }
     if (part === "body") {
-      return ok({ ...base, part, body: describeBody(response, redact) });
+      return ok({
+        ...base,
+        part,
+        body: describeBody(response, redact, requestId),
+      });
     }
     return ok({
       ...base,

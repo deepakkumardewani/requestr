@@ -389,6 +389,20 @@ describe("get_last_response", () => {
     expect(JSON.stringify(out)).not.toContain(JWT_SECRET);
   });
 
+  it("[success] digests an over-cap JSON body, names query_data and redacts first", async () => {
+    const body = JSON.stringify({
+      products: Array.from({ length: 30 }, (_, i) => ({ id: i, title: `P${i}`, blurb: "b".repeat(2000) })),
+      access_token: JWT_SECRET,
+    });
+    const out = data(await withResponse({ body, status: 200 }).run("get_last_response", { requestId: "r1", part: "body" }));
+    expect(out.body.kind).toBe("digest");
+    expect(out.body.text).toContain("array(30)");
+    expect(out.body.text.startsWith(UNTRUSTED_BODY_OPEN)).toBe(true);
+    expect(out.body.hint).toContain("query_data");
+    expect(out.body.hint).toContain('"requestId":"r1"');
+    expect(JSON.stringify(out)).not.toContain(JWT_SECRET);
+  });
+
   it("[success] describes binary bodies by metadata", async () => {
     const out = data(
       await withResponse({ headers: { "content-type": "image/png" }, size: 99 }).run("get_last_response", { requestId: "r1", part: "body" }),

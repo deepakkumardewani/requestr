@@ -12,7 +12,10 @@ import {
   zodSchema,
 } from "ai";
 import { z } from "zod";
-import { RELAY_MAX_OUTPUT_TOKENS } from "@/lib/relay/constants";
+import {
+  RELAY_MAX_OUTPUT_TOKENS,
+  RELAY_PRESET_HEADER,
+} from "@/lib/relay/constants";
 import {
   mapProviderError,
   type RelayErrorCode,
@@ -31,7 +34,7 @@ import {
   isSameOrigin,
   requestMaxSteps,
 } from "@/lib/relay/server/guard";
-import { getRelayModel, relayProviderOptions } from "@/lib/relay/server/model";
+import { getRelayModel, relayPresetConfig } from "@/lib/relay/server/model";
 import { buildSystemPrompt } from "@/lib/relay/server/systemPrompt";
 import { RELAY_MAX_BODY_BYTES } from "@/lib/relay/tokenBudget";
 import {
@@ -270,8 +273,9 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const maxSteps = requestMaxSteps(req);
+    const preset = relayPresetConfig(req.headers.get(RELAY_PRESET_HEADER));
     const result = streamText({
-      model: getRelayModel(),
+      model: getRelayModel(preset.modelId),
       system: buildSystemPrompt(context, maxSteps),
       tools: toolsForTurn(messages),
       messages: await convertToModelMessages(
@@ -281,7 +285,7 @@ export async function POST(req: Request): Promise<Response> {
       // The client owns the per-turn step budget; this only bounds one request.
       // The setting is clamped, never trusted as sent.
       stopWhen: stepCountIs(maxSteps),
-      providerOptions: relayProviderOptions,
+      providerOptions: preset.providerOptions,
       maxOutputTokens: RELAY_MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
     });

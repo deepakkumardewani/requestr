@@ -280,7 +280,7 @@ const sendRequest: ToolImpl<"send_request"> = {
           untrusted: true,
           notice: UNTRUSTED_NOTICE,
           ...describeResponseSummary(response, redact),
-          body: describeBody(response, redact),
+          body: describeBody(response, redact, requestId),
           scripts: redactScriptsReport(scripts, store, redact),
         },
       };

@@ -92,6 +92,10 @@
       "running": "Lecture de l'aperçu de l'espace de travail",
       "done": "Aperçu de l'espace de travail lu"
     },
+    "query_data": {
+      "running": "Analyse des données",
+      "done": "Données analysées"
+    },
     "search_workspace": {
       "running": "Recherche de {detail}",
       "done": "Recherche de {detail} terminée"
@@ -402,6 +406,7 @@
     "generic": "Travail en cours…",
     "tools": {
       "get_workspace_summary": "Lecture de l'aperçu de l'espace de travail…",
+      "query_data": "Analyse des données…",
       "search_workspace": "Recherche de {name} dans l'espace de travail…",
       "get_request": "Lecture de la requête…",
       "get_collection": "Lecture de la collection…",

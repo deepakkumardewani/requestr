@@ -11,7 +11,7 @@ import {
   isRelayFlagOff,
   isSameOrigin,
 } from "./guard";
-import { getRelayApiKey, relayProviderOptions, RELAY_MODEL_ID } from "./model";
+import { getRelayApiKey, relayPresetConfig, RELAY_MODEL_ID } from "./model";
 import { createMemoryCounter, type RateLimitCounter } from "./rateLimit";
 
 function request(headers: Record<string, string> = {}): Request {
@@ -233,9 +233,9 @@ describe("isSameOrigin", () => {
 });
 
 describe("model", () => {
-  it("enables thinking with high effort on deepseek-v4-pro (FR-24)", () => {
-    expect(relayProviderOptions).toEqual({
-      deepseek: { thinking: { type: "enabled" }, reasoningEffort: "high" },
+  it("enables thinking on deepseek-v4-pro by default (FR-24)", () => {
+    expect(relayPresetConfig(undefined).providerOptions).toEqual({
+      deepseek: { thinking: { type: "enabled" }, reasoningEffort: "low" },
     });
     expect(RELAY_MODEL_ID).toBe("deepseek-v4-pro");
   });

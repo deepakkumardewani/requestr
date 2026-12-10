@@ -42,15 +42,203 @@ export function truncateHeadTail(
   };
 }
 
+/** The digest of a JSON body is kept under this many characters. */
+export const DIGEST_MAX_CHARS = 3_000;
+/** Digest levels past this depth collapse to an ellipsis. */
+const DIGEST_MAX_DEPTH = 4;
+/** Items inspected per array to learn the keys of its objects. */
+const DIGEST_KEY_SCAN_ITEMS = 5;
+const SAMPLE_DEPTH = 2;
+/** Last-resort skeleton: 20 keys of at most 40 chars is far under DIGEST_MAX_CHARS. */
+const SKELETON_KEYS = 20;
+const SKELETON_KEY_CLIP = 40;
+const ELLIPSIS = "…";
+const SSE_DATA_PREFIX = /^data:\s*/;
+const SSE_DONE = "[DONE]";
+
+/** Fidelity levels tried in order until the digest fits DIGEST_MAX_CHARS. */
+const DIGEST_LEVELS = [
+  { samples: 2, clip: 60, keys: 40 },
+  { samples: 1, clip: 40, keys: 20 },
+  { samples: 0, clip: 0, keys: 8 },
+] as const;
+
+/** Marks keys left out of a wide object so the digest stays bounded. */
+const MORE_KEYS = "$more";
+
+type DigestLevel = (typeof DIGEST_LEVELS)[number];
+
+export type BodyRoot = "object" | "array" | "ndjson" | "sse";
+
+export type BodyDigest = { root: BodyRoot; shape: unknown };
+
+export const isPlainObject = (
+  value: unknown,
+): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function clipText(text: string, clip: number): string {
+  return text.length > clip ? `${text.slice(0, clip)}${ELLIPSIS}` : text;
+}
+
+/** A small, clipped copy of a value for the digest's sample rows. */
+function sampleOf(value: unknown, clip: number, depth = SAMPLE_DEPTH): unknown {
+  if (typeof value === "string") return clipText(value, clip);
+  if (Array.isArray(value)) {
+    if (depth <= 0) return `array(${value.length})`;
+    return value.slice(0, 1).map((item) => sampleOf(item, clip, depth - 1));
+  }
+  if (isPlainObject(value)) {
+    if (depth <= 0) return "{…}";
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        sampleOf(item, clip, depth - 1),
+      ]),
+    );
+  }
+  return value;
+}
+
+function scalarType(value: unknown): string {
+  return value === null ? "null" : typeof value;
+}
+
+/** Key shapes of the first few objects merged, so keys missing from item 0 still show. */
+function shapeOfItems(
+  items: readonly unknown[],
+  level: DigestLevel,
+  depth: number,
+): unknown {
+  const scanned = items.slice(0, DIGEST_KEY_SCAN_ITEMS);
+  if (!scanned.every(isPlainObject)) return shapeOf(items[0], level, depth);
+  const merged: Record<string, unknown> = {};
+  let omitted = 0;
+  for (const item of scanned) {
+    for (const [key, child] of Object.entries(item)) {
+      if (key in merged) continue;
+      if (Object.keys(merged).length >= level.keys) omitted += 1;
+      else merged[key] = shapeOf(child, level, depth);
+    }
+  }
+  return omitted > 0 ? { ...merged, [MORE_KEYS]: `+${omitted} keys` } : merged;
+}
+
+/**
+ * Key paths with types, array lengths and a 1-2 item sample, to `DIGEST_MAX_DEPTH`
+ * levels. Arrays are `{ $type: "array(n)", $items, $sample }`; objects are plain
+ * key-to-shape maps; no aggregate (min, max, sum) is ever precomputed.
+ */
+export function shapeOf(
+  value: unknown,
+  level: DigestLevel = DIGEST_LEVELS[0],
+  depth = 0,
+): unknown {
+  if (depth >= DIGEST_MAX_DEPTH) return ELLIPSIS;
+  if (Array.isArray(value)) {
+    const shape: Record<string, unknown> = { $type: `array(${value.length})` };
+    if (value.length === 0) return shape;
+    shape.$items = shapeOfItems(value, level, depth + 1);
+    if (level.samples > 0) {
+      shape.$sample = value
+        .slice(0, level.samples)
+        .map((item) => sampleOf(item, level.clip));
+    }
+    return shape;
+  }
+  if (isPlainObject(value)) {
+    const entries = Object.entries(value);
+    const shape = Object.fromEntries(
+      entries
+        .slice(0, level.keys)
+        .map(([key, child]) => [key, shapeOf(child, level, depth + 1)]),
+    );
+    if (entries.length > level.keys) {
+      shape[MORE_KEYS] = `+${entries.length - level.keys} keys`;
+    }
+    return shape;
+  }
+  return scalarType(value);
+}
+
+export function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+const isStructured = (value: unknown): boolean =>
+  typeof value === "object" && value !== null;
+
+/** NDJSON or SSE `data:` lines, each parsed; null unless every data line is JSON. */
+export function parseBodyLines(
+  body: string,
+  contentType: string,
+): { root: "ndjson" | "sse"; items: unknown[] } | null {
+  const root = /event-stream/i.test(contentType) ? "sse" : "ndjson";
+  const lines = body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .filter((line) => root === "ndjson" || SSE_DATA_PREFIX.test(line))
+    .map((line) => line.replace(SSE_DATA_PREFIX, ""))
+    .filter((line) => line !== SSE_DONE);
+  if (lines.length === 0) return null;
+  const items = lines.map(parseJson);
+  return items.every(isStructured) ? { root, items } : null;
+}
+
+/** Top-level type and first-level keys only; size is bounded by construction. */
+function skeletonOf(value: unknown): unknown {
+  if (Array.isArray(value)) return { $type: `array(${value.length})` };
+  if (!isPlainObject(value)) return scalarType(value);
+  const keys = Object.keys(value);
+  return {
+    $type: `object(${keys.length})`,
+    $keys: keys
+      .slice(0, SKELETON_KEYS)
+      .map((key) => clipText(key, SKELETON_KEY_CLIP)),
+  };
+}
+
+function digestValue(root: BodyRoot, value: unknown): BodyDigest {
+  for (const level of DIGEST_LEVELS) {
+    const digest = { root, shape: shapeOf(value, level) };
+    if (JSON.stringify(digest).length <= DIGEST_MAX_CHARS) return digest;
+  }
+  return { root, shape: skeletonOf(value) };
+}
+
+/**
+ * The shape of a JSON, NDJSON or SSE body, or null when the body is none of
+ * those (plain text keeps head/tail truncation).
+ */
+export function digestBody(
+  body: string,
+  contentType: string,
+): BodyDigest | null {
+  const whole = parseJson(body);
+  if (Array.isArray(whole)) return digestValue("array", whole);
+  if (isPlainObject(whole)) return digestValue("object", whole);
+  const lines = parseBodyLines(body, contentType);
+  return lines ? digestValue(lines.root, lines.items) : null;
+}
+
 export type BodyForModel =
   | { kind: "text"; text: string; truncated: boolean; totalChars: number }
+  | { kind: "digest"; digest: BodyDigest; truncated: true; totalChars: number }
   | { kind: "binary"; contentType: string; sizeBytes: number };
 
-function looksBinary(body: string, contentType: string): boolean {
+export function looksBinary(body: string, contentType: string): boolean {
   return BINARY_CONTENT_TYPE.test(contentType) || body.includes(NUL);
 }
 
-/** Text bodies are truncated; binary ones are replaced by metadata (FR-52, FR-46). */
+/**
+ * Text bodies are truncated, or digested to their shape when structured and
+ * over the cap; binary ones are replaced by metadata (FR-52, FR-46).
+ */
 export function prepareBodyForModel(input: {
   body: string;
   contentType: string;
@@ -59,6 +247,17 @@ export function prepareBodyForModel(input: {
   const { body, contentType, sizeBytes } = input;
   if (looksBinary(body, contentType)) {
     return { kind: "binary", contentType, sizeBytes };
+  }
+  if (body.length > RESPONSE_BODY_CAP_CHARS) {
+    const digest = digestBody(body, contentType);
+    if (digest) {
+      return {
+        kind: "digest",
+        digest,
+        truncated: true,
+        totalChars: body.length,
+      };
+    }
   }
   const { text, truncated } = truncateHeadTail(body);
   return { kind: "text", text, truncated, totalChars: body.length };

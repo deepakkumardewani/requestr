@@ -62,5 +62,25 @@
       "caution": "Use with caution"
     },
     "skipNotice": "Approvals are off"
+  },
+  "reasoning": {
+    "recommended": "Recommended",
+    "title": "How carefully should Relay think?",
+    "groupLabel": "Reply depth",
+    "triggerTooltip": "Reply depth: {name}. Applies to your next message.",
+    "option": {
+      "fast": {
+        "label": "Fast",
+        "description": "Quickest replies for simple questions."
+      },
+      "balanced": {
+        "label": "Balanced",
+        "description": "Good answers at a steady pace."
+      },
+      "deep": {
+        "label": "Deep",
+        "description": "Takes longer to think through harder problems."
+      }
+    }
   }
 }

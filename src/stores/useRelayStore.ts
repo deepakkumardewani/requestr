@@ -10,13 +10,16 @@ import type { ChangeOrigin } from "@/lib/relay/changeLog";
 import { type ContextChip, chipKey } from "@/lib/relay/chips";
 import {
   clampRelayMaxSteps,
+  parseRelayPreset,
   RELAY_DEFAULT_MAX_STEPS,
+  RELAY_DEFAULT_PRESET,
   RELAY_DEFAULT_WIDTH_VW,
   RELAY_MAX_WIDTH_VW,
   RELAY_MIN_WIDTH_PX,
   RELAY_MIN_WIDTH_VW,
   RELAY_STORAGE_KEYS,
   RELAY_WORKSPACE_ID,
+  type RelayPreset,
 } from "@/lib/relay/constants";
 import type { TurnTiming } from "@/lib/relay/timing";
 import { useRelayPermissionStore } from "@/stores/useRelayPermissionStore";
@@ -28,6 +31,7 @@ const PERCENT = 100;
 /** Not in RELAY_STORAGE_KEYS: it is a privacy setting owned by this store (FR-61). */
 export const SHARE_VALUES_KEY = "rq_relay_share_values";
 export const MAX_STEPS_KEY = "rq_relay_max_steps";
+export const PRESET_KEY = "rq_relay_preset";
 /** Retired engine preference: removed once on hydrate and never written. Exported so the workspace backup still skips it. */
 export const SPEECH_ENGINE_KEY = "rq_relay_speech_engine";
 /** An approved "turn Relay off after this reply" survives a reload until it is applied (HH-L10). */
@@ -82,6 +86,8 @@ type RelayState = {
   shareValues: boolean;
   /** Tool steps allowed per turn, within the clamp bounds; sent with every chat request. */
   maxSteps: number;
+  /** Answer-quality preset. User-only: not a setting the agent can read or change. */
+  preset: RelayPreset;
   /**
    * Bumped on every user-initiated open so the dock can move focus to the
    * composer. Transient and never persisted: restoring `open` from storage
@@ -115,6 +121,7 @@ type RelayActions = {
   setWidth: (width: number) => void;
   setShareValues: (shareValues: boolean) => void;
   setMaxSteps: (maxSteps: number) => void;
+  setPreset: (preset: RelayPreset) => void;
   setEnabled: (enabled: boolean) => void;
   /** Mirrors the editor's pills; the composer calls it on every change and unmount. */
   syncAttachedItems: (items: readonly RelayChip[]) => void;
@@ -300,6 +307,7 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
   prunedNotice: false,
   shareValues: false,
   maxSteps: RELAY_DEFAULT_MAX_STEPS,
+  preset: RELAY_DEFAULT_PRESET,
   enabled: true,
   attachedItems: [],
   attachmentResetRequest: 0,
@@ -334,6 +342,12 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
   setShareValues(shareValues) {
     writePreference(SHARE_VALUES_KEY, shareValues);
     set({ shareValues });
+  },
+
+  setPreset(preset) {
+    const valid = parseRelayPreset(preset);
+    writePreference(PRESET_KEY, valid);
+    set({ preset: valid });
   },
 
   setMaxSteps(maxSteps) {
@@ -477,6 +491,7 @@ export const useRelayStore = create<RelayState & RelayActions>((set, get) => ({
       width: readWidth(),
       shareValues: readPreference(SHARE_VALUES_KEY) === "true",
       maxSteps: clampRelayMaxSteps(readPreference(MAX_STEPS_KEY)),
+      preset: parseRelayPreset(readPreference(PRESET_KEY)),
       // Only an explicit "false" opts out, so a fresh profile starts enabled.
       enabled: readPreference(RELAY_STORAGE_KEYS.enabled) !== "false",
       activeThreadId: readActiveThreadId(),

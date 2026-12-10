@@ -11,7 +11,10 @@ import type {
   ChainNodeType,
 } from "@/types/chain";
 
-/** Single body cap — response bodies over this are truncated with a `truncated` flag. */
+/**
+ * Single body cap — response bodies over this are truncated with a `truncated` flag.
+ * Relay's `query_data` surfaces that flag as `meta.truncatedAtStorage`.
+ */
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Single run cap — a run over this sheds its oldest steps until it fits. */
 export const MAX_RUN_BYTES = 2 * 1024 * 1024;

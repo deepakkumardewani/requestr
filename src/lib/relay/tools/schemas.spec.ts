@@ -22,7 +22,7 @@ describe("relay tool schemas", () => {
   it("defines read, auto-applied, confirm and question tools", () => {
     const ofKind = (kind: string) =>
       names.filter((name) => RELAY_TOOL_SCHEMAS[name].kind === kind);
-    expect(ofKind("read")).toHaveLength(18);
+    expect(ofKind("read")).toHaveLength(19);
     expect(ofKind("auto")).toHaveLength(45);
     expect(ofKind("confirm").sort()).toEqual([
       "clear_history",
@@ -40,7 +40,7 @@ describe("relay tool schemas", () => {
       "send_request",
     ]);
     expect(ofKind("ui")).toEqual(["ask_user"]);
-    expect(names).toHaveLength(77);
+    expect(names).toHaveLength(78);
   });
 
   it("makes the user answer confirm tools, questions and large bulk edits", () => {
@@ -263,5 +263,11 @@ describe("create_chain and open_item contracts", () => {
     expect(description).toContain("environment (opens the environments page)");
     expect(description).toContain("collection (reveals it in the sidebar)");
     expect(description).toContain("folder (reveals it in the sidebar)");
+  });
+});
+
+describe("query_data description", () => {
+  it("stays under 400 characters", () => {
+    expect(RELAY_TOOL_SCHEMAS.query_data.description.length).toBeLessThan(400);
   });
 });

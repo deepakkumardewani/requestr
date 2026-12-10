@@ -32,6 +32,7 @@ import { navigationTools } from "./navigationTools";
 import type { NetworkPort } from "./network";
 import { networkTools } from "./network";
 import { chainNotFound, requestNotFound, resolveRequestId } from "./notFound";
+import { queryDataTools } from "./queryData";
 import { requestWriteTools } from "./requestWrite";
 import {
   approvalNeeded,
@@ -355,6 +356,7 @@ export function previewConfirmation(
 
 export const relayToolRegistry: ToolRegistry = createRegistry([
   ...readTools,
+  ...queryDataTools,
   ...appSettingsTools,
   ...settingsWriteTools,
   ...collectionWriteTools,

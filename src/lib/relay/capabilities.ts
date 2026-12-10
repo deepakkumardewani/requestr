@@ -48,6 +48,7 @@ export const CAPABILITY_CATEGORY_BY_TOOL = {
   get_environment: "read",
   get_active_context: "read",
   get_last_response: "read",
+  query_data: "read",
   get_chain: "read",
   get_chain_run: "read",
   get_tab_request: "read",

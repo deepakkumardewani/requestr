@@ -82,6 +82,20 @@ export const RELAY_MAX_MAX_STEPS = 100;
 /** Carries the client's step setting so the guard can size the budgets before the body is read. */
 export const RELAY_MAX_STEPS_HEADER = "x-relay-max-steps";
 
+/** Opaque answer-quality presets; the server alone maps them to a model and options. */
+export const RELAY_PRESETS = ["fast", "balanced", "deep"] as const;
+export type RelayPreset = (typeof RELAY_PRESETS)[number];
+export const RELAY_DEFAULT_PRESET: RelayPreset = "balanced";
+/** Carries the preset the turn was pinned to; unknown values fall back to the default server-side. */
+export const RELAY_PRESET_HEADER = "x-relay-preset";
+
+/** The preset in force: a known key, or the default for anything else. */
+export function parseRelayPreset(value: unknown): RelayPreset {
+  return (
+    RELAY_PRESETS.find((preset) => preset === value) ?? RELAY_DEFAULT_PRESET
+  );
+}
+
 /** The step cap in force: an integer in range, or the default for anything else. */
 export function clampRelayMaxSteps(value: unknown): number {
   const parsed =

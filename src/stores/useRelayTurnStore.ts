@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { RELAY_DEFAULT_PRESET, type RelayPreset } from "@/lib/relay/constants";
 
 /**
  * Where the turn in flight is. `stopped` is entered only by the Stop button
@@ -70,6 +71,8 @@ export type KeepUndoRequest = {
 type TurnState = {
   phase: TurnPhase;
   keepUndoRequest: KeepUndoRequest | null;
+  /** The preset the turn in flight started with; every step of the turn sends it, so a mid-turn change waits for the next turn. */
+  pinnedPreset: RelayPreset;
 };
 
 type TurnActions = {
@@ -79,12 +82,14 @@ type TurnActions = {
   reset: () => void;
   requestKeepUndo: (request: KeepUndoRequest) => void;
   clearKeepUndo: () => void;
+  pinPreset: (preset: RelayPreset) => void;
 };
 
 export const useRelayTurnStore = create<TurnState & TurnActions>(
   (set, get) => ({
     phase: "idle",
     keepUndoRequest: null,
+    pinnedPreset: RELAY_DEFAULT_PRESET,
 
     transition(to, reason) {
       const from = get().phase;
@@ -111,6 +116,10 @@ export const useRelayTurnStore = create<TurnState & TurnActions>(
 
     clearKeepUndo() {
       set({ keepUndoRequest: null });
+    },
+
+    pinPreset(preset) {
+      set({ pinnedPreset: preset });
     },
   }),
 );

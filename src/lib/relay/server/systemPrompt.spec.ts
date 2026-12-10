@@ -140,6 +140,7 @@ describe("buildSystemPrompt", () => {
 
   it("[success] carries out every listed step in one turn and treats open/show as display only", () => {
     expect(prompt).toMatch(/carry out every step in this turn, in order, without stopping to ask/);
+    expect(prompt).toMatch(/Never edit, create, send or re-send anything to work out an answer/);
     expect(prompt).toMatch(/"Open" or "show" only displays the item[^\n]*never the last step/);
     expect(prompt).toMatch(/Finish with a send or run result, not with instructions/);
   });
