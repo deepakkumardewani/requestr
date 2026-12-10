@@ -1521,11 +1521,15 @@ describe("MessageParts reasoning parts", () => {
       />
     );
 
-  it("renders a streaming reasoning part expanded with its text", () => {
+  it("renders a streaming reasoning part collapsed until opened", () => {
     renderParts([{ type: "reasoning", state: "streaming", text: "pondering" }]);
     const block = screen.getByTestId("relay-reasoning");
     expect(block).toHaveAttribute("data-streaming", "true");
-    expect(screen.getByTestId("relay-reasoning-body")).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /thinking/i })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    expect(screen.getByTestId("relay-reasoning-body")).not.toHaveTextContent(
       "pondering"
     );
   });

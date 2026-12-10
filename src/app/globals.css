@@ -334,6 +334,44 @@
   }
 }
 
+/* Relay "Thinking" label: a soft band of full-strength text sweeps across a
+   dimmed copy via a luminance mask, so every frame stays readable. */
+@keyframes relay-thinking-shimmer {
+  from {
+    mask-position: 100% center;
+  }
+  to {
+    mask-position: -100% center;
+  }
+}
+
+.relay-thinking-shimmer {
+  color: var(--foreground);
+  mask-image: linear-gradient(
+    100deg,
+    rgb(0 0 0 / 0.5) 35%,
+    #000 50%,
+    rgb(0 0 0 / 0.5) 65%
+  );
+  mask-size: 200% 100%;
+  animation: relay-thinking-shimmer 2.2s linear infinite;
+}
+
+/* Mirrors the motion-reduce variant: the app setting beats the OS preference. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-reduced-motion="off"]) .relay-thinking-shimmer {
+    animation: none;
+    mask-image: none;
+    color: var(--muted-foreground);
+  }
+}
+
+:root[data-reduced-motion="on"] .relay-thinking-shimmer {
+  animation: none;
+  mask-image: none;
+  color: var(--muted-foreground);
+}
+
 @keyframes panel-in {
   from {
     opacity: 0;

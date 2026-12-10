@@ -1,12 +1,11 @@
 "use client";
 
-import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
-import { RELAY_COARSE_TOUCH_CLASS } from "@/lib/relay/constants";
 import { formatDuration } from "@/lib/relay/duration";
 import type { ChangeRunKey, ReadSegment } from "@/lib/relay/stepSummary";
 import type { TurnLabel, TurnLabelKind } from "@/lib/relay/timing";
+import { DisclosureToggle } from "./DisclosureToggle";
 
 /** Steps shorter than this show no duration, except thinking (CONV-03). */
 export const MIN_STEP_SECONDS_SHOWN = 1;
@@ -93,19 +92,13 @@ export function WorkedGroup({ label, children }: WorkedGroupProps) {
 
   return (
     <div data-testid="relay-worked-group" data-label={label.kind}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setOpen((current) => !current)}
-        className={`flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground active:opacity-70 transition-[color,opacity] duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${RELAY_COARSE_TOUCH_CLASS}`}
+      <DisclosureToggle
+        open={open}
+        controls={bodyId}
+        onToggle={() => setOpen((current) => !current)}
       >
-        <ChevronRightIcon
-          aria-hidden
-          className={`size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
-        />
         <span>{text}</span>
-      </button>
+      </DisclosureToggle>
       {open ? (
         <div
           id={bodyId}

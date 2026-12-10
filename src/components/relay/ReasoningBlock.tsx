@@ -1,15 +1,11 @@
 "use client";
 
-import { ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { RELAY_COARSE_TOUCH_CLASS } from "@/lib/relay/constants";
 import { formatDuration } from "@/lib/relay/duration";
+import { DisclosureToggle } from "./DisclosureToggle";
 import { RelayMarkdown } from "./RelayMarkdown";
-
-const PULSE_DOT_CLASS =
-  "size-1.5 shrink-0 rounded-full bg-muted-foreground motion-safe:animate-pulse";
 
 /** Matches the 150ms fade-out so the body unmounts only once it is invisible. */
 const EXIT_MS = 150;
@@ -26,9 +22,9 @@ type ReasoningBlockProps = {
 };
 
 /**
- * The model's reasoning. Open and muted while it streams; folds to a
- * "Thought for Ns" button when the answer starts. Clicking or pressing Enter
- * reopens it, and a manual choice then wins over the automatic one.
+ * The model's reasoning. Collapsed by default: while it streams only a
+ * shimmering "Thinking" label shows, then it reads "Thought for Ns". Clicking
+ * or pressing Enter opens the text, and that manual choice always wins.
  */
 export function ReasoningBlock({
   text,
@@ -38,11 +34,11 @@ export function ReasoningBlock({
   const t = useTranslations("relay");
   const [chosen, setChosen] = useState<boolean | null>(null);
   const [measured, setMeasured] = useState<number | undefined>();
-  const [exited, setExited] = useState(!streaming);
+  const [exited, setExited] = useState(true);
   const startedAt = useRef<number | null>(streaming ? Date.now() : null);
   const reduced = useReducedMotion();
   const bodyId = useId();
-  const open = chosen ?? streaming;
+  const open = chosen ?? false;
 
   // Time the thought on the client so the folded line reads "Thought for Ns"
   // the moment it folds, before the server step timing exists.
@@ -78,26 +74,20 @@ export function ReasoningBlock({
 
   return (
     <div data-testid="relay-reasoning" data-streaming={streaming}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setChosen(!open)}
-        className={`flex items-center gap-1 rounded-sm text-xs text-muted-foreground transition-[color,opacity] duration-200 hover:text-foreground active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${RELAY_COARSE_TOUCH_CLASS}`}
+      <DisclosureToggle
+        open={open}
+        controls={bodyId}
+        onToggle={() => setChosen(!open)}
       >
-        <ChevronRightIcon
-          aria-hidden
-          className={`size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
-        />
-        <span data-testid="relay-reasoning-label">{label}</span>
-        {streaming ? (
-          <span
-            aria-hidden
-            data-testid="relay-reasoning-live"
-            className={PULSE_DOT_CLASS}
-          />
-        ) : null}
-      </button>
+        <span
+          data-testid="relay-reasoning-label"
+          className={
+            streaming && !reduced ? "relay-thinking-shimmer" : undefined
+          }
+        >
+          {label}
+        </span>
+      </DisclosureToggle>
       <div
         id={bodyId}
         data-testid="relay-reasoning-body"

@@ -30,14 +30,40 @@ afterEach(() => {
 const toggle = () => screen.getByRole("button");
 
 describe("ReasoningBlock", () => {
-  it("streams expanded with the reasoning text and a live indicator", () => {
+  it("streams collapsed: shimmering label, no body, no pulse dot", () => {
     render(<ReasoningBlock text="weighing options" streaming />);
-    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
     expect(toggle()).toHaveTextContent("Thinking");
+    expect(screen.queryByTestId("relay-markdown")).toBeNull();
+    expect(screen.queryByTestId("relay-reasoning-live")).toBeNull();
+    expect(screen.getByTestId("relay-reasoning-label").className).toContain(
+      "relay-thinking-shimmer",
+    );
+  });
+
+  it("shows the live text only once the user opens it while streaming", () => {
+    render(<ReasoningBlock text="weighing options" streaming />);
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByTestId("relay-markdown")).toHaveTextContent(
       "weighing options",
     );
-    expect(screen.getByTestId("relay-reasoning-live")).toBeInTheDocument();
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("drops the shimmer under reduced motion and when not streaming", () => {
+    useSettingsStore.setState({ reducedMotion: "on" });
+    const { unmount } = render(<ReasoningBlock text="x" streaming />);
+    expect(
+      screen.getByTestId("relay-reasoning-label").className,
+    ).not.toContain("relay-thinking-shimmer");
+    unmount();
+    useSettingsStore.setState({ reducedMotion: "system" });
+    render(<ReasoningBlock text="x" streaming={false} seconds={2} />);
+    expect(
+      screen.getByTestId("relay-reasoning-label").className,
+    ).not.toContain("relay-thinking-shimmer");
   });
 
   it("is collapsed with 'Thought for Ns' once done", () => {
@@ -132,10 +158,10 @@ describe("ReasoningBlock", () => {
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps a manual collapse when streaming continues", () => {
+  it("keeps a manual open when streaming continues", () => {
     const { rerender } = render(<ReasoningBlock text="a" streaming />);
     fireEvent.click(toggle());
     rerender(<ReasoningBlock text="a more" streaming />);
-    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
   });
 });
