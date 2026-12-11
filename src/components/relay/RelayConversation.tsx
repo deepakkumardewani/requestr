@@ -34,6 +34,7 @@ import { FollowUpChips } from "./FollowUpChips";
 import { MessageActions } from "./MessageActions";
 import { MessageParts } from "./MessageParts";
 import { RelayActivityIndicator } from "./RelayActivityIndicator";
+import { ThreadScrollPin } from "./ThreadScrollPin";
 import { UserMessageActions } from "./UserMessageActions";
 
 type RelayConversationProps = {
@@ -253,26 +254,30 @@ export function RelayConversation({
         aria-label={ariaLabel}
         data-testid="relay-messages"
       >
-        <ConversationContent className={MESSAGE_LIST_BOTTOM_GUTTER_CLASS}>
-          {messages.length === 0 ? <EmptyState /> : null}
-          {messages.length > RELAY_VIRTUALIZE_THRESHOLD ? (
-            <VirtualMessageList messages={messages} renderItem={renderItem} />
-          ) : (
-            messages.map((_, index) => renderItem(index))
-          )}
-          {!generating && !turnInFlight && hitStepLimit(messages, maxSteps) ? (
-            <p
-              className="text-xs text-muted-foreground"
-              data-testid="relay-step-limit"
-            >
-              {t("turn.stepLimit")}
-            </p>
-          ) : null}
-          <FollowUpChips keys={followUps} onSelect={onSendPrompt} />
-          {turnInFlight || activity ? (
-            <RelayActivityIndicator activity={activity} />
-          ) : null}
-        </ConversationContent>
+        <ThreadScrollPin lastUserId={lastUserId}>
+          <ConversationContent className={MESSAGE_LIST_BOTTOM_GUTTER_CLASS}>
+            {messages.length === 0 ? <EmptyState /> : null}
+            {messages.length > RELAY_VIRTUALIZE_THRESHOLD ? (
+              <VirtualMessageList messages={messages} renderItem={renderItem} />
+            ) : (
+              messages.map((_, index) => renderItem(index))
+            )}
+            {!generating &&
+            !turnInFlight &&
+            hitStepLimit(messages, maxSteps) ? (
+              <p
+                className="text-xs text-muted-foreground"
+                data-testid="relay-step-limit"
+              >
+                {t("turn.stepLimit")}
+              </p>
+            ) : null}
+            <FollowUpChips keys={followUps} onSelect={onSendPrompt} />
+            {turnInFlight || activity ? (
+              <RelayActivityIndicator activity={activity} />
+            ) : null}
+          </ConversationContent>
+        </ThreadScrollPin>
         <ConversationScrollButton
           label={t("jumpToLatest")}
           className={JUMP_PILL_CLASS}
