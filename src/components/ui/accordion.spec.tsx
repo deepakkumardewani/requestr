@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Accordion,
   AccordionContent,
@@ -56,6 +56,31 @@ describe("Accordion", () => {
 
     expect(triggerEl()).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Body A")).toBeVisible();
+  });
+
+  it("closes a controlled accordion and drives the height transition from the panel, not a keyframe", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Accordion value={["a"]} onValueChange={onValueChange}>
+        <AccordionItem value="a">
+          <AccordionTrigger>Section A</AccordionTrigger>
+          <AccordionContent className="pb-0">Body A</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const panel = screen.getByText("Body A").parentElement as HTMLElement;
+    const classes = panel.className.split(/\s+/);
+    expect(classes).toContain("data-ending-style:h-0");
+    expect(classes).toContain("data-starting-style:h-0");
+    expect(classes).toContain("transition-[block-size]");
+    expect(classes).toContain("motion-reduce:transition-none");
+    expect(panel.className).not.toContain("animate-accordion");
+    expect(screen.getByText("Body A").className).toContain("pb-0");
+
+    await user.click(triggerEl());
+
+    expect(onValueChange).toHaveBeenCalledWith([], expect.anything());
   });
 
   it("places the chevrons after the label by default and before it with chevronLeft", () => {
