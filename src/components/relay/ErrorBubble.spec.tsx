@@ -10,6 +10,12 @@ import {
 } from "@/lib/relay/errors";
 import { ErrorBubble } from "./ErrorBubble";
 
+// The global mock echoes bare keys; surface the interpolated values so they can be asserted.
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key,
+}));
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   cleanup();
@@ -38,6 +44,17 @@ describe("ErrorBubble", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveAttribute("data-testid", "relay-banner");
     expect(alert).toHaveTextContent(RELAY_ERROR_META[code].messageKey);
+  });
+
+  it("turn_timed_out shows the elapsed time and offers Continue", () => {
+    const { onContinue } = setup(
+      { code: "turn_timed_out", elapsedSeconds: 180 },
+      true,
+      true,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("3m 0s");
+    fireEvent.click(screen.getByTestId("relay-continue"));
+    expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
   it.each(["relay_unavailable", "tool_failed"] as const)(

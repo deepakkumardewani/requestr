@@ -49,6 +49,7 @@
     "test:watch": "vitest",
     "test:e2e": "NODE_OPTIONS=--max-old-space-size=3072 playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:relay-eval": "RELAY_EVAL=1 NODE_OPTIONS=--max-old-space-size=3072 playwright test e2e/relay-eval --reporter=line",
     "test:qa": "NODE_OPTIONS=--max-old-space-size=3072 playwright test --grep @qa --reporter=line",
     "qa:seed:build": "bun scripts/build-qa-seed-js.ts && biome check --write e2e/fixtures/qa-seed.init.js"
   },

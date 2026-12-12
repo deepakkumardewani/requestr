@@ -34,7 +34,12 @@ import {
   isSameOrigin,
   requestMaxSteps,
 } from "@/lib/relay/server/guard";
-import { getRelayModel, relayPresetConfig } from "@/lib/relay/server/model";
+import {
+  getRelayModel,
+  relayPresetConfig,
+  stripStaleReasoning,
+  thinkingForRequest,
+} from "@/lib/relay/server/model";
 import { buildSystemPrompt } from "@/lib/relay/server/systemPrompt";
 import { RELAY_MAX_BODY_BYTES } from "@/lib/relay/tokenBudget";
 import {
@@ -273,19 +278,21 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const maxSteps = requestMaxSteps(req);
-    const preset = relayPresetConfig(req.headers.get(RELAY_PRESET_HEADER));
+    const presetName = req.headers.get(RELAY_PRESET_HEADER);
+    const preset = relayPresetConfig(presetName);
+    const history = stripStaleReasoning(messages);
     const result = streamText({
       model: getRelayModel(preset.modelId),
       system: buildSystemPrompt(context, maxSteps),
       tools: toolsForTurn(messages),
       messages: await convertToModelMessages(
-        messages as unknown as UIMessage[],
+        history as unknown as UIMessage[],
         { ignoreIncompleteToolCalls: true },
       ),
       // The client owns the per-turn step budget; this only bounds one request.
       // The setting is clamped, never trusted as sent.
       stopWhen: stepCountIs(maxSteps),
-      providerOptions: preset.providerOptions,
+      providerOptions: thinkingForRequest(history, presetName),
       maxOutputTokens: RELAY_MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
     });

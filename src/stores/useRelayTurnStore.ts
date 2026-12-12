@@ -52,6 +52,12 @@ const LEGAL_TRANSITIONS: Readonly<Record<TurnPhase, readonly TurnPhase[]>> = {
   errored: ["streaming", "idle", "stopped"],
 };
 
+/** Phases where the model or a tool is working; waiting on the user is not. */
+export const WORKING_PHASES: ReadonlySet<TurnPhase> = new Set([
+  "streaming",
+  "running-tools",
+]);
+
 export function isLegalTransition(from: TurnPhase, to: TurnPhase): boolean {
   return LEGAL_TRANSITIONS[from].includes(to);
 }
@@ -73,6 +79,12 @@ type TurnState = {
   keepUndoRequest: KeepUndoRequest | null;
   /** The preset the turn in flight started with; every step of the turn sends it, so a mid-turn change waits for the next turn. */
   pinnedPreset: RelayPreset;
+  /** When the turn in flight began; the wall-clock limit counts from here. */
+  turnStartedAt: number | null;
+  /** When the turn began waiting on the user; that wait does not count against the limit. */
+  waitingSince: number | null;
+  /** Elapsed time when the turn was stopped for exceeding the limit; null otherwise. */
+  timedOutAfterMs: number | null;
 };
 
 type TurnActions = {
@@ -83,13 +95,36 @@ type TurnActions = {
   requestKeepUndo: (request: KeepUndoRequest) => void;
   clearKeepUndo: () => void;
   pinPreset: (preset: RelayPreset) => void;
+  startClock: (now?: number) => void;
+  /** Records that the turn hit the wall-clock limit after `elapsedMs`. */
+  expireTurn: (elapsedMs: number) => void;
 };
+
+/** Pushes the turn start forward by the time spent waiting on the user. */
+function shiftClockForWait(
+  state: Pick<TurnState, "turnStartedAt" | "waitingSince">,
+  from: TurnPhase,
+  to: TurnPhase,
+): Pick<TurnState, "turnStartedAt" | "waitingSince"> {
+  const { turnStartedAt, waitingSince } = state;
+  const now = Date.now();
+  if (to === "awaiting-user") return { turnStartedAt, waitingSince: now };
+  if (from !== "awaiting-user" || waitingSince === null) {
+    return { turnStartedAt, waitingSince };
+  }
+  const shifted =
+    turnStartedAt === null ? null : turnStartedAt + (now - waitingSince);
+  return { turnStartedAt: shifted, waitingSince: null };
+}
 
 export const useRelayTurnStore = create<TurnState & TurnActions>(
   (set, get) => ({
     phase: "idle",
     keepUndoRequest: null,
     pinnedPreset: RELAY_DEFAULT_PRESET,
+    turnStartedAt: null,
+    waitingSince: null,
+    timedOutAfterMs: null,
 
     transition(to, reason) {
       const from = get().phase;
@@ -102,12 +137,18 @@ export const useRelayTurnStore = create<TurnState & TurnActions>(
         });
         return false;
       }
-      set({ phase: to });
+      set((state) => ({ phase: to, ...shiftClockForWait(state, from, to) }));
       return true;
     },
 
     reset() {
-      set({ phase: "idle", keepUndoRequest: null });
+      set({
+        phase: "idle",
+        keepUndoRequest: null,
+        turnStartedAt: null,
+        waitingSince: null,
+        timedOutAfterMs: null,
+      });
     },
 
     requestKeepUndo(request) {
@@ -120,6 +161,14 @@ export const useRelayTurnStore = create<TurnState & TurnActions>(
 
     pinPreset(preset) {
       set({ pinnedPreset: preset });
+    },
+
+    startClock(now = Date.now()) {
+      set({ turnStartedAt: now, waitingSince: null, timedOutAfterMs: null });
+    },
+
+    expireTurn(elapsedMs) {
+      set({ timedOutAfterMs: elapsedMs });
     },
   }),
 );

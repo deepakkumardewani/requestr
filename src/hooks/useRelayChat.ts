@@ -8,9 +8,11 @@ import { buildAttachmentMetadata } from "@/lib/relay/attachments";
 import { changeIdsOfMessage } from "@/lib/relay/changeGroups";
 import { type ChangeOrigin, getRelayChangeLog } from "@/lib/relay/changeLog";
 import {
+  MS_PER_SECOND,
   RELAY_CHAT_API,
   RELAY_MAX_STEPS_HEADER,
   RELAY_PRESET_HEADER,
+  RELAY_TURN_MAX_MS,
   RELAY_USER_HEADER,
 } from "@/lib/relay/constants";
 import { buildChatPayload } from "@/lib/relay/contextBuilder";
@@ -19,6 +21,7 @@ import {
   type RelayDisplayError,
   STEP_CAP_CONTINUE_PROMPT,
   STEP_CAP_ERROR_CODE,
+  TURN_TIMED_OUT_ERROR_CODE,
 } from "@/lib/relay/errors";
 import { prepareOutgoingMessages } from "@/lib/relay/outgoingMessages";
 import { buildRedactContext } from "@/lib/relay/redact";
@@ -36,7 +39,7 @@ import {
 import { finishTurn, syncSteps, withTurnTiming } from "@/lib/relay/timing";
 import { disableRelaySpec } from "@/lib/relay/tools/settingsWrite";
 import { type OutgoingDraft, useRelayStore } from "@/stores/useRelayStore";
-import { useRelayTurnStore } from "@/stores/useRelayTurnStore";
+import { useRelayTurnStore, WORKING_PHASES } from "@/stores/useRelayTurnStore";
 import {
   beginLiveTurn,
   declinePendingTools,
@@ -408,6 +411,7 @@ export function useRelayChat(): RelayChat {
     setRestoredInterrupted(false);
     useRelayTurnStore.getState().transition("streaming", "a turn began");
     useRelayTurnStore.getState().pinPreset(useRelayStore.getState().preset);
+    useRelayTurnStore.getState().startClock();
     beginLiveTurn();
   }, []);
 
@@ -594,6 +598,25 @@ export function useRelayChat(): RelayChat {
     if (settled !== messagesRef.current) setMessages(settled);
   }, [queue, runningRef, stop, setMessages]);
 
+  // `maxDuration` bounds one step only; a turn that outlives the limit is stopped here.
+  const turnStartedAt = useRelayTurnStore((state) => state.turnStartedAt);
+  const turnActive = useRelayTurnStore((state) =>
+    WORKING_PHASES.has(state.phase),
+  );
+  useEffect(() => {
+    if (!turnActive || turnStartedAt === null) return;
+    const remaining = Math.max(
+      0,
+      turnStartedAt + RELAY_TURN_MAX_MS - Date.now(),
+    );
+    const timer = setTimeout(() => {
+      useRelayTurnStore.getState().expireTurn(Date.now() - turnStartedAt);
+      stopTurn();
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [turnActive, turnStartedAt, stopTurn]);
+  const timedOutAfterMs = useRelayTurnStore((state) => state.timedOutAfterMs);
+
   const regenerateTurn = useCallback(() => {
     void (async () => {
       const all = messagesRef.current;
@@ -634,6 +657,12 @@ export function useRelayChat(): RelayChat {
     offlineError ??
     (sdkError ? mapClientError(sdkError, online) : null) ??
     (phase === "capped" ? { code: STEP_CAP_ERROR_CODE } : null) ??
+    (timedOutAfterMs !== null
+      ? {
+          code: TURN_TIMED_OUT_ERROR_CODE,
+          elapsedSeconds: timedOutAfterMs / MS_PER_SECOND,
+        }
+      : null) ??
     endedTurnNotice({ phase, messages, restoredInterrupted });
 
   return {

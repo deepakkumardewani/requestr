@@ -18,6 +18,7 @@ const DEFAULT_E2E_PROD_DIST_DIR = ".next-e2e";
 /** Local default; raise per run with `E2E_WORKERS=<n>` or `--workers=<n>`. */
 const DEFAULT_LOCAL_WORKERS = 1;
 const CI_WORKERS = 1;
+const RELAY_EVAL_WORKERS = 1;
 
 function resolveLocalWorkers(): number {
   const raw = process.env.E2E_WORKERS;
@@ -30,6 +31,7 @@ function resolveLocalWorkers(): number {
 }
 
 /** `dev` (default) reuses the app on :3000; `prod` builds and serves a separate copy. */
+const isRelayEval = process.env.RELAY_EVAL === "1";
 const isProdServer = process.env.E2E_SERVER === "prod";
 const prodPort = process.env.E2E_PROD_PORT ?? DEFAULT_E2E_PROD_PORT;
 const prodUrl = `http://127.0.0.1:${prodPort}`;
@@ -90,7 +92,11 @@ const prodServers = [
 export default defineConfig({
   testDir: "./e2e",
   /* Copy-me skeletons (e.g. e2e/qa/_template.spec.ts) aren't real specs. */
-  testIgnore: "**/_*.spec.ts",
+  testIgnore: [
+    "**/_*.spec.ts",
+    // The live eval calls the real model: only `bun run test:relay-eval` runs it.
+    ...(isRelayEval ? [] : ["**/relay-eval/**"]),
+  ],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -102,7 +108,13 @@ export default defineConfig({
    * resource-contended with more, and concurrent agent runs on one machine
    * have exhausted memory. Full local runs passed 157/157 at workers=2, so
    * `E2E_WORKERS=2` is a safe opt-in when the machine is otherwise idle. */
-  workers: process.env.CI ? CI_WORKERS : resolveLocalWorkers(),
+  /* The live eval shares one rate-limit bucket (no client IP locally), so
+   * it runs serially and the spec paces turns to the limiter's rate. */
+  workers: isRelayEval
+    ? RELAY_EVAL_WORKERS
+    : process.env.CI
+      ? CI_WORKERS
+      : resolveLocalWorkers(),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

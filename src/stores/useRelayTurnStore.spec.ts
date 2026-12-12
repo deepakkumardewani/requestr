@@ -128,3 +128,45 @@ describe("useRelayTurnStore", () => {
     });
   });
 });
+
+describe("turn wall-clock", () => {
+  beforeEach(() => {
+    useRelayTurnStore.getState().reset();
+  });
+
+  it("starts a fresh clock and clears an earlier timeout", () => {
+    const store = useRelayTurnStore.getState();
+    store.expireTurn(200_000);
+    store.startClock(1_000);
+    expect(useRelayTurnStore.getState()).toMatchObject({
+      turnStartedAt: 1_000,
+      timedOutAfterMs: null,
+    });
+  });
+
+  it("records the elapsed time of a turn stopped for exceeding the limit", () => {
+    useRelayTurnStore.getState().expireTurn(180_500);
+    expect(useRelayTurnStore.getState().timedOutAfterMs).toBe(180_500);
+  });
+
+  it("does not count time spent waiting on the user", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    const store = useRelayTurnStore.getState();
+    store.startClock();
+    store.transition("streaming");
+    vi.setSystemTime(20_000);
+    store.transition("awaiting-user");
+    vi.setSystemTime(80_000);
+    store.transition("running-tools");
+    expect(useRelayTurnStore.getState().turnStartedAt).toBe(70_000);
+    vi.useRealTimers();
+  });
+
+  it("reset clears the clock", () => {
+    useRelayTurnStore.getState().startClock(5);
+    useRelayTurnStore.getState().reset();
+    expect(useRelayTurnStore.getState().turnStartedAt).toBeNull();
+  });
+});
+

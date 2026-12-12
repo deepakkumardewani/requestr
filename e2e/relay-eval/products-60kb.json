@@ -1,0 +1,3107 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Product 1",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Borealis",
+      "price": 42.5,
+      "rating": 1.7,
+      "stock": 13,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 1",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 1",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 1",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Product 2",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Cinder",
+      "price": 79.5,
+      "rating": 2.4,
+      "stock": 26,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 2",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 2",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 2",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Product 3",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Delta",
+      "price": 116.5,
+      "rating": 3.1,
+      "stock": 39,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 3",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 3",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 3",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Product 4",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Ember",
+      "price": 153.5,
+      "rating": 3.8,
+      "stock": 52,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 4",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 4",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 4",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Product 5",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Flux",
+      "price": 190.5,
+      "rating": 4.5,
+      "stock": 65,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 5",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 5",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 5",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Product 6",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Gale",
+      "price": 227.5,
+      "rating": 1.2,
+      "stock": 78,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 6",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 6",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 6",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Product 7",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Halo",
+      "price": 264.5,
+      "rating": 1.9,
+      "stock": 1,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 7",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 7",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 7",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Product 8",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Acme",
+      "price": 11.5,
+      "rating": 2.6,
+      "stock": 14,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 8",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 8",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 8",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Product 9",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Borealis",
+      "price": 48.5,
+      "rating": 3.3,
+      "stock": 27,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 9",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 9",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 9",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Product 10",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Cinder",
+      "price": 85.5,
+      "rating": 4,
+      "stock": 40,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 10",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 10",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 10",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Product 11",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Delta",
+      "price": 122.5,
+      "rating": 4.7,
+      "stock": 53,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 11",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 11",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 11",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Product 12",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Ember",
+      "price": 159.5,
+      "rating": 1.4,
+      "stock": 66,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 12",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 12",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 12",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Product 13",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Flux",
+      "price": 196.5,
+      "rating": 2.1,
+      "stock": 79,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 13",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 13",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 13",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Product 14",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Gale",
+      "price": 233.5,
+      "rating": 2.8,
+      "stock": 2,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 14",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 14",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 14",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Product 15",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Halo",
+      "price": 270.5,
+      "rating": 3.5,
+      "stock": 15,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 15",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 15",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 15",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Product 16",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Acme",
+      "price": 17.5,
+      "rating": 4.2,
+      "stock": 28,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 16",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 16",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 16",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Product 17",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Borealis",
+      "price": 54.5,
+      "rating": 4.9,
+      "stock": 41,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 17",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 17",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 17",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Product 18",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Cinder",
+      "price": 91.5,
+      "rating": 1.6,
+      "stock": 54,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 18",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 18",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 18",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Product 19",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Delta",
+      "price": 128.5,
+      "rating": 2.3,
+      "stock": 67,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 19",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 19",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 19",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Product 20",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Ember",
+      "price": 165.5,
+      "rating": 3,
+      "stock": 80,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 20",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 20",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 20",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Product 21",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Flux",
+      "price": 202.5,
+      "rating": 3.7,
+      "stock": 3,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 21",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 21",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 21",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Product 22",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Gale",
+      "price": 239.5,
+      "rating": 4.4,
+      "stock": 16,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 22",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 22",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 22",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Product 23",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Halo",
+      "price": 276.5,
+      "rating": 1.1,
+      "stock": 29,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 23",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 23",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 23",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Product 24",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Acme",
+      "price": 23.5,
+      "rating": 1.8,
+      "stock": 42,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 24",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 24",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 24",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Product 25",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Borealis",
+      "price": 60.5,
+      "rating": 2.5,
+      "stock": 55,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 25",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 25",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 25",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Product 26",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Cinder",
+      "price": 97.5,
+      "rating": 3.2,
+      "stock": 68,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 26",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 26",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 26",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Product 27",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Delta",
+      "price": 134.5,
+      "rating": 3.9,
+      "stock": 81,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 27",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 27",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 27",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Product 28",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Ember",
+      "price": 171.5,
+      "rating": 4.6,
+      "stock": 4,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 28",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 28",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 28",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Product 29",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Flux",
+      "price": 208.5,
+      "rating": 1.3,
+      "stock": 17,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 29",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 29",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 29",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Product 30",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Gale",
+      "price": 245.5,
+      "rating": 2,
+      "stock": 30,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 30",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 30",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 30",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Product 31",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Halo",
+      "price": 282.5,
+      "rating": 2.7,
+      "stock": 43,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 31",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 31",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 31",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Product 32",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Acme",
+      "price": 29.5,
+      "rating": 3.4,
+      "stock": 56,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 32",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 32",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 32",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Product 33",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Borealis",
+      "price": 66.5,
+      "rating": 4.1,
+      "stock": 69,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 33",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 33",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 33",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Product 34",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Cinder",
+      "price": 103.5,
+      "rating": 4.8,
+      "stock": 82,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 34",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 34",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 34",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Product 35",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Delta",
+      "price": 140.5,
+      "rating": 1.5,
+      "stock": 5,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 35",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 35",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 35",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Product 36",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Ember",
+      "price": 177.5,
+      "rating": 2.2,
+      "stock": 18,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 36",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 36",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 36",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Product 37",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Flux",
+      "price": 214.5,
+      "rating": 2.9,
+      "stock": 31,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 37",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 37",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 37",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Product 38",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Gale",
+      "price": 251.5,
+      "rating": 3.6,
+      "stock": 44,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 38",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 38",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 38",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Product 39",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Halo",
+      "price": 288.5,
+      "rating": 4.3,
+      "stock": 57,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 39",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 39",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 39",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Product 40",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Acme",
+      "price": 35.5,
+      "rating": 1,
+      "stock": 70,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 40",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 40",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 40",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Product 41",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Borealis",
+      "price": 72.5,
+      "rating": 1.7,
+      "stock": 83,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 41",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 41",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 41",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Product 42",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Cinder",
+      "price": 109.5,
+      "rating": 2.4,
+      "stock": 6,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 42",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 42",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 42",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "title": "Product 43",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Delta",
+      "price": 146.5,
+      "rating": 3.1,
+      "stock": 19,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 43",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 43",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 43",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Product 44",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Ember",
+      "price": 183.5,
+      "rating": 3.8,
+      "stock": 32,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 44",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 44",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 44",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "title": "Product 45",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Flux",
+      "price": 220.5,
+      "rating": 4.5,
+      "stock": 45,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 45",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 45",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 45",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "title": "Product 46",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Gale",
+      "price": 257.5,
+      "rating": 1.2,
+      "stock": 58,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 46",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 46",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 46",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "title": "Product 47",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Halo",
+      "price": 294.5,
+      "rating": 1.9,
+      "stock": 71,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 47",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 47",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 47",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Product 48",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Acme",
+      "price": 41.5,
+      "rating": 2.6,
+      "stock": 84,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 48",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 48",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 48",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Product 49",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Borealis",
+      "price": 78.5,
+      "rating": 3.3,
+      "stock": 7,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 49",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 49",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 49",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "title": "Product 50",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Cinder",
+      "price": 115.5,
+      "rating": 4,
+      "stock": 20,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 50",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 50",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 50",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Product 51",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Delta",
+      "price": 152.5,
+      "rating": 4.7,
+      "stock": 33,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 51",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 51",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 51",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "title": "Product 52",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Ember",
+      "price": 189.5,
+      "rating": 1.4,
+      "stock": 46,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 52",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 52",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 52",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Product 53",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Flux",
+      "price": 226.5,
+      "rating": 2.1,
+      "stock": 59,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 53",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 53",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 53",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Product 54",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Gale",
+      "price": 263.5,
+      "rating": 2.8,
+      "stock": 72,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 54",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 54",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 54",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Product 55",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Halo",
+      "price": 10.5,
+      "rating": 3.5,
+      "stock": 85,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 55",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 55",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 55",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "title": "Product 56",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Acme",
+      "price": 47.5,
+      "rating": 4.2,
+      "stock": 8,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 56",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 56",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 56",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "title": "Product 57",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Borealis",
+      "price": 84.5,
+      "rating": 4.9,
+      "stock": 21,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 57",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 57",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 57",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "title": "Product 58",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Cinder",
+      "price": 121.5,
+      "rating": 1.6,
+      "stock": 34,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 58",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 58",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 58",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "Product 59",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Delta",
+      "price": 158.5,
+      "rating": 2.3,
+      "stock": 47,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 59",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 59",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 59",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "title": "Product 60",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Ember",
+      "price": 195.5,
+      "rating": 3,
+      "stock": 60,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 60",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 60",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 60",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "title": "Product 61",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Flux",
+      "price": 232.5,
+      "rating": 3.7,
+      "stock": 73,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 61",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 61",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 61",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "title": "Product 62",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Gale",
+      "price": 269.5,
+      "rating": 4.4,
+      "stock": 86,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 62",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 62",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 62",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "title": "Product 63",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Halo",
+      "price": 16.5,
+      "rating": 1.1,
+      "stock": 9,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 63",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 63",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 63",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "title": "Product 64",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Acme",
+      "price": 53.5,
+      "rating": 1.8,
+      "stock": 22,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 64",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 64",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 64",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "title": "Product 65",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Borealis",
+      "price": 90.5,
+      "rating": 2.5,
+      "stock": 35,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 65",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 65",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 65",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "title": "Product 66",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Cinder",
+      "price": 127.5,
+      "rating": 3.2,
+      "stock": 48,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 66",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 66",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 66",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "title": "Product 67",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Delta",
+      "price": 164.5,
+      "rating": 3.9,
+      "stock": 61,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 67",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 67",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 67",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "title": "Product 68",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Ember",
+      "price": 201.5,
+      "rating": 4.6,
+      "stock": 74,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 68",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 68",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 68",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "title": "Product 69",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Flux",
+      "price": 238.5,
+      "rating": 1.3,
+      "stock": 87,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 69",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 69",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 69",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "title": "Product 70",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Gale",
+      "price": 275.5,
+      "rating": 2,
+      "stock": 10,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 70",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 70",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 70",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "title": "Product 71",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Halo",
+      "price": 22.5,
+      "rating": 2.7,
+      "stock": 23,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 71",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 71",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 71",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "title": "Product 72",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Acme",
+      "price": 59.5,
+      "rating": 3.4,
+      "stock": 36,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 72",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 72",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 72",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "title": "Product 73",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Borealis",
+      "price": 96.5,
+      "rating": 4.1,
+      "stock": 49,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 73",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 73",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 73",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "title": "Product 74",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Cinder",
+      "price": 133.5,
+      "rating": 4.8,
+      "stock": 62,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 74",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 74",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 74",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "title": "Product 75",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Delta",
+      "price": 170.5,
+      "rating": 1.5,
+      "stock": 75,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 75",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 75",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 75",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "title": "Product 76",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Ember",
+      "price": 207.5,
+      "rating": 2.2,
+      "stock": 88,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 76",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 76",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 76",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "title": "Product 77",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Flux",
+      "price": 244.5,
+      "rating": 2.9,
+      "stock": 11,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 77",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 77",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 77",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "title": "Product 78",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Gale",
+      "price": 281.5,
+      "rating": 3.6,
+      "stock": 24,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 78",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 78",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 78",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "title": "Product 79",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Halo",
+      "price": 28.5,
+      "rating": 4.3,
+      "stock": 37,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 79",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 79",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 79",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "title": "Product 80",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Acme",
+      "price": 65.5,
+      "rating": 1,
+      "stock": 50,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 80",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 80",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 80",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "title": "Product 81",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Borealis",
+      "price": 102.5,
+      "rating": 1.7,
+      "stock": 63,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 81",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 81",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 81",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "title": "Product 82",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Cinder",
+      "price": 139.5,
+      "rating": 2.4,
+      "stock": 76,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 82",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 82",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 82",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "title": "Product 83",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Delta",
+      "price": 176.5,
+      "rating": 3.1,
+      "stock": 89,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 83",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 83",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 83",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "title": "Product 84",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Ember",
+      "price": 213.5,
+      "rating": 3.8,
+      "stock": 12,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 84",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 84",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 84",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "title": "Product 85",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Flux",
+      "price": 250.5,
+      "rating": 4.5,
+      "stock": 25,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 85",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 85",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 85",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "title": "Product 86",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Gale",
+      "price": 287.5,
+      "rating": 1.2,
+      "stock": 38,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 86",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 86",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 86",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "title": "Product 87",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Halo",
+      "price": 34.5,
+      "rating": 1.9,
+      "stock": 51,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 87",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 87",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 87",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "title": "Product 88",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Acme",
+      "price": 71.5,
+      "rating": 2.6,
+      "stock": 64,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 88",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 88",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 88",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "title": "Product 89",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Borealis",
+      "price": 108.5,
+      "rating": 3.3,
+      "stock": 77,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 89",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 89",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 89",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "title": "Product 90",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Cinder",
+      "price": 145.5,
+      "rating": 4,
+      "stock": 0,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 90",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 90",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 90",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "title": "Product 91",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Delta",
+      "price": 182.5,
+      "rating": 4.7,
+      "stock": 13,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 91",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 91",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 91",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "title": "Product 92",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Ember",
+      "price": 219.5,
+      "rating": 1.4,
+      "stock": 26,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 92",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 92",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 92",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "title": "Product 93",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Flux",
+      "price": 256.5,
+      "rating": 2.1,
+      "stock": 39,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 93",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 93",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 93",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "title": "Product 94",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Gale",
+      "price": 293.5,
+      "rating": 2.8,
+      "stock": 52,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 94",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 94",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 94",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "title": "Product 95",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Halo",
+      "price": 40.5,
+      "rating": 3.5,
+      "stock": 65,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 95",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 95",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 95",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "title": "Product 96",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "groceries",
+      "brand": "Acme",
+      "price": 77.5,
+      "rating": 4.2,
+      "stock": 78,
+      "tags": ["fixture", "groceries"],
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Review 1 of product 96",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 2 of product 96",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 3 of product 96",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "title": "Product 97",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "furniture",
+      "brand": "Borealis",
+      "price": 114.5,
+      "rating": 4.9,
+      "stock": 1,
+      "tags": ["fixture", "furniture"],
+      "reviews": [
+        {
+          "rating": 4,
+          "comment": "Review 1 of product 97",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 5,
+          "comment": "Review 2 of product 97",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 3 of product 97",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "title": "Product 98",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "laptops",
+      "brand": "Cinder",
+      "price": 151.5,
+      "rating": 1.6,
+      "stock": 14,
+      "tags": ["fixture", "laptops"],
+      "reviews": [
+        {
+          "rating": 5,
+          "comment": "Review 1 of product 98",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 1,
+          "comment": "Review 2 of product 98",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 3 of product 98",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "title": "Product 99",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "fragrances",
+      "brand": "Delta",
+      "price": 188.5,
+      "rating": 2.3,
+      "stock": 27,
+      "tags": ["fixture", "fragrances"],
+      "reviews": [
+        {
+          "rating": 1,
+          "comment": "Review 1 of product 99",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 2,
+          "comment": "Review 2 of product 99",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 3 of product 99",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "title": "Product 100",
+      "description": "Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval. Deterministic fixture product used by the Relay live eval.",
+      "category": "beauty",
+      "brand": "Ember",
+      "price": 225.5,
+      "rating": 3,
+      "stock": 40,
+      "tags": ["fixture", "beauty"],
+      "reviews": [
+        {
+          "rating": 2,
+          "comment": "Review 1 of product 100",
+          "reviewerName": "Reviewer 1",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 3,
+          "comment": "Review 2 of product 100",
+          "reviewerName": "Reviewer 2",
+          "date": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "rating": 4,
+          "comment": "Review 3 of product 100",
+          "reviewerName": "Reviewer 3",
+          "date": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "total": 100,
+  "skip": 0,
+  "limit": 100
+}

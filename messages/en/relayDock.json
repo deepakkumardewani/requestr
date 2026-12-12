@@ -30,6 +30,7 @@
     "stepCap": "Relay reached its step limit for this reply. Continue to let it keep going.",
     "cutOff": "Relay's answer was cut off because it hit the length limit. Continue to let it finish.",
     "turnInterrupted": "This reply was interrupted before it finished. Continue to let Relay pick it back up.",
+    "turnTimedOut": "Relay stopped this reply after {duration} because it ran too long. Continue to let it keep going.",
     "folderIdRefused": "That ID is a folder, not a collection. Relay will use the folder tools instead.",
     "loadToolsFirst": "Relay needs to load that tool group first and will retry.",
     "catalogAlreadyImported": "That API is already imported.",

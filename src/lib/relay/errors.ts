@@ -27,12 +27,16 @@ export const CUT_OFF_ERROR_CODE = "cut_off";
 /** A restored thread whose turn was cut short by a closed page. */
 export const TURN_INTERRUPTED_ERROR_CODE = "turn_interrupted";
 
+/** A turn stopped client-side for outliving the wall-clock limit. */
+export const TURN_TIMED_OUT_ERROR_CODE = "turn_timed_out";
+
 /** Every code the error bubble can show: wire codes plus client-only ones. */
 export type RelayDisplayErrorCode =
   | RelayErrorCode
   | typeof STEP_CAP_ERROR_CODE
   | typeof CUT_OFF_ERROR_CODE
-  | typeof TURN_INTERRUPTED_ERROR_CODE;
+  | typeof TURN_INTERRUPTED_ERROR_CODE
+  | typeof TURN_TIMED_OUT_ERROR_CODE;
 
 /** What the error bubble offers the user to recover. */
 export type RelayRecoveryAction =
@@ -69,6 +73,10 @@ export const RELAY_ERROR_META: Record<RelayDisplayErrorCode, RelayErrorMeta> = {
     messageKey: "errors.turnInterrupted",
     action: "continue",
   },
+  [TURN_TIMED_OUT_ERROR_CODE]: {
+    messageKey: "errors.turnTimedOut",
+    action: "continue",
+  },
 };
 
 /** The user message Continue sends to let the model pick the work back up (HH-L23). */
@@ -82,6 +90,8 @@ export type MappedRelayError = {
 /** An error as the chat surface shows it; may carry a client-only code. */
 export type RelayDisplayError = Omit<MappedRelayError, "code"> & {
   code: RelayDisplayErrorCode;
+  /** How long the turn ran before the wall-clock limit stopped it. */
+  elapsedSeconds?: number;
 };
 
 export class RelayError extends Error {

@@ -210,6 +210,31 @@ describe("POST /api/relay/chat streaming", () => {
     }
   });
 
+  it("turns thinking off on a follow-up request after an ok tool result", async () => {
+    const model = textModel();
+    holder.model = model;
+    const followUp = {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        { type: "reasoning", text: "plan", state: "done" },
+        {
+          type: "tool-get_request",
+          toolCallId: "c1",
+          state: "output-available",
+          input: {},
+          output: { ok: true },
+        },
+      ],
+    };
+    await (
+      await POST(chatRequest({ messages: [userMessage(), followUp] }))
+    ).text();
+    expect(model.doStreamCalls[0].providerOptions).toEqual({
+      deepseek: { thinking: { type: "disabled" } },
+    });
+  });
+
   it("emits no vendor token, model id or provider metadata in any chunk or header", async () => {
     holder.model = textModel({ withMetadata: true });
     const res = await POST(chatRequest({ messages: [userMessage()] }));

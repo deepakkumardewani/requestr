@@ -21,15 +21,62 @@ const seedData = loadSeedData();
  * changed — which is what we want for a walkthrough that mutates data as it
  * goes. If a brand-new tab/context is used, seeding runs again from scratch.
  */
-export async function seedQaData(page: Page) {
+export type QaSeedExtra = {
+  collections?: unknown[];
+  requests?: unknown[];
+  history?: unknown[];
+};
+
+/** Requests in the generated large workspace (Relay live eval). */
+export const LARGE_WORKSPACE_REQUESTS = 1000;
+/** Every Nth generated request carries no auth, so the eval can count them. */
+export const LARGE_WORKSPACE_NO_AUTH_EVERY = 5;
+export const LARGE_WORKSPACE_COLLECTION = "Large Workspace";
+
+/** A generated 1000-request collection, a fifth of it without auth. */
+export function largeWorkspaceSeed(): Required<
+  Pick<QaSeedExtra, "collections" | "requests">
+> {
+  const collectionId = "eval-large-collection";
+  const requests = Array.from({ length: LARGE_WORKSPACE_REQUESTS }, (_, i) => ({
+    id: `eval-large-${i}`,
+    collectionId,
+    folderId: null,
+    name: `Large request ${String(i).padStart(4, "0")}`,
+    method: "GET",
+    url: `https://example.test/items/${i}`,
+    params: [],
+    headers: [],
+    auth:
+      i % LARGE_WORKSPACE_NO_AUTH_EVERY === 0
+        ? { type: "none" }
+        : { type: "bearer", token: "{{TOKEN}}" },
+    body: { type: "none", content: "" },
+    preScript: "",
+    postScript: "",
+  }));
+  const collections = [
+    {
+      id: collectionId,
+      name: LARGE_WORKSPACE_COLLECTION,
+      description: "Generated for the Relay live eval",
+      createdAt: 1700000000000,
+      updatedAt: 1700000000000,
+    },
+  ];
+  return { collections, requests };
+}
+
+export async function seedQaData(page: Page, extra: QaSeedExtra = {}) {
   await page.addInitScript(
     (args: {
+      extra: QaSeedExtra;
       data: typeof seedData;
       dbName: string;
       version: number;
       stores: typeof IDB_STORES;
     }) => {
-      const { data, dbName, version, stores } = args;
+      const { data, dbName, version, stores, extra } = args;
       const FLAG = "e2e-qa-seeded";
       if (sessionStorage.getItem(FLAG)) return;
       sessionStorage.setItem(FLAG, "1");
@@ -67,10 +114,16 @@ export async function seedQaData(page: Page) {
         };
 
         putAll("environments", data.environments);
-        putAll("collections", data.collections);
-        putAll("requests", data.requests);
+        putAll("collections", [
+          ...data.collections,
+          ...(extra.collections ?? []),
+        ]);
+        putAll("requests", [...data.requests, ...(extra.requests ?? [])]);
         putAll("folders", (data.folders as unknown[] | undefined) ?? []);
-        putAll("history", (data.history as unknown[] | undefined) ?? []);
+        putAll("history", [
+          ...((data.history as unknown[] | undefined) ?? []),
+          ...(extra.history ?? []),
+        ]);
         putAll("chains", data.chains);
         putAll("chainRuns", data.chainRuns ?? []);
         putAll(
@@ -93,6 +146,7 @@ export async function seedQaData(page: Page) {
       };
     },
     {
+      extra,
       data: seedData,
       dbName: IDB_DB_NAME,
       version: IDB_VERSION,

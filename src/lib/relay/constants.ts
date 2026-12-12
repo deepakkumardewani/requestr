@@ -82,6 +82,14 @@ export const RELAY_MAX_MAX_STEPS = 100;
 /** Carries the client's step setting so the guard can size the budgets before the body is read. */
 export const RELAY_MAX_STEPS_HEADER = "x-relay-max-steps";
 
+/**
+ * Wall-clock limit for one user turn, enforced on the client: `maxDuration`
+ * only bounds a single server step, and every step is its own request.
+ */
+export const RELAY_TURN_MAX_MS = 180_000;
+
+export const MS_PER_SECOND = 1000;
+
 /** Opaque answer-quality presets; the server alone maps them to a model and options. */
 export const RELAY_PRESETS = ["fast", "balanced", "deep"] as const;
 export type RelayPreset = (typeof RELAY_PRESETS)[number];

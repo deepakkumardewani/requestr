@@ -6,6 +6,7 @@ import * as threadDb from "@/lib/relay/threadDb";
 import { getRelayChangeLog } from "@/lib/relay/changeLog";
 import {
   RELAY_DEFAULT_MAX_STEPS,
+  RELAY_TURN_MAX_MS,
   RELAY_USER_HEADER,
   RELAY_WORKSPACE_ID,
 } from "@/lib/relay/constants";
@@ -182,6 +183,30 @@ describe("useRelayChat", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/relay/chat");
     expect(new Headers(init.headers).get(RELAY_USER_HEADER)).toBeTruthy();
+  });
+
+  it("stops a stalled turn at the wall-clock limit and reports how long it ran", async () => {
+    const held = controlledStream();
+    held.push({ type: "start" });
+    held.push({ type: "start-step" });
+    fetchMock.mockImplementationOnce(async (_url, init) => held.respondTo(init));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const { result } = renderHook(() => useRelayChat());
+      act(() => result.current.send("slow one"));
+      await act(() => vi.advanceTimersByTimeAsync(RELAY_TURN_MAX_MS - 1));
+      expect(result.current.error).toBeNull();
+
+      await act(() => vi.advanceTimersByTimeAsync(1));
+
+      expect(result.current.error).toEqual({
+        code: "turn_timed_out",
+        elapsedSeconds: RELAY_TURN_MAX_MS / 1000,
+      });
+      expect(useRelayTurnStore.getState().phase).toBe("stopped");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ignores blank input", () => {

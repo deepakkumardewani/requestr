@@ -14,6 +14,9 @@ import {
   getRelayModel,
   isRelayConfigured,
   relayPresetConfig,
+  stripStaleReasoning,
+  thinkingForRequest,
+  type PolicyMessage,
 } from "./model";
 
 beforeEach(() => {
@@ -104,5 +107,90 @@ describe("getRelayModel", () => {
     vi.stubEnv("RELAY_API_KEY", "secret");
     expect(getRelayModel("other-model")).toEqual({ modelId: "other-model" });
     expect(mocks.createDeepSeek).toHaveBeenCalledWith({ apiKey: "secret" });
+  });
+});
+
+const ENABLED_LOW = relayPresetConfig("balanced").providerOptions;
+const DISABLED = { deepseek: { thinking: { type: "disabled" } } };
+
+const user: PolicyMessage = { role: "user", parts: [{ type: "text", text: "hi" }] };
+const reasoning = { type: "reasoning", text: "thought", state: "done" };
+const call = (output: unknown, state = "output-available") => ({
+  type: "tool-get_request",
+  state,
+  output,
+});
+const assistant = (...parts: PolicyMessage["parts"]): PolicyMessage => ({
+  role: "assistant",
+  parts,
+});
+
+describe("thinkingForRequest", () => {
+  it("thinks on the planning step (user message last)", () => {
+    expect(thinkingForRequest([user], "balanced")).toEqual(ENABLED_LOW);
+    expect(thinkingForRequest([user], "deep")).toEqual(
+      relayPresetConfig("deep").providerOptions,
+    );
+  });
+
+  it("stops thinking on a follow-up after all-ok tool outputs", () => {
+    const history = [user, assistant(reasoning, call({ ok: true }))];
+    expect(thinkingForRequest(history, "balanced")).toEqual(DISABLED);
+  });
+
+  it("thinks again after an output-error when the turn kept its reasoning", () => {
+    const history = [
+      user,
+      assistant(reasoning, call(undefined, "output-error")),
+    ];
+    expect(thinkingForRequest(history, "balanced")).toEqual(ENABLED_LOW);
+  });
+
+  it("thinks again after an {ok:false} output", () => {
+    const history = [user, assistant(reasoning, call({ ok: false }))];
+    expect(thinkingForRequest(history, "balanced")).toEqual(ENABLED_LOW);
+  });
+
+  it("stays disabled on failure when an earlier tool step had no reasoning (API 400)", () => {
+    const history = [
+      user,
+      assistant(
+        reasoning,
+        call({ ok: true }),
+        { type: "step-start" },
+        call({ ok: true }),
+        { type: "step-start" },
+        call({ ok: false }),
+      ),
+    ];
+    expect(thinkingForRequest(history, "balanced")).toEqual(DISABLED);
+  });
+
+  it("never thinks on fast", () => {
+    expect(thinkingForRequest([user], "fast")).toEqual(DISABLED);
+    const failed = [user, assistant(reasoning, call({ ok: false }))];
+    expect(thinkingForRequest(failed, "fast")).toEqual(DISABLED);
+  });
+});
+
+describe("stripStaleReasoning", () => {
+  it("drops earlier turns' reasoning, keeps the current turn's", () => {
+    const history = [
+      user,
+      assistant(reasoning, { type: "text", text: "a" }),
+      user,
+      assistant(reasoning, call({ ok: true })),
+    ];
+    const stripped = stripStaleReasoning(history);
+    expect(stripped[1].parts.map((p) => p.type)).toEqual(["text"]);
+    expect(stripped[3].parts.map((p) => p.type)).toContain("reasoning");
+  });
+
+  it("drops a half-written reasoning part from an aborted stream", () => {
+    const history = [
+      user,
+      assistant({ type: "reasoning", text: "half", state: "streaming" }),
+    ];
+    expect(stripStaleReasoning(history)[1].parts).toEqual([]);
   });
 });

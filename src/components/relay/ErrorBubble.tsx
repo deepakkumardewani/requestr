@@ -4,6 +4,7 @@ import { CircleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { formatDuration } from "@/lib/relay/duration";
 import { RELAY_ERROR_META, type RelayDisplayError } from "@/lib/relay/errors";
 
 const COUNTDOWN_TICK_MS = 1000;
@@ -77,7 +78,11 @@ export function ErrorBubble({
           className="mt-0.5 size-4 shrink-0 text-destructive"
           aria-hidden
         />
-        <p>{t(meta.messageKey)}</p>
+        <p>
+          {t(meta.messageKey, {
+            duration: formatDuration(error.elapsedSeconds ?? 0),
+          })}
+        </p>
       </div>
       {meta.action === "retry_after_countdown" ? (
         <CountdownRetry

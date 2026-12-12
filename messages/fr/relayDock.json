@@ -30,6 +30,7 @@
     "stepCap": "Relay a atteint sa limite d'étapes pour cette réponse. Continuez pour qu'il poursuive.",
     "cutOff": "La réponse de Relay a été coupée car elle a atteint la limite de longueur. Continuez pour qu'il la termine.",
     "turnInterrupted": "Cette réponse a été interrompue avant la fin. Continuez pour que Relay la reprenne.",
+    "turnTimedOut": "Relay a arrêté cette réponse après {duration} car elle durait trop longtemps. Continuez pour qu’il poursuive.",
     "folderIdRefused": "Cet identifiant correspond à un dossier, pas à une collection. Relay utilisera les outils de dossier.",
     "loadToolsFirst": "Relay doit d'abord charger ce groupe d'outils et va réessayer.",
     "catalogAlreadyImported": "Cette API est déjà importée.",
