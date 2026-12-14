@@ -137,7 +137,7 @@ function ChainNodeInner({ data }: { data: ChainNodeData }) {
               {method}
             </span>
             {unresolvedCount > 0 && (
-              <span className="inline-flex h-5 items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-amber-900 text-amber-200 whitespace-nowrap">
+              <span className="inline-flex h-5 items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-warning-subtle text-warning-foreground whitespace-nowrap">
                 {tChain("nodeVariablesFooterUnresolvedBadge", {
                   count: unresolvedCount,
                 })}
@@ -145,7 +145,7 @@ function ChainNodeInner({ data }: { data: ChainNodeData }) {
             )}
             {error && (
               <span
-                className="inline-flex h-5 items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-red-900 text-red-200 whitespace-nowrap"
+                className="inline-flex h-5 items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-danger-subtle text-danger-foreground whitespace-nowrap"
                 title={error}
               >
                 {errorLabel}
@@ -200,7 +200,7 @@ function ChainNodeInner({ data }: { data: ChainNodeData }) {
         {/* Success / Fail source handles with labels */}
         <div className="mt-2 flex flex-col gap-1 items-end pr-1">
           <div className="relative flex items-center justify-end gap-1.5 w-full">
-            <span className="text-[9px] font-medium text-emerald-400 leading-none">
+            <span className="text-[9px] font-medium text-success leading-none">
               {tChain("chainNodeSuccessHandle")}
             </span>
             <Handle
@@ -208,11 +208,11 @@ function ChainNodeInner({ data }: { data: ChainNodeData }) {
               type="source"
               position={Position.Right}
               data-testid={`handle-success-${requestId}`}
-              className="!relative !top-auto !right-auto !transform-none !h-2.5 !w-2.5 !border-2 !border-emerald-500 !bg-emerald-950"
+              className="!relative !top-auto !right-auto !transform-none !h-2.5 !w-2.5 !border-2 !border-success !bg-success-subtle"
             />
           </div>
           <div className="relative flex items-center justify-end gap-1.5 w-full">
-            <span className="text-[9px] font-medium text-red-400 leading-none">
+            <span className="text-[9px] font-medium text-danger leading-none">
               {tChain("chainNodeFailHandle")}
             </span>
             <Handle
@@ -220,7 +220,7 @@ function ChainNodeInner({ data }: { data: ChainNodeData }) {
               type="source"
               position={Position.Right}
               data-testid={`handle-fail-${requestId}`}
-              className="!relative !top-auto !right-auto !transform-none !h-2.5 !w-2.5 !border-2 !border-red-500 !bg-red-950"
+              className="!relative !top-auto !right-auto !transform-none !h-2.5 !w-2.5 !border-2 !border-danger !bg-danger-subtle"
             />
           </div>
         </div>

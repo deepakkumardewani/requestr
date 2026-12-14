@@ -68,7 +68,7 @@ function JsonSummary({ body }: { body: string }) {
         }
         return (
           <div key={key} className="flex items-center gap-1.5 font-mono">
-            <span className="text-[10px] text-violet-400 shrink-0">{key}</span>
+            <span className="text-[10px] text-violet shrink-0">{key}</span>
             <span className="text-[10px] text-muted-foreground truncate">
               {hint}
             </span>
@@ -76,7 +76,7 @@ function JsonSummary({ body }: { body: string }) {
         );
       })}
       {Object.keys(parsed).length > 4 && (
-        <p className="text-[10px] text-muted-foreground/60">
+        <p className="text-[10px] text-muted-foreground">
           {t("displayNodeMoreKeys", { count: Object.keys(parsed).length - 4 })}
         </p>
       )}
@@ -152,7 +152,7 @@ function DisplayNodeInner({ data }: { data: DisplayNodeData }) {
 
         {/* Header row */}
         <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5 border-b border-border/40">
-          <Monitor className="h-3.5 w-3.5 shrink-0 text-violet-400" />
+          <Monitor className="h-3.5 w-3.5 shrink-0 text-violet" />
           <span className="text-xs font-semibold text-foreground flex-1">
             {tChain("blockMenuDisplayName")}
           </span>
@@ -200,21 +200,21 @@ function DisplayNodeInner({ data }: { data: DisplayNodeData }) {
           {hasResponse ? (
             <JsonSummary body={displayBody} />
           ) : (
-            <p className="text-[10px] text-muted-foreground/60 italic">
+            <p className="text-[10px] text-muted-foreground italic">
               {tChain("displayNodeNoResponse")}
             </p>
           )}
 
           {/* Extraction config pill */}
           {isConfigured && (
-            <div className="mt-2 flex items-center gap-1 rounded bg-violet-500/10 border border-violet-500/20 px-1.5 py-0.5">
-              <span className="text-[9px] font-mono text-violet-400 truncate">
+            <div className="mt-2 flex items-center gap-1 rounded bg-violet-subtle border border-violet/20 px-1.5 py-0.5">
+              <span className="text-[9px] font-mono text-violet truncate">
                 {config.sourceJsonPath}
               </span>
               <span className="text-[9px] text-muted-foreground shrink-0">
                 →
               </span>
-              <span className="text-[9px] font-mono text-emerald-400 truncate">
+              <span className="text-[9px] font-mono text-success truncate">
                 {config.targetField}.{config.targetKey}
               </span>
             </div>
@@ -227,7 +227,7 @@ function DisplayNodeInner({ data }: { data: DisplayNodeData }) {
           id="output"
           type="source"
           position={Position.Right}
-          className={cn(NODE_HANDLE_CLASS, "!border-violet-500 !bg-violet-950")}
+          className={cn(NODE_HANDLE_CLASS, "!border-violet !bg-violet-subtle")}
         />
       </div>
     </NodeHoverFrame>

@@ -181,7 +181,7 @@ export function ScriptEditor({ tabId }: ScriptEditorProps) {
 
           <div className="ml-auto flex items-center gap-2 px-3">
             {lintStatus.state === "ok" && (
-              <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-success">
                 <CheckCircle2 className="h-3 w-3" />
                 No errors
               </span>
@@ -245,7 +245,7 @@ export function ScriptEditor({ tabId }: ScriptEditorProps) {
               data-testid="ai-script-generate-btn"
             >
               {loading ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
               ) : (
                 <Sparkles className="h-3 w-3" />
               )}

@@ -48,9 +48,9 @@ function formatPrimitivePreview(
 
 function getPrimitiveColor(value: string | number | boolean | null): string {
   if (value === null) return "text-muted-foreground";
-  if (typeof value === "boolean") return "text-blue-400";
-  if (typeof value === "number") return "text-amber-400";
-  return "text-emerald-400";
+  if (typeof value === "boolean") return "text-info";
+  if (typeof value === "number") return "text-warning";
+  return "text-success";
 }
 
 type JsonNodeProps = {

@@ -72,11 +72,11 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="params"
           data-testid="request-tab-params"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           {t("tabs.params")}
           {enabledParamsCount > 0 && (
-            <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent">
+            <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent-text">
               {enabledParamsCount}
             </span>
           )}
@@ -84,11 +84,11 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="headers"
           data-testid="request-tab-headers"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           {t("tabs.headers")}
           {enabledHeadersCount > 0 && (
-            <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent">
+            <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent-text">
               {enabledHeadersCount}
             </span>
           )}
@@ -96,7 +96,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="auth"
           data-testid="request-tab-auth"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           {authLabel}
           {tab.auth.type !== "none" && <ContentDot />}
@@ -104,7 +104,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="body"
           data-testid="request-tab-body"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           {t("tabs.body")}
           {tab.body.type !== "none" && <ContentDot />}
@@ -112,7 +112,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="scripts"
           data-testid="request-tab-scripts"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           {t("tabs.scripts")}
           {hasScript && <ContentDot />}
@@ -120,7 +120,7 @@ export function HttpTabs({ tabId }: HttpTabsProps) {
         <TabsTrigger
           value="advanced"
           data-testid="request-tab-advanced"
-          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+          className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
         >
           Advanced
           {(tab.sslVerify !== undefined ||

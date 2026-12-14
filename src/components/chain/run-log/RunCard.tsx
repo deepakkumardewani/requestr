@@ -30,10 +30,10 @@ type RunCardProps = {
 };
 
 const TONE_TEXT = {
-  success: "text-emerald-600 dark:text-emerald-400",
+  success: "text-success",
   danger: "text-destructive",
-  warning: "text-amber-600 dark:text-amber-400",
-  info: "text-sky-600 dark:text-sky-400",
+  warning: "text-warning",
+  info: "text-info",
 } as const satisfies Record<RunStatusTone, string>;
 
 const TONE_INDICATOR = {
@@ -120,7 +120,7 @@ function RunCardInner({
             className={cn(
               "h-3.5 w-3.5 shrink-0",
               TONE_TEXT[display.tone],
-              isLive && "animate-spin",
+              isLive && "animate-spin motion-reduce:animate-none",
             )}
           />
           <span className="sr-only">{t(display.key)}</span>

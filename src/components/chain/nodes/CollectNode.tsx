@@ -45,7 +45,7 @@ function CollectNodeInner({ data }: { data: CollectNodeData }) {
       isKeyboardFocused={data.isKeyboardFocused}
       toolbar={toolbar}
       icon={ListChecks}
-      iconClassName="text-violet-400"
+      iconClassName="text-violet"
       title={t("blockMenuCollectName")}
       subtitle={
         pairing

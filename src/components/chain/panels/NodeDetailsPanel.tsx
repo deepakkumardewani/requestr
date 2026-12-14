@@ -66,11 +66,11 @@ function StatusBadge({ status }: { status: number }) {
   const redirect = status >= 300 && status < 400;
   const clientErr = status >= 400 && status < 500;
   const color = ok
-    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+    ? "bg-success-subtle text-success-foreground border-success/30"
     : redirect
-      ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+      ? "bg-warning-subtle text-warning-foreground border-warning/30"
       : clientErr || status >= 500
-        ? "bg-red-500/15 text-red-400 border-red-500/30"
+        ? "bg-danger-subtle text-danger-foreground border-danger/30"
         : "bg-muted text-muted-foreground border-border";
   return (
     <span
@@ -89,14 +89,14 @@ function StateIndicator({ state }: { state: ChainNodeState }) {
   switch (state) {
     case "passed":
       return (
-        <div className="flex items-center gap-1.5 text-emerald-400">
+        <div className="flex items-center gap-1.5 text-success">
           <CheckCircle className="h-3.5 w-3.5" aria-hidden />
           <span className="text-xs font-medium">{t("runLogFilterPassed")}</span>
         </div>
       );
     case "failed":
       return (
-        <div className="flex items-center gap-1.5 text-red-400">
+        <div className="flex items-center gap-1.5 text-danger">
           <XCircle className="h-3.5 w-3.5" aria-hidden />
           <span className="text-xs font-medium">{t("runLogFilterFailed")}</span>
         </div>
@@ -104,7 +104,7 @@ function StateIndicator({ state }: { state: ChainNodeState }) {
     case "running":
       return (
         <div
-          className="flex items-center gap-1.5 text-blue-400"
+          className="flex items-center gap-1.5 text-info"
           role="status"
           aria-live="polite"
         >
@@ -117,7 +117,7 @@ function StateIndicator({ state }: { state: ChainNodeState }) {
       );
     case "skipped":
       return (
-        <div className="flex items-center gap-1.5 text-zinc-500">
+        <div className="flex items-center gap-1.5 text-muted-foreground">
           <SkipForward className="h-3.5 w-3.5" aria-hidden />
           <span className="text-xs font-medium">
             {t("runLogFilterSkipped")}
@@ -249,9 +249,9 @@ export function NodeDetailsPanel({
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
                   failedAssertionCount > 0
-                    ? "bg-red-500/20 text-red-400"
+                    ? "bg-danger-subtle text-danger-foreground"
                     : assertionResults !== undefined
-                      ? "bg-emerald-500/20 text-emerald-400"
+                      ? "bg-success-subtle text-success-foreground"
                       : "bg-muted text-muted-foreground",
                 )}
               >
@@ -360,8 +360,8 @@ export function NodeDetailsPanel({
               {error && (
                 <section className="flex flex-col gap-3">
                   <SectionHeading>{t("runLogTabError")}</SectionHeading>
-                  <div className="rounded-md border border-red-500/30 bg-red-950/20 px-3 py-2.5">
-                    <p className="text-xs font-mono text-red-300 whitespace-pre-wrap break-all leading-relaxed">
+                  <div className="rounded-md border border-danger/30 bg-danger-subtle px-3 py-2.5">
+                    <p className="text-xs font-mono text-danger whitespace-pre-wrap break-all leading-relaxed">
                       {error}
                     </p>
                   </div>
@@ -402,11 +402,11 @@ export function NodeDetailsPanel({
                               =
                             </span>
                             {val === null ? (
-                              <span className="text-red-400 italic flex-1">
+                              <span className="text-danger italic flex-1">
                                 {t("nodeAssertionsActualNotFound")}
                               </span>
                             ) : (
-                              <span className="text-emerald-400 break-all flex-1">
+                              <span className="text-success break-all flex-1">
                                 {val}
                               </span>
                             )}
@@ -437,9 +437,9 @@ export function NodeDetailsPanel({
               )}
 
               {state === "skipped" && !error && (
-                <div className="rounded-md border border-zinc-700/40 bg-zinc-900/20 px-4 py-4 flex items-center gap-2.5">
-                  <SkipForward className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-                  <p className="text-xs text-zinc-500">
+                <div className="rounded-md border border-border bg-muted/40 px-4 py-4 flex items-center gap-2.5">
+                  <SkipForward className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <p className="text-xs text-muted-foreground">
                     {t("nodeDetailsSkippedUpstream")}
                   </p>
                 </div>

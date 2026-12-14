@@ -92,7 +92,7 @@ describe("StartNode", () => {
     render(<StartNode data={{ nodeId: "s1", inputs: [], state: "passed" }} />);
 
     expect(document.querySelector(`[data-testid="start-node-s1"]`)).toHaveClass(
-      "border-emerald-500"
+      "border-success"
     );
   });
 

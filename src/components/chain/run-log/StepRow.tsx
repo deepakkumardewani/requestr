@@ -66,9 +66,9 @@ const HTTP_REDIRECT_MIN = 300;
 /** Text color for an HTTP status: green 2xx, amber 4xx, red 5xx, muted otherwise. */
 export function getHttpStatusClass(status: number): string {
   if (status >= HTTP_SERVER_ERROR_MIN) return "text-destructive";
-  if (status >= HTTP_CLIENT_ERROR_MIN) return "text-amber-500";
+  if (status >= HTTP_CLIENT_ERROR_MIN) return "text-warning";
   if (status >= HTTP_SUCCESS_MIN && status < HTTP_REDIRECT_MIN)
-    return "text-emerald-500";
+    return "text-success";
   return "text-muted-foreground";
 }
 
@@ -154,7 +154,7 @@ function StepRowImpl({
       data-step-id={step.id}
       onClick={handleClick}
       className={cn(
-        "flex cursor-pointer flex-col gap-0.5 border-b border-border px-2 py-1.5 text-xs",
+        "flex cursor-pointer flex-col gap-0.5 border-b border-border px-2 py-1.5 text-xs aria-selected:in-focus-visible:ring-2 aria-selected:in-focus-visible:ring-inset aria-selected:in-focus-visible:ring-ring",
         nested && "pl-8",
         isSelected ? "bg-muted" : "hover:bg-muted/50",
       )}

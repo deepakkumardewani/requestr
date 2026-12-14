@@ -59,13 +59,11 @@ function ExtractedRow({
       </div>
       <div className="flex items-center gap-2">
         {value === null ? (
-          <span className="flex-1 italic text-red-400">
+          <span className="flex-1 italic text-danger">
             {t("nodeAssertionsActualNotFound")}
           </span>
         ) : (
-          <span className="flex-1 break-all text-emerald-400">
-            {String(value)}
-          </span>
+          <span className="flex-1 break-all text-success">{String(value)}</span>
         )}
         {canPromote && (
           <PromoteToEnvPopover

@@ -4,7 +4,6 @@ import { Download, Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { DESTRUCTIVE_BUTTON_CONTRAST_CLASS } from "@/app/settings/constants";
 import { ImportDialog } from "@/components/import/ImportDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -47,7 +46,6 @@ function DataRow({
       <Button
         variant={destructive ? "destructive" : "outline"}
         size="sm"
-        className={destructive ? DESTRUCTIVE_BUTTON_CONTRAST_CLASS : undefined}
         data-testid={testId}
         aria-haspopup="dialog"
         aria-expanded={isOpen}

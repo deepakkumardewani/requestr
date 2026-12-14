@@ -50,7 +50,7 @@ export function MergeConfigPanel({
       open={open}
       title={t("mergeConfigTitle")}
       icon={GitMerge}
-      iconClassName="text-violet-400"
+      iconClassName="text-violet"
       onSave={handleSave}
       onDelete={() => onDelete(node.id)}
       onClose={onClose}

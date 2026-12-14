@@ -132,8 +132,8 @@ function AssertionRow({
             <span
               className={
                 result.passed
-                  ? "flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                  : "flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30"
+                  ? "flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-success-subtle text-success-foreground border border-success/30"
+                  : "flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-danger-subtle text-danger-foreground border border-danger/30"
               }
             >
               {result.passed ? (
@@ -234,7 +234,7 @@ function AssertionRow({
         <p className="text-[10px] text-muted-foreground font-mono">
           {t("nodeAssertionsActualLabel")}{" "}
           {result.actual === null ? (
-            <span className="text-red-400 italic">
+            <span className="text-danger italic">
               {t("nodeAssertionsActualNotFound")}
             </span>
           ) : (

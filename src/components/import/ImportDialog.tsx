@@ -122,9 +122,9 @@ function SupportedFormats() {
 
 function TrustWarning() {
   return (
-    <p className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+    <p className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
       <AlertTriangle
-        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
         aria-hidden
       />
       Only import files, links and commands from a source you trust.
@@ -138,7 +138,7 @@ function ImportReviewSummary({ scan }: { scan: ImportScanSuccess }) {
   return (
     <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
       <div className="flex items-start gap-2">
-        <FileJson className="mt-0.5 h-4 w-4 shrink-0 text-theme-accent" />
+        <FileJson className="mt-0.5 h-4 w-4 shrink-0 text-theme-accent-text" />
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium leading-snug">
             {formatLabel} resources from{" "}
@@ -470,7 +470,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                   {state.pendingFile ? (
                     <>
                       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                        <FileJson className="h-4 w-4 text-theme-accent" />
+                        <FileJson className="h-4 w-4 text-theme-accent-text" />
                       </div>
                       <p className="max-w-full break-all text-sm font-medium">
                         {state.pendingFile.name}
@@ -499,7 +499,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                         Drag and drop or{" "}
                         <button
                           type="button"
-                          className="rounded-sm text-theme-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-accent"
+                          className="rounded-sm text-theme-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-accent"
                           onClick={() => fileInputRef.current?.click()}
                         >
                           choose a file
@@ -594,7 +594,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                 Back
               </Button>
               <Button
-                className="gap-1.5 bg-theme-accent text-[#0d1117] hover:bg-theme-accent/90"
+                className="gap-1.5 bg-theme-accent text-on-accent hover:bg-theme-accent/90"
                 onClick={handleImport}
               >
                 <FileUp className="h-3.5 w-3.5" />
@@ -607,7 +607,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                 Cancel
               </Button>
               <Button
-                className="gap-1.5 bg-theme-accent text-[#0d1117] hover:bg-theme-accent/90"
+                className="gap-1.5 bg-theme-accent text-on-accent hover:bg-theme-accent/90"
                 disabled={!canScan}
                 onClick={handleScan}
               >

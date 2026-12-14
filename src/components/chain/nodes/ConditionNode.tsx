@@ -65,10 +65,7 @@ function ConditionNodeInner({ data }: { data: ConditionNodeData }) {
       }}
     >
       <div className="flex items-center gap-1.5">
-        <GitBranch
-          className="h-3.5 w-3.5 shrink-0 text-violet-400"
-          aria-hidden
-        />
+        <GitBranch className="h-3.5 w-3.5 shrink-0 text-violet" aria-hidden />
         <span className="text-xs font-semibold text-foreground truncate">
           {variable || tChain("blockMenuConditionName")}
         </span>
@@ -96,18 +93,15 @@ function ConditionNodeInner({ data }: { data: ConditionNodeData }) {
               type="source"
               position={Position.Right}
               style={{ top: `${topPct}%` }}
-              className={cn(
-                NODE_HANDLE_CLASS,
-                isActive && "!border-emerald-500",
-              )}
+              className={cn(NODE_HANDLE_CLASS, isActive && "!border-success")}
             />
             <span
               className={cn(
                 "absolute right-4 text-[9px] leading-none pointer-events-none select-none truncate max-w-[120px]",
                 isActive
-                  ? "text-emerald-400"
+                  ? "text-success"
                   : isElse
-                    ? "text-zinc-400 italic"
+                    ? "text-muted-foreground italic"
                     : "text-muted-foreground",
               )}
               style={{ top: `calc(${topPct}% - 5px)` }}

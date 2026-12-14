@@ -521,7 +521,7 @@ export function InjectionEditor({
               placeholder={
                 targetRequest?.url ?? "https://api.example.com/todos/:id"
               }
-              className={`font-mono text-xs h-8 ${urlMissingPlaceholder ? "border-amber-500/60" : ""}`}
+              className={`font-mono text-xs h-8 ${urlMissingPlaceholder ? "border-warning/60" : ""}`}
             />
             {active.targetField === "path" && (
               <p className="text-xs text-muted-foreground">
@@ -536,7 +536,7 @@ export function InjectionEditor({
               </p>
             )}
             {urlMissingPlaceholder && (
-              <p className="text-xs text-amber-400">
+              <p className="text-xs text-warning">
                 {t.rich("injectionEditorUrlMissingPlaceholder", {
                   param: `:${active.targetKey}`,
                   code: (chunks) => <code className="font-mono">{chunks}</code>,

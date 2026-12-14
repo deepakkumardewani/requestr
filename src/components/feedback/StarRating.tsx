@@ -144,7 +144,7 @@ function StarButton({
         className={cn(
           "size-7 transition-colors duration-150",
           lit
-            ? "fill-amber-400 text-amber-500 dark:text-amber-400"
+            ? "fill-warning/60 text-warning"
             : // Full-strength outline keeps the empty star at >=3:1 (WCAG 1.4.11) in both themes.
               "fill-muted-foreground/15 text-muted-foreground",
         )}

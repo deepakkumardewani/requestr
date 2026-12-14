@@ -218,8 +218,8 @@ export function JsonVisualizePage() {
       .map((id) => `[data-id="node-${id}"]`)
       .join(", ");
     styleEl.textContent = `
-      ${allSelectors} { outline: 1.5px solid #22c55e; border-radius: 4px; }
-      [data-id="node-${currentId}"] { outline: 2px solid #22c55e !important; }
+      ${allSelectors} { outline: 1.5px solid var(--success); border-radius: 4px; }
+      [data-id="node-${currentId}"] { outline: 2px solid var(--success) !important; }
     `;
 
     // Row-level highlight: walk text nodes, collect row containers, paint them
@@ -345,7 +345,7 @@ export function JsonVisualizePage() {
       {/* Page toolbar */}
       <div className="flex shrink-0 items-center border-b px-3 py-2">
         <div className="flex items-center gap-2 px-2 text-sm font-semibold text-foreground">
-          <Network className="h-4 w-4 text-theme-accent" />
+          <Network className="h-4 w-4 text-theme-accent-text" />
           JSON Visualize
         </div>
       </div>
@@ -362,7 +362,7 @@ export function JsonVisualizePage() {
                     key={f}
                     type="button"
                     onClick={() => setFormat(f)}
-                    className={`px-3 py-1 capitalize transition-colors ${
+                    className={`px-3 py-1 capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       format === f
                         ? "bg-muted font-medium text-foreground"
                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"

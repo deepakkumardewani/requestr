@@ -101,7 +101,7 @@ export function EvaluateConfigPanel({
       open={open}
       title={t("evaluateConfigTitle")}
       icon={Braces}
-      iconClassName="text-sky-400"
+      iconClassName="text-sky-700 dark:text-sky-300"
       widthClass="w-[440px]"
       canSave={!aliasInvalid}
       saveButtonTestId="evaluate-config-save-btn"
@@ -188,7 +188,7 @@ export function EvaluateConfigPanel({
         {testOutcome && "output" in testOutcome && (
           <pre
             data-testid="evaluate-test-output"
-            className="max-h-40 overflow-auto rounded-md border border-emerald-500/40 bg-emerald-500/5 p-2 text-[10px] text-emerald-400"
+            className="max-h-40 overflow-auto rounded-md border border-success/40 bg-success-subtle p-2 text-[10px] text-success-foreground"
           >
             {JSON.stringify(testOutcome.output, null, 2)}
           </pre>

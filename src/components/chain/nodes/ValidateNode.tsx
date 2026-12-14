@@ -41,7 +41,7 @@ function ValidateNodeInner({ data }: { data: ValidateNodeData }) {
       isKeyboardFocused={data.isKeyboardFocused}
       toolbar={toolbar}
       icon={ShieldCheck}
-      iconClassName="text-emerald-400"
+      iconClassName="text-success"
       title={t("blockMenuValidateName")}
       subtitle={sourceJsonPath || t("validateNodeSubtitleWholeResponse")}
     />

@@ -122,8 +122,8 @@ function CopyButton({ onCopy, copied }: CopyButtonProps) {
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-green-500" />
-          <span className="text-green-500">Copied</span>
+          <Check className="h-3 w-3 text-success" />
+          <span className="text-success">Copied</span>
         </>
       ) : (
         <>
@@ -198,10 +198,6 @@ function CodeGenPanelHttp({
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(snippet);
-      if (variant === "tab") {
-        toast.success("Copied to clipboard");
-        return;
-      }
       setCopied(true);
       if (copyResetRef.current !== null) {
         clearTimeout(copyResetRef.current);
@@ -214,7 +210,7 @@ function CodeGenPanelHttp({
       console.error("Clipboard write failed", err);
       toast.error("Failed to copy");
     }
-  }, [snippet, variant]);
+  }, [snippet]);
 
   const isExpanded = variant === "tab" ? true : showCodeGen;
 

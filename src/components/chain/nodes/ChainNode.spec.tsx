@@ -138,7 +138,7 @@ describe("ChainNode", () => {
 
     const strip = screen.getByText(networkErrorMsg);
     expect(strip.tagName).toBe("P");
-    expect(strip).toHaveClass("text-red-400");
+    expect(strip).toHaveClass("text-danger");
   });
 
   it("truncates the inline error line and exposes the full message via title", () => {

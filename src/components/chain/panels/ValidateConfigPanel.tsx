@@ -68,7 +68,7 @@ export function ValidateConfigPanel({
       open={open}
       title={t("validateConfigTitle")}
       icon={ShieldCheck}
-      iconClassName="text-emerald-400"
+      iconClassName="text-success"
       widthClass="w-[440px]"
       canSave={schemaValid}
       saveButtonTestId="validate-config-save-btn"

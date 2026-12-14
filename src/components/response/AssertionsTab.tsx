@@ -128,7 +128,7 @@ function AssertionRow({
       {/* Pass/fail badge */}
       {result ? (
         result.passed ? (
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
         ) : (
           <TooltipProvider>
             <Tooltip>
@@ -218,7 +218,7 @@ function AssertionRow({
                     data-testid="jsonpath-row-ai-confirm"
                   >
                     {aiLoading ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
                     ) : (
                       t("responseAssertionsAiGo")
                     )}
@@ -368,7 +368,7 @@ export function AssertionsTab({ tabId }: AssertionsTabProps) {
             </Badge>
           )}
           {summary.failed === 0 && (
-            <Badge className="h-5 bg-emerald-500/20 px-1.5 text-[10px] text-emerald-600 hover:bg-emerald-500/20">
+            <Badge className="h-5 bg-success-subtle px-1.5 text-[10px] text-success-foreground hover:bg-success-subtle">
               {t("responseAssertionsAllPassed")}
             </Badge>
           )}
@@ -393,7 +393,7 @@ export function AssertionsTab({ tabId }: AssertionsTabProps) {
         <Button
           variant="outline"
           size="sm"
-          className="w-fit gap-1.5 text-xs"
+          className="w-fit gap-1.5 text-xs focus-visible:ring-2 focus-visible:ring-ring"
           onClick={addAssertion}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -408,7 +408,7 @@ export function AssertionsTab({ tabId }: AssertionsTabProps) {
           data-testid="suggest-assertions-btn"
         >
           {loading ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
+            <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
           ) : (
             <Sparkles className="h-3 w-3" />
           )}
@@ -436,7 +436,7 @@ export function AssertionsTab({ tabId }: AssertionsTabProps) {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] text-muted-foreground/70">
+          <p className="mt-3 text-[11px] text-muted-foreground">
             {t("responseAssertionsHelpNote")}
           </p>
         </div>

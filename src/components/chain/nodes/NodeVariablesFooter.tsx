@@ -45,7 +45,7 @@ export function NodeVariablesFooter({
       {unresolvedCount > 0 && (
         <span
           data-testid="node-variables-footer-unresolved"
-          className="flex items-center gap-0.5 text-amber-500"
+          className="flex items-center gap-0.5 text-warning"
         >
           <AlertTriangle className="h-2.5 w-2.5" />
           {t("nodeVariablesFooterUnresolvedBadge", { count: unresolvedCount })}
@@ -59,7 +59,7 @@ export function NodeVariablesFooter({
         {names.map((name) => (
           <li
             key={name}
-            className={resolvedSet.has(name) ? undefined : "text-amber-400"}
+            className={resolvedSet.has(name) ? undefined : "text-warning"}
           >
             {`{{${name}}}`}
           </li>

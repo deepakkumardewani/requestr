@@ -14,15 +14,15 @@ const COLLAPSE_AFTER_LINES = 20;
 
 const LEVEL_CLASS: Record<LogLevel, string> = {
   error: "text-destructive",
-  warn: "text-amber-700 dark:text-yellow-500",
+  warn: "text-warning",
   log: "text-foreground",
 };
 
 const TOKEN_CLASS = {
-  key: "text-sky-700 dark:text-sky-400",
-  string: "text-emerald-700 dark:text-emerald-400",
-  number: "text-amber-700 dark:text-amber-400",
-  literal: "text-violet-700 dark:text-violet-400",
+  key: "text-info",
+  string: "text-success",
+  number: "text-warning",
+  literal: "text-violet",
   punct: "text-muted-foreground",
 } as const;
 

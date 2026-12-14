@@ -78,7 +78,7 @@ export function LoopConfigPanel({
       open={open}
       title={t("loopConfigTitle")}
       icon={Repeat2}
-      iconClassName="text-amber-400"
+      iconClassName="text-warning"
       canSave={canSave}
       saveButtonTestId="loop-config-save-btn"
       onSave={handleSave}

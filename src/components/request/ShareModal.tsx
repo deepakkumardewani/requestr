@@ -173,7 +173,7 @@ export function ShareModal({ open, onOpenChange, tab }: ShareModalProps) {
           )}
 
           {createError === "rate_limited" && !isCreating && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-900 dark:text-amber-100/90">
+            <div className="flex items-start gap-2 rounded-md border border-warning/35 bg-warning-subtle px-3 py-2.5 text-sm text-warning-foreground">
               <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span className="space-y-1">
                 <span className="block">
@@ -181,11 +181,11 @@ export function ShareModal({ open, onOpenChange, tab }: ShareModalProps) {
                   {SHARE_RATE_LIMIT_MAX} new links per rolling hour).
                 </span>
                 {rateLimitResetsAtLabel ? (
-                  <span className="block text-amber-950/90 dark:text-amber-50/80">
+                  <span className="block text-warning-foreground">
                     Limit renews at {rateLimitResetsAtLabel}.
                   </span>
                 ) : (
-                  <span className="block text-amber-950/90 dark:text-amber-50/80">
+                  <span className="block text-warning-foreground">
                     Try again after the window resets.
                   </span>
                 )}
@@ -233,7 +233,7 @@ export function ShareModal({ open, onOpenChange, tab }: ShareModalProps) {
           )}
 
           {showSecretsWarning && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-600 dark:text-amber-400">
+            <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-subtle px-3 py-2.5 text-sm text-warning-foreground">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 Headers and body are included in this link. Remove any API keys

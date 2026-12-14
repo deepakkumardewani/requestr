@@ -107,7 +107,7 @@ export function EnvSuggestionList({
           )}
         >
           <span className="shrink-0 font-mono">
-            <span className="text-theme-accent opacity-70">{"{{"}</span>
+            <span className="text-theme-accent-text opacity-70">{"{{"}</span>
             {option.key}
           </span>
           {option.preview ? (

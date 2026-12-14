@@ -251,7 +251,7 @@ export function TransformPage() {
       {/* Toolbar */}
       <div className="flex shrink-0 items-center border-b px-3 py-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-foreground px-2">
-          <Braces className="h-4 w-4 text-theme-accent" />
+          <Braces className="h-4 w-4 text-theme-accent-text" />
           Transform Playground
         </div>
       </div>
@@ -375,7 +375,7 @@ export function TransformPage() {
                       data-testid="jsonpath-ai-generate-btn"
                     >
                       {aiLoading ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
                       ) : (
                         "Generate"
                       )}

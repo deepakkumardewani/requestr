@@ -54,7 +54,7 @@ export function CollectConfigPanel({
       open={open}
       title={t("collectConfigTitle")}
       icon={Inbox}
-      iconClassName="text-blue-400"
+      iconClassName="text-info"
       canSave={canSave}
       saveButtonTestId="collect-config-save-btn"
       onSave={handleSave}

@@ -8,16 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { METHOD_BADGE_CLASSES } from "@/lib/constants";
 import { REQUEST_TEMPLATES, templateToTabState } from "@/lib/requestTemplates";
 import { useTabsStore } from "@/stores/useTabsStore";
-
-const METHOD_COLORS: Record<string, string> = {
-  GET: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  POST: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-  PUT: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  PATCH: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
-  DELETE: "bg-red-500/15 text-red-600 dark:text-red-400",
-};
 
 type TemplateGalleryModalProps = {
   open: boolean;
@@ -52,7 +45,7 @@ export function TemplateGalleryModal({
             <button
               key={template.id}
               type="button"
-              className="group flex flex-col gap-2 rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-accent"
+              className="group flex flex-col gap-2 rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => handleSelectTemplate(template.id)}
             >
               <div className="flex items-start justify-between gap-2">
@@ -60,7 +53,7 @@ export function TemplateGalleryModal({
                   {template.name}
                 </span>
                 <Badge
-                  className={`shrink-0 rounded px-1.5 py-0 text-[10px] font-semibold uppercase ${METHOD_COLORS[template.method] ?? ""}`}
+                  className={`shrink-0 rounded px-1.5 py-0 text-[10px] font-semibold uppercase ${METHOD_BADGE_CLASSES[template.method] ?? ""}`}
                   variant="secondary"
                 >
                   {template.method}
@@ -69,7 +62,7 @@ export function TemplateGalleryModal({
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {template.description}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground/60 font-mono">
+              <p className="truncate text-[11px] text-muted-foreground font-mono">
                 {template.url}
               </p>
             </button>

@@ -72,7 +72,7 @@ export function AppearanceSection({
                 key={value}
                 data-testid={`theme-${value}`}
                 className={cn(
-                  "cursor-pointer transition-[color,box-shadow,border-color] duration-200",
+                  "cursor-pointer transition-[color,box-shadow,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "border-theme-accent ring-2 ring-theme-accent/30"
                     : "hover:border-theme-accent/50",
@@ -81,7 +81,10 @@ export function AppearanceSection({
               >
                 <CardContent className="flex flex-col items-center gap-2 py-4">
                   <Icon
-                    className={cn("h-6 w-6", isActive && "text-theme-accent")}
+                    className={cn(
+                      "h-6 w-6",
+                      isActive && "text-theme-accent-text",
+                    )}
                   />
                   <span className="text-xs font-medium">{label}</span>
                 </CardContent>
@@ -111,7 +114,7 @@ export function AppearanceSection({
                       aria-label={`Theme accent ${label}`}
                       data-testid={`accent-${label.toLowerCase()}`}
                       className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-full border-2 transition-[color,box-shadow] duration-200",
+                        "flex h-10 w-10 items-center justify-center rounded-full border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-[color,box-shadow] duration-200",
                         isActive
                           ? "border-theme-accent ring-2 ring-theme-accent/30"
                           : "border-transparent hover:ring-2 hover:ring-theme-accent/20",

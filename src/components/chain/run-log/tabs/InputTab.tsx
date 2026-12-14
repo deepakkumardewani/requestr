@@ -37,7 +37,7 @@ function highlightInjectedSubstrings(
       <mark
         key={key}
         data-testid="injected-value"
-        className="rounded bg-amber-200/70 px-0.5 text-foreground dark:bg-amber-500/30"
+        className="rounded bg-warning/25 px-0.5 text-foreground"
       >
         {part}
       </mark>
@@ -89,10 +89,7 @@ function UnresolvedVarsSection({
   return (
     <div className="text-xs">
       <span className="font-medium text-foreground">{label}: </span>
-      <span
-        data-testid="unresolved-vars"
-        className="font-mono text-amber-600 dark:text-amber-400"
-      >
+      <span data-testid="unresolved-vars" className="font-mono text-warning">
         {unresolvedVars.map((name) => `{{${name}}}`).join(", ")}
       </span>
     </div>

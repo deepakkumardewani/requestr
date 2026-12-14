@@ -348,7 +348,3 @@ export const THEME_OPTIONS = [
   { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Monitor },
 ] as const;
-
-/** Light-theme `text-destructive` on the tinted button measures 4.0:1 (< WCAG AA 4.5); this darkens it only in light mode. */
-export const DESTRUCTIVE_BUTTON_CONTRAST_CLASS =
-  "text-red-700 dark:text-destructive";

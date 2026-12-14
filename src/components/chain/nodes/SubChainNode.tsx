@@ -63,7 +63,7 @@ function SubChainNodeInner({ data }: { data: SubChainNodeData }) {
       isKeyboardFocused={data.isKeyboardFocused}
       toolbar={toolbar}
       icon={Workflow}
-      iconClassName="text-cyan-400"
+      iconClassName="text-cyan-700 dark:text-cyan-300"
       title={tc("subChainNodeLabel")}
       subtitle={chainName ?? (chainId || tc("subChainNodeNoReference"))}
       statusIcon={

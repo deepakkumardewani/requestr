@@ -26,7 +26,7 @@ export function NodeErrorStrip({
     <p
       title={error}
       className={cn(
-        "text-[10px] text-red-400 leading-tight",
+        "text-[10px] text-danger leading-tight",
         variant === "inline"
           ? "mt-1"
           : "absolute -bottom-5 left-0 right-0 truncate",

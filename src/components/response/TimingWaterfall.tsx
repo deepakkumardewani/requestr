@@ -150,7 +150,7 @@ export function TimingWaterfall({ timing }: Props) {
                     key={seg.label}
                     className={cn(
                       "absolute left-0 right-0 grid items-center gap-x-2 py-[3px] text-[11px]",
-                      isBottleneck && "rounded bg-amber-500/10",
+                      isBottleneck && "rounded bg-warning/10",
                     )}
                     style={{
                       top: 0,
@@ -179,13 +179,13 @@ export function TimingWaterfall({ timing }: Props) {
                     <span
                       className={cn(
                         "text-muted-foreground",
-                        isBottleneck && "font-semibold text-amber-500",
+                        isBottleneck && "font-semibold text-warning",
                       )}
                       data-testid="timing-label"
                     >
                       {seg.label}
                       {isBottleneck && (
-                        <span className="ml-1 text-[10px] font-normal text-amber-500/80">
+                        <span className="ml-1 text-[10px] font-normal text-warning">
                           bottleneck
                         </span>
                       )}
@@ -213,7 +213,7 @@ export function TimingWaterfall({ timing }: Props) {
                     <span
                       className={cn(
                         "text-right font-mono text-foreground",
-                        isBottleneck && "font-semibold text-amber-500",
+                        isBottleneck && "font-semibold text-warning",
                       )}
                       data-testid="timing-value"
                     >

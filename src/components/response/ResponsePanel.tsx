@@ -89,19 +89,19 @@ function UnresolvedVarsBanner({
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs"
+      className="flex items-start gap-2 border-b border-warning/30 bg-warning/10 px-3 py-2.5 text-xs"
       data-testid="unresolved-vars-banner"
     >
-      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
+        <p className="text-xs font-semibold text-warning uppercase tracking-wide">
           Unresolved variables
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {vars.map((v) => (
             <code
               key={v}
-              className="mr-1 rounded bg-amber-500/10 px-1 font-mono text-amber-600 dark:text-amber-400"
+              className="mr-1 rounded bg-warning/10 px-1 font-mono text-warning"
             >
               {`{{${v}}}`}
             </code>
@@ -111,7 +111,7 @@ function UnresolvedVarsBanner({
           <Button
             variant="outline"
             size="sm"
-            className="h-6 text-[11px] border-amber-500/40 hover:bg-amber-500/10"
+            className="h-6 text-[11px] border-warning/40 hover:bg-warning/10"
             onClick={onSendAnyway}
           >
             Send anyway
@@ -119,7 +119,7 @@ function UnresolvedVarsBanner({
           <button
             type="button"
             onClick={onFix}
-            className="flex items-center gap-1 text-[11px] text-amber-600 hover:underline dark:text-amber-400"
+            className="flex items-center gap-1 rounded-sm text-[11px] whitespace-nowrap text-warning hover:underline dark:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
           >
             <Settings2 className="h-3 w-3" />
             Fix in Environment Manager
@@ -129,7 +129,7 @@ function UnresolvedVarsBanner({
       <button
         type="button"
         onClick={onDismiss}
-        className="shrink-0 text-muted-foreground hover:text-foreground"
+        className="shrink-0 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-foreground motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         aria-label="Dismiss"
       >
         <X className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ type TabIndicator = "neutral" | "pass" | "fail";
 
 const TAB_INDICATOR_CLASS: Record<TabIndicator, string> = {
   neutral: "bg-muted-foreground",
-  pass: "bg-emerald-500",
+  pass: "bg-success",
   fail: "bg-destructive",
 };
 
@@ -186,7 +186,7 @@ function ResponseTabTrigger({
     <TabsTrigger
       value={value}
       data-testid={`response-tab-${value}`}
-      className="h-7 shrink-0 flex-none gap-1 rounded-none border-b-2 border-transparent px-3 text-xs transition-colors duration-150 motion-reduce:transition-none data-active:border-b-theme-accent data-active:bg-transparent data-active:text-theme-accent data-active:shadow-none group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:hover:text-theme-accent dark:data-active:hover:text-theme-accent dark:data-active:border-transparent dark:data-active:border-b-theme-accent dark:data-active:bg-transparent dark:data-active:text-theme-accent"
+      className="h-7 shrink-0 flex-none gap-1 rounded-none border-b-2 border-transparent px-3 text-xs transition-colors duration-150 motion-reduce:transition-none data-active:border-b-theme-accent data-active:bg-transparent data-active:text-theme-accent-text data-active:shadow-none group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:hover:text-theme-accent-text dark:data-active:hover:text-theme-accent-text dark:data-active:border-transparent dark:data-active:border-b-theme-accent dark:data-active:bg-transparent dark:data-active:text-theme-accent-text"
     >
       {label}
       {count !== undefined && (
@@ -250,20 +250,12 @@ function TimingDetailTooltip({ response }: { response: ResponseData }) {
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span
-                    className={
-                      v === null
-                        ? "text-muted-foreground/70"
-                        : "text-muted-foreground"
-                    }
-                  >
-                    {row.label}
-                  </span>
+                  <span className="text-muted-foreground">{row.label}</span>
                 </div>
                 {v !== null && v > 0 && (
-                  <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-emerald-500/15">
+                  <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-success/15">
                     <div
-                      className="h-full rounded-full bg-emerald-500/80"
+                      className="h-full rounded-full bg-success/80"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -272,7 +264,7 @@ function TimingDetailTooltip({ response }: { response: ResponseData }) {
               <span
                 className={cn(
                   "shrink-0 tabular-nums",
-                  v === null ? "text-muted-foreground/60" : "text-emerald-400",
+                  v === null ? "text-muted-foreground" : "text-success",
                 )}
               >
                 {v === null ? "—" : formatTimingMs(v)}
@@ -283,7 +275,7 @@ function TimingDetailTooltip({ response }: { response: ResponseData }) {
       </div>
       <div className="flex items-center justify-between border-t border-border pt-1.5 text-xs">
         <span className="text-muted-foreground">{t("timing.total")}</span>
-        <span className="font-medium tabular-nums text-emerald-400">
+        <span className="font-medium tabular-nums text-success">
           {formatTimingMs(total)}
         </span>
       </div>
@@ -350,7 +342,7 @@ function SizeDetailTooltip({
       <div
         className={cn(
           "flex items-center justify-between text-[11px] font-medium",
-          accent ? "text-emerald-400" : "text-muted-foreground",
+          accent ? "text-success" : "text-muted-foreground",
         )}
       >
         <span>{title}</span>
@@ -705,7 +697,7 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
                 }
               >
                 {summarizeLoading ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
                 ) : (
                   <Sparkles className="h-3 w-3" />
                 )}
@@ -771,10 +763,10 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
         {/* AI summary banner */}
         {summary && (
           <div
-            className="flex items-start gap-2 border-b border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs"
+            className="flex items-start gap-2 border-b border-violet/30 bg-violet/10 px-3 py-2 text-xs"
             data-testid="summary-banner"
           >
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-400" />
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet" />
             <p
               className="flex-1 text-muted-foreground"
               data-testid="summary-text"
@@ -784,7 +776,7 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
             <button
               type="button"
               onClick={() => setSummary(null)}
-              className="shrink-0 text-muted-foreground hover:text-foreground"
+              className="shrink-0 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-foreground motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
               aria-label="Dismiss summary"
               data-testid="summary-dismiss"
             >
@@ -861,7 +853,7 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
                       onClick={() => setResponseWordWrap(!wordWrap)}
                       data-testid="response-word-wrap-toggle"
                       className={cn(
-                        "flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11px] transition-colors duration-150 motion-reduce:transition-none",
+                        "flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11px] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                         wordWrap
                           ? "bg-accent text-accent-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -880,7 +872,7 @@ export function ResponsePanel({ tabId, onSendForce }: ResponsePanelProps) {
                           onClick={() => setViewMode(mode)}
                           data-testid={`view-mode-${mode}`}
                           className={cn(
-                            "rounded px-2 py-0.5 text-[11px] capitalize transition-colors",
+                            "rounded px-2 py-0.5 text-[11px] capitalize transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                             viewMode === mode
                               ? "bg-accent text-accent-foreground"
                               : "text-muted-foreground hover:text-foreground",

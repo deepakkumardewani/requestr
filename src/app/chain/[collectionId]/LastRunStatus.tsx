@@ -21,10 +21,10 @@ const COUNT_LABEL_KEYS = {
 } as const satisfies Record<RunCountKind, string>;
 
 const COUNT_STYLES: Record<RunCountKind, string> = {
-  passed: "text-emerald-400",
-  failed: "text-red-400",
-  skipped: "text-zinc-400",
-  stopped: "text-amber-400",
+  passed: "text-success",
+  failed: "text-danger",
+  skipped: "text-muted-foreground",
+  stopped: "text-warning",
 };
 
 type LastRunStatusProps = {
@@ -111,7 +111,10 @@ function RunningIndicator() {
       data-testid="chain-running-indicator"
       className="flex items-center gap-1"
     >
-      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+      <Loader2
+        className="h-3 w-3 animate-spin motion-reduce:animate-none"
+        aria-hidden="true"
+      />
       {t("runLogCollapsedStatusRunning")}
     </span>
   );

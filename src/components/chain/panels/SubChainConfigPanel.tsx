@@ -81,7 +81,7 @@ export function SubChainConfigPanel({
       <SheetContent side="right" className="w-[400px] flex flex-col gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border">
           <SheetTitle className="flex items-center gap-2 text-sm">
-            <Workflow className="h-4 w-4 text-cyan-400" />
+            <Workflow className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />
             {t("subChainConfigPanelTitle")}
           </SheetTitle>
           {referencedChainName && (

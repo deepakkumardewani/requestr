@@ -99,7 +99,7 @@ export function StartConfigPanel({
       <SheetContent side="right" className="w-[400px] flex flex-col gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border">
           <SheetTitle className="flex items-center gap-2 text-sm">
-            <Rocket className="h-4 w-4 text-sky-400" />
+            <Rocket className="h-4 w-4 text-sky-700 dark:text-sky-300" />
             {t("startConfigPanelTitle")}
           </SheetTitle>
         </SheetHeader>

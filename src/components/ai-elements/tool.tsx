@@ -29,7 +29,7 @@ const STATE_ICON: Record<ToolState, ReactNode> = {
     />
   ),
   "output-available": (
-    <CircleCheckIcon className="size-4 text-green-600" aria-hidden />
+    <CircleCheckIcon className="size-4 text-success" aria-hidden />
   ),
   "output-error": (
     <CircleAlertIcon className="size-4 text-destructive" aria-hidden />

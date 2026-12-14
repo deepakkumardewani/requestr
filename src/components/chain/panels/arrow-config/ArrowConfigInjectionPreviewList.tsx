@@ -76,9 +76,7 @@ function ArrowConfigInjectionPreviewListInner({
               {t.rich("injectionPreviewReplaced", {
                 placeholder: `{{${varName}}}`,
                 code: (chunks) => (
-                  <span className="font-mono text-emerald-400/80">
-                    {chunks}
-                  </span>
+                  <span className="font-mono text-success">{chunks}</span>
                 ),
               })}
             </p>

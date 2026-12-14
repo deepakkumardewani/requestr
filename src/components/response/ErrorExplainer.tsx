@@ -125,7 +125,7 @@ export function ErrorExplainer({
             align="start"
           >
             <div className="flex items-start gap-2 border-b border-border pb-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-400" />
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet" />
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-medium text-muted-foreground">
                   AI explanation
@@ -205,7 +205,7 @@ export function ErrorExplainer({
           onPointerLeave={scheduleHide}
         >
           <div className="flex items-start gap-2 border-b border-border pb-2">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
             <div className="min-w-0 flex-1">
               <p
                 className="text-[11px] font-medium text-muted-foreground"
@@ -240,16 +240,16 @@ export function ErrorExplainer({
                   key={suggestion}
                   className="flex gap-1.5 text-xs text-muted-foreground"
                 >
-                  <span className="mt-px shrink-0 text-amber-400">•</span>
+                  <span className="mt-px shrink-0 text-warning">•</span>
                   {suggestion}
                 </li>
               ))}
             </ul>
 
             {explanation.matchedHints.length > 0 && (
-              <div className="space-y-1 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-2">
+              <div className="space-y-1 rounded border border-warning/30 bg-warning/10 px-2.5 py-2">
                 {explanation.matchedHints.map((hint) => (
-                  <p key={hint} className="text-xs text-amber-300">
+                  <p key={hint} className="text-xs text-warning">
                     {hint}
                   </p>
                 ))}
@@ -260,7 +260,7 @@ export function ErrorExplainer({
               href={explanation.mdnUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-amber-400 underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-warning underline-offset-2 hover:underline"
             >
               MDN docs for {status}
               <ExternalLink className="h-3 w-3" />
@@ -271,7 +271,7 @@ export function ErrorExplainer({
               {!aiExplanation && !aiLoading && (
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-xs text-violet-400 underline-offset-2 hover:underline disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-xs text-violet underline-offset-2 hover:underline disabled:opacity-50"
                   onClick={handleAskAI}
                   disabled={aiLoading}
                   data-testid="ai-insight-link"

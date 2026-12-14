@@ -53,7 +53,10 @@ function StartNodeInner({ data }: { data: StartNodeData }) {
       }}
     >
       <div className="flex items-center gap-1.5">
-        <Rocket className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden />
+        <Rocket
+          className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-300"
+          aria-hidden
+        />
         <span className="text-xs font-semibold text-foreground truncate">
           {tChain("startNodeLabel")}
         </span>
@@ -65,7 +68,7 @@ function StartNodeInner({ data }: { data: StartNodeData }) {
       </div>
 
       {inputCount === 0 && (
-        <p className="mt-1 text-[10px] text-muted-foreground/60 italic">
+        <p className="mt-1 text-[10px] text-muted-foreground italic">
           {tChain("startNodeNoInputs")}
         </p>
       )}

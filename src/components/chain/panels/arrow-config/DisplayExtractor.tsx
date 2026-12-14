@@ -409,7 +409,7 @@ export function DisplayExtractor({
               placeholder={
                 targetRequest?.url ?? "https://api.example.com/todos/:id"
               }
-              className={`font-mono text-xs h-8 ${urlMissingPlaceholder ? "border-amber-500/60" : ""}`}
+              className={`font-mono text-xs h-8 ${urlMissingPlaceholder ? "border-warning/60" : ""}`}
             />
             {targetField === "path" && (
               <p className="text-xs text-muted-foreground">
@@ -424,7 +424,7 @@ export function DisplayExtractor({
               </p>
             )}
             {urlMissingPlaceholder && (
-              <p className="text-xs text-amber-400">
+              <p className="text-xs text-warning">
                 {t.rich("injectionEditorUrlMissingPlaceholder", {
                   param: `:${targetKey}`,
                   code: (chunks) => <code className="font-mono">{chunks}</code>,

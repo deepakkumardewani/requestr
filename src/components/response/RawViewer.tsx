@@ -63,7 +63,7 @@ export function RawViewer({ body }: RawViewerProps) {
       </div>
 
       {isTruncated && (
-        <div className="bg-amber-500/10 px-3 py-1 text-[11px] text-amber-400">
+        <div className="bg-warning/10 px-3 py-1 text-[11px] text-warning">
           {t("truncated", { size: formatBytes(MAX_RESPONSE_DISPLAY_BYTES) })}{" "}
           <button type="button" onClick={handleDownload} className="underline">
             {t("downloadFull")}

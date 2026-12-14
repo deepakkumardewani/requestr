@@ -207,20 +207,20 @@ export function JsonComparePage() {
               {diffResult && changeCount > 0 && (
                 <div className="hidden shrink-0 items-center gap-2 sm:flex">
                   {diffResult.stats.added > 0 && (
-                    <span className="flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span className="flex items-center gap-1 rounded-md bg-success/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-success-foreground">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" />
                       {diffResult.stats.added} added
                     </span>
                   )}
                   {diffResult.stats.removed > 0 && (
-                    <span className="flex items-center gap-1 rounded-md bg-red-500/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-red-600 dark:text-red-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                    <span className="flex items-center gap-1 rounded-md bg-danger/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-danger-foreground">
+                      <span className="h-1.5 w-1.5 rounded-full bg-danger" />
                       {diffResult.stats.removed} removed
                     </span>
                   )}
                   {diffResult.stats.changed > 0 && (
-                    <span className="flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-amber-700 dark:text-amber-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                    <span className="flex items-center gap-1 rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-warning-foreground">
+                      <span className="h-1.5 w-1.5 rounded-full bg-warning" />
                       {diffResult.stats.changed} changed
                     </span>
                   )}

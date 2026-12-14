@@ -35,7 +35,7 @@ function EvaluateNodeInner({ data }: { data: EvaluateNodeData }) {
       isKeyboardFocused={data.isKeyboardFocused}
       toolbar={toolbar}
       icon={Braces}
-      iconClassName="text-sky-400"
+      iconClassName="text-sky-700 dark:text-sky-300"
       title={t("blockMenuEvaluateName")}
       subtitle={outputAlias || t("evaluateNodeSubtitleUnset")}
     />

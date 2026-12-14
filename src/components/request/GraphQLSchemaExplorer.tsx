@@ -173,9 +173,9 @@ function FieldRow({
       type="button"
       onClick={() => onFieldClick(buildFieldSnippet(field, allTypes))}
       title={field.description ?? field.name}
-      className="group flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-muted/60 transition-colors"
+      className="group flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <span className="font-mono text-foreground group-hover:text-theme-accent transition-colors">
+      <span className="font-mono text-foreground group-hover:text-theme-accent-text transition-colors">
         {field.name}
       </span>
       <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
@@ -213,7 +213,7 @@ function TypeSection({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1 px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+        className="flex w-full items-center gap-1 px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         {open ? (
           <ChevronDown className="h-3 w-3 shrink-0" />
@@ -267,7 +267,7 @@ function OtherTypeRow({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs hover:bg-muted/40 transition-colors"
+        className="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         {open ? (
           <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
@@ -397,7 +397,7 @@ export function GraphQLSchemaExplorer({
           data-testid="fetch-schema-btn"
         >
           {fetchState.status === "loading" ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
+            <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
           ) : (
             <RefreshCw className="h-3 w-3" />
           )}
@@ -419,7 +419,7 @@ export function GraphQLSchemaExplorer({
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <X className="h-3 w-3" />
             </button>
@@ -442,7 +442,7 @@ export function GraphQLSchemaExplorer({
 
         {fetchState.status === "loading" && (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none text-muted-foreground" />
           </div>
         )}
 

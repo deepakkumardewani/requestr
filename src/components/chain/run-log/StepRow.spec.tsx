@@ -121,8 +121,8 @@ describe("StepRow", () => {
   });
 
   it("colors the HTTP status by class and omits it without a response", () => {
-    expect(getHttpStatusClass(200)).toBe("text-emerald-500");
-    expect(getHttpStatusClass(404)).toBe("text-amber-500");
+    expect(getHttpStatusClass(200)).toBe("text-success");
+    expect(getHttpStatusClass(404)).toBe("text-warning");
     expect(getHttpStatusClass(503)).toBe("text-destructive");
     expect(getHttpStatusClass(302)).toBe("text-muted-foreground");
 
@@ -131,7 +131,7 @@ describe("StepRow", () => {
     });
     expect(screen.getByTestId("step-http-status")).toHaveTextContent("404");
     expect(screen.getByTestId("step-http-status")).toHaveClass(
-      "text-amber-500"
+      "text-warning"
     );
 
     cleanup();

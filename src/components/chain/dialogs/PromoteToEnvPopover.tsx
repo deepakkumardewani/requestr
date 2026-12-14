@@ -79,7 +79,7 @@ export function PromoteToEnvPopover({
       <PopoverTrigger
         className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
           hasPromotion
-            ? "border border-violet-500/30 bg-violet-500/20 text-violet-400 hover:bg-violet-500/30"
+            ? "border border-violet/30 bg-violet-subtle text-violet-foreground hover:bg-violet/25"
             : "border border-border/50 bg-muted/40 text-muted-foreground hover:border-border hover:text-foreground"
         }`}
         title={
@@ -109,7 +109,7 @@ export function PromoteToEnvPopover({
               {t.rich("promoteToEnvValue", {
                 value: extractedValue,
                 accent: (chunks) => (
-                  <span className="text-emerald-400">{chunks}</span>
+                  <span className="text-success">{chunks}</span>
                 ),
               })}
             </p>
@@ -161,7 +161,7 @@ export function PromoteToEnvPopover({
               </div>
 
               {hasPromotion && (
-                <p className="text-[10px] text-violet-400/80">
+                <p className="text-[10px] text-violet">
                   {t.rich("promoteToEnvCurrentlyWrites", {
                     varName: existingPromotion.envVarName,
                     envName: selectedEnvName ?? existingPromotion.envId,
@@ -185,7 +185,7 @@ export function PromoteToEnvPopover({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 px-2 text-xs text-red-400 hover:text-red-300"
+                    className="h-7 px-2 text-xs text-danger hover:bg-danger-subtle hover:text-danger-foreground"
                     onClick={handleRemove}
                   >
                     {t("promoteToEnvRemove")}

@@ -39,7 +39,7 @@ export function CopyButton({ text }: { text: string }) {
       aria-label={copied ? t("copyButtonCopied") : t("copyButtonCopy")}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden />
+        <Check className="h-3.5 w-3.5 text-success" aria-hidden />
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden />
       )}

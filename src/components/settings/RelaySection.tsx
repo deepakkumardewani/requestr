@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { DESTRUCTIVE_BUTTON_CONTRAST_CLASS } from "@/app/settings/constants";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -198,7 +197,6 @@ export function RelaySection() {
             id="relay-clear-history"
             variant="destructive"
             size="sm"
-            className={DESTRUCTIVE_BUTTON_CONTRAST_CLASS}
             data-testid="relay-clear-history-btn"
             onClick={() => setConfirmOpen(true)}
           >

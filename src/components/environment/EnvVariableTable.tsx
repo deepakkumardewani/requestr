@@ -296,7 +296,7 @@ export function EnvVariableTable({ env }: EnvVariableTableProps) {
         <p className="mt-1 text-xs text-muted-foreground">
           {t.rich("aboutDescription", {
             token: () => (
-              <code className="rounded bg-muted px-1 text-method-accent">
+              <code className="rounded bg-muted px-1 text-method-accent-text">
                 {"{{VARIABLE_NAME}}"}
               </code>
             ),

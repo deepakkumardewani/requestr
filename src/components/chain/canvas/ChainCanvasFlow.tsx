@@ -73,7 +73,7 @@ const EDGE_TYPES = {
   deletable: DeletableEdge,
 };
 
-const CYCLE_EDGE_COLOR = "#ef4444"; // red-500
+const CYCLE_EDGE_COLOR = "var(--danger)";
 const CYCLE_EDGE_STROKE_WIDTH = 2.5;
 
 const MINIMAP_COLORS: Record<ChainNodeState, string> = {

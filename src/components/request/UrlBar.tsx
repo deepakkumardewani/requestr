@@ -61,7 +61,7 @@ const SAVE_ACTION = "saveCurrent";
 const SEND_ACTION = "registrySendRequest";
 
 const TYPE_BADGE_CLASS =
-  "flex h-8 w-[110px] shrink-0 items-center justify-center rounded border border-theme-accent/20 bg-theme-accent/5 text-xs font-semibold text-theme-accent";
+  "flex h-8 w-[110px] shrink-0 items-center justify-center rounded border border-theme-accent/20 bg-theme-accent/5 text-xs font-semibold text-theme-accent-text";
 
 type UrlBarProps = {
   tabId: string;
@@ -160,7 +160,7 @@ export function UrlBar({ tabId, send, cancel, isLoading }: UrlBarProps) {
                 render={
                   <Button
                     size="sm"
-                    className="h-9 min-w-[90px] gap-1.5 bg-theme-accent text-[#0d1117] text-xs font-bold shadow-sm hover:bg-theme-accent/90"
+                    className="h-9 min-w-[90px] gap-1.5 bg-theme-accent text-on-accent text-xs font-bold shadow-sm hover:bg-theme-accent/90"
                     onClick={isLoading ? cancel : handleSend}
                     disabled={!isLoading && !tab.url.trim()}
                     data-testid="send-request-btn"
@@ -169,7 +169,7 @@ export function UrlBar({ tabId, send, cancel, isLoading }: UrlBarProps) {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
                     {t("cancel")}
                   </>
                 ) : (
@@ -523,7 +523,7 @@ export function UrlBar({ tabId, send, cancel, isLoading }: UrlBarProps) {
               render={
                 <Button
                   size="sm"
-                  className="h-9 min-w-[90px] gap-1.5 bg-theme-accent text-[#0d1117] text-xs font-bold shadow-sm hover:bg-theme-accent/90"
+                  className="h-9 min-w-[90px] gap-1.5 bg-theme-accent text-on-accent text-xs font-bold shadow-sm hover:bg-theme-accent/90"
                   onClick={isLoading ? cancel : handleSend}
                   disabled={!isLoading && !httpTab.url.trim()}
                   data-testid="send-request-btn"
@@ -532,7 +532,7 @@ export function UrlBar({ tabId, send, cancel, isLoading }: UrlBarProps) {
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
                   {t("cancel")}
                 </>
               ) : (

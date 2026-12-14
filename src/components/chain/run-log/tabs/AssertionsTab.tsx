@@ -67,7 +67,7 @@ function AssertionRow({
       <div className="flex items-center gap-1.5 font-mono">
         {result.passed ? (
           <Check
-            className="h-3 w-3 shrink-0 text-emerald-600"
+            className="h-3 w-3 shrink-0 text-success"
             aria-label={t("nodeAssertionsResultPass")}
           />
         ) : (

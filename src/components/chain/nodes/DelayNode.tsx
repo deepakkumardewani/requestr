@@ -68,7 +68,7 @@ function DelayNodeInner({ data }: { data: DelayNodeData }) {
     >
       <div className="flex items-center gap-2">
         {/* Clock stays amber — Loader2 in StateIcon shows running state */}
-        <Clock className="h-4 w-4 shrink-0 text-amber-400" aria-hidden />
+        <Clock className="h-4 w-4 shrink-0 text-warning" aria-hidden />
 
         <div className="flex items-center gap-1 text-sm">
           <span className="text-muted-foreground text-xs">

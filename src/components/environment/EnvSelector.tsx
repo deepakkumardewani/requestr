@@ -55,7 +55,7 @@ export function EnvSelector() {
           className="flex h-8 w-full items-center justify-between rounded-md border border-theme-accent/20 bg-theme-accent/5 px-2 text-xs hover:bg-theme-accent/10"
         >
           <span className="flex items-center gap-1.5 truncate">
-            <Globe className="h-3 w-3 shrink-0 text-theme-accent" />
+            <Globe className="h-3 w-3 shrink-0 text-theme-accent-text" />
             <span className="truncate">
               {activeEnv?.name ?? "No Environment"}
             </span>

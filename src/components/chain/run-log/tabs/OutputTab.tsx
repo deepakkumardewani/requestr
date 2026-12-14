@@ -62,7 +62,7 @@ export function OutputTab({ step }: OutputTabProps) {
         <span
           className={cn(
             "font-mono font-medium",
-            response.status >= 400 ? "text-destructive" : "text-emerald-600",
+            response.status >= 400 ? "text-destructive" : "text-success",
           )}
         >
           {response.status} {response.statusText}
@@ -88,7 +88,7 @@ export function OutputTab({ step }: OutputTabProps) {
       <Button
         variant="outline"
         size="sm"
-        className="h-6 self-start text-xs"
+        className="h-6 self-start text-xs focus-visible:ring-2 focus-visible:ring-ring"
         disabled={!parsedBody}
         onClick={() => setExplorerOpen((open) => !open)}
       >

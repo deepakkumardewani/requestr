@@ -34,7 +34,7 @@ function MergeNodeInner({ data }: { data: MergeNodeData }) {
       isKeyboardFocused={data.isKeyboardFocused}
       toolbar={toolbar}
       icon={GitMerge}
-      iconClassName="text-violet-400"
+      iconClassName="text-violet"
       title={t("blockMenuMergeName")}
       subtitle={
         mode === "all" ? t("mergeNodeSubtitleAll") : t("mergeNodeSubtitleAny")

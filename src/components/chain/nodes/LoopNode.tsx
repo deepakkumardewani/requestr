@@ -57,7 +57,7 @@ function LoopNodeInner({ data }: { data: LoopNodeData }) {
       toolbar={toolbar}
       sourceHandles={LOOP_SOURCE_HANDLES}
       icon={Repeat}
-      iconClassName="text-violet-400"
+      iconClassName="text-violet"
       title={t("blockMenuLoopName")}
       subtitle={
         itemAlias
@@ -69,7 +69,7 @@ function LoopNodeInner({ data }: { data: LoopNodeData }) {
       }
       detail={
         pairedCollectLabel && (
-          <span className="block text-[9px] text-emerald-400 truncate">
+          <span className="block text-[9px] text-success truncate">
             → {pairedCollectLabel}
           </span>
         )

@@ -74,25 +74,25 @@ export function GraphQLTabs({ tabId }: GraphQLTabsProps) {
           <TabsTrigger
             value="query"
             data-testid="request-tab-graphql-query"
-            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
           >
             Query
           </TabsTrigger>
           <TabsTrigger
             value="variables"
             data-testid="request-tab-graphql-variables"
-            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
           >
             Variables
           </TabsTrigger>
           <TabsTrigger
             value="headers"
             data-testid="request-tab-headers"
-            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
           >
             Headers
             {enabledHeadersCount > 0 && (
-              <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent">
+              <span className="ml-1 rounded-full bg-theme-accent/20 px-1.5 py-0.5 text-[10px] text-theme-accent-text">
                 {enabledHeadersCount}
               </span>
             )}
@@ -100,7 +100,7 @@ export function GraphQLTabs({ tabId }: GraphQLTabsProps) {
           <TabsTrigger
             value="auth"
             data-testid="request-tab-auth"
-            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent"
+            className="h-8 rounded-none border-b-2 border-transparent px-3 text-xs data-[state=active]:border-b-theme-accent data-[state=active]:text-theme-accent-text"
           >
             Auth
             {tab.auth.type !== "none" && (
@@ -115,7 +115,7 @@ export function GraphQLTabs({ tabId }: GraphQLTabsProps) {
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 gap-1.5 text-[11px] text-muted-foreground hover:text-destructive"
+              className="h-6 gap-1.5 text-[11px] text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => updateTabState(tabId, { query: "" })}
               title="Clear query"
             >

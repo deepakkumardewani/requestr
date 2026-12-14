@@ -5,9 +5,9 @@ import { useState } from "react";
 import type { DiffKind, DiffNode } from "@/lib/jsonDiff";
 
 const KIND_STYLES: Record<DiffKind, string> = {
-  added: "bg-emerald-500/10 text-emerald-400",
-  removed: "bg-red-500/10 text-red-400",
-  changed: "bg-amber-500/10 text-amber-400",
+  added: "bg-success/10 text-success",
+  removed: "bg-danger/10 text-danger",
+  changed: "bg-warning/10 text-warning",
   unchanged: "text-muted-foreground",
 };
 
@@ -55,7 +55,7 @@ function DiffNodeRow({ node, depth }: DiffNodeRowProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="mr-0.5 shrink-0 opacity-60 hover:opacity-100"
+            className="mr-0.5 shrink-0 rounded-sm opacity-60 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {expanded ? (
               <ChevronDown className="h-3 w-3" />
@@ -77,11 +77,11 @@ function DiffNodeRow({ node, depth }: DiffNodeRowProps) {
           <span className="ml-1 break-all">
             {node.kind === "changed" ? (
               <>
-                <span className="text-red-400 line-through opacity-70">
+                <span className="text-danger line-through opacity-70">
                   {formatValue(node.leftValue)}
                 </span>
                 <span className="mx-1 opacity-50">→</span>
-                <span className="text-emerald-400">
+                <span className="text-success">
                   {formatValue(node.rightValue)}
                 </span>
               </>

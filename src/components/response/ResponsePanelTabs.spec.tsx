@@ -126,7 +126,7 @@ describe("ResponsePanel — tab restructure (Epic 3.1)", () => {
     const tab = screen.getByTestId("response-tab-console");
     expect(tab).toHaveClass(
       "data-active:border-b-theme-accent",
-      "data-active:hover:text-theme-accent",
+      "data-active:hover:text-theme-accent-text",
       "group-data-[variant=default]/tabs-list:data-active:shadow-none",
     );
   });

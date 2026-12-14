@@ -115,7 +115,7 @@ export function SubChainPicker({
                     {refused ? (
                       <Ban className="h-4 w-4 shrink-0 text-destructive" />
                     ) : (
-                      <Workflow className="h-4 w-4 shrink-0 text-cyan-400" />
+                      <Workflow className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" />
                     )}
                     <div className="flex flex-col flex-1 min-w-0">
                       <span className="text-[13px] font-medium truncate text-foreground/90 leading-tight">

@@ -122,7 +122,7 @@ export function ConditionConfigPanel({
       <SheetContent side="right" className="w-[400px] flex flex-col gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border">
           <SheetTitle className="flex items-center gap-2 text-sm">
-            <GitBranch className="h-4 w-4 text-violet-400" />
+            <GitBranch className="h-4 w-4 text-violet" />
             {t("conditionConfigTitle")}
           </SheetTitle>
         </SheetHeader>

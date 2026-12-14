@@ -93,7 +93,7 @@ interface ResponseRowProps {
 function ResponseRow({ status, meta }: ResponseRowProps) {
   return (
     <p className="flex items-center gap-2 font-mono text-xs">
-      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
+      <span className="rounded border border-success/30 bg-success/10 px-1.5 py-0.5 text-[10px] font-bold text-success">
         {status}
       </span>
       <span className="text-muted-foreground">{meta}</span>

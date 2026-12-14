@@ -352,7 +352,7 @@ export function ArrowConfigPanelBody({
           </Button>
           {promotion && (
             <span
-              className="inline-flex items-center self-center rounded border border-violet-500/30 bg-violet-500/20 px-1.5 py-0.5 text-[10px] font-medium text-violet-400"
+              className="inline-flex items-center self-center rounded border border-violet/30 bg-violet-subtle px-1.5 py-0.5 text-[10px] font-medium text-violet-foreground"
               title={t("arrowConfigPromotionTitle", {
                 varName: promotion.envVarName,
                 envName: promotionEnvName,

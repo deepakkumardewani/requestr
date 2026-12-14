@@ -156,7 +156,7 @@ export function HealthPopoverContent({
         <button
           type="button"
           onClick={onViewHistory}
-          className="flex items-center gap-1 text-[11px] text-theme-accent hover:underline"
+          className="flex items-center gap-1 text-[11px] text-theme-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         >
           View in History
           <ExternalLink className="h-3 w-3" />

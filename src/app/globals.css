@@ -58,6 +58,10 @@
   --color-theme-accent: rgb(
     var(--theme-accent-r) var(--theme-accent-g) var(--theme-accent-b)
   );
+  /* Accent as text: darkened in light, bright in dark (picked in :root / .dark below) */
+  --color-method-accent-text: var(--method-accent-text);
+  --color-theme-accent-text: var(--theme-accent-text);
+  --color-on-accent: var(--on-accent);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
@@ -81,8 +85,22 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-violet: var(--violet);
+  --color-violet-foreground: var(--violet-foreground);
+  --color-violet-subtle: var(--violet-subtle);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -121,6 +139,22 @@
   --theme-accent-r: 52;
   --theme-accent-g: 211;
   --theme-accent-b: 153;
+  /* Light-theme text variants of the two accents (emerald defaults for first paint;
+     the hooks overwrite these inline). */
+  --method-accent-text-r: 0;
+  --method-accent-text-g: 120;
+  --method-accent-text-b: 79;
+  --theme-accent-text-r: 0;
+  --theme-accent-text-g: 120;
+  --theme-accent-text-b: 79;
+  --method-accent-text: rgb(
+    var(--method-accent-text-r) var(--method-accent-text-g)
+      var(--method-accent-text-b)
+  );
+  --theme-accent-text: rgb(
+    var(--theme-accent-text-r) var(--theme-accent-text-g)
+      var(--theme-accent-text-b)
+  );
 
   /* Per-method static color tokens (mirrored from METHOD_PALETTE in lib/constants.ts) */
   --method-get: rgb(52 211 153);
@@ -155,33 +189,52 @@
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
+  --muted-foreground: oklch(0.5 0.016 286);
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --warning: oklch(0.52 0.12 65);
-  --warning-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.48 0.185 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  /* Semantic status tokens. --x is the accent (text >= 4.5:1 on background, also
+     fill/border); --x-foreground is text on --x-subtle and on the background. */
+  --warning: oklch(0.5 0.13 70);
+  --warning-foreground: oklch(0.45 0.1 70);
+  --warning-subtle: oklch(0.96 0.03 70);
+  --success: oklch(0.5 0.15 155);
+  --success-foreground: oklch(0.45 0.11 155);
+  --success-subtle: oklch(0.96 0.03 155);
+  --info: oklch(0.5 0.16 250);
+  --info-foreground: oklch(0.45 0.12 250);
+  --info-subtle: oklch(0.96 0.03 250);
+  --danger: oklch(0.5 0.19 25);
+  --danger-foreground: oklch(0.45 0.14 25);
+  --danger-subtle: oklch(0.96 0.03 25);
+  --violet: oklch(0.5 0.19 295);
+  --violet-foreground: oklch(0.45 0.14 295);
+  --violet-subtle: oklch(0.96 0.03 295);
+  /* Text on bright accent fills (Send, Connect); near-black in both themes, ~#0d1117 */
+  --on-accent: oklch(0.17 0.01 260);
   --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
+  --input: oklch(0.63 0.012 286);
+  --ring: oklch(0.56 0.1 165);
+  /* One categorical set, distinct hues (>= 3:1 on white) */
+  --chart-1: oklch(0.55 0.14 163);
+  --chart-2: oklch(0.55 0.17 255);
+  --chart-3: oklch(0.62 0.14 75);
+  --chart-4: oklch(0.55 0.2 300);
+  --chart-5: oklch(0.58 0.2 25);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.596 0.145 163.225);
+  --sidebar-primary: oklch(0.52 0.13 164);
   --sidebar-primary-foreground: oklch(0.979 0.021 166.113);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --sidebar-ring: oklch(0.56 0.1 165);
 
   /* Chain canvas: edges, labels, minimap (light) */
   --chain-edge-branch: oklch(0.52 0.22 290);
-  --chain-edge-branch-label: oklch(0.58 0.2 290);
+  --chain-edge-branch-label: oklch(0.52 0.2 290);
   --chain-edge-label-bg: oklch(0.96 0.01 260);
   --chain-edge-fail: oklch(0.577 0.245 27.325);
   --chain-edge-success: oklch(0.55 0.16 155);
@@ -204,10 +257,10 @@
 
   --timing-na-stripe-a: oklch(0.93 0.01 260);
   --timing-na-stripe-b: oklch(0.88 0.01 260);
-  --timing-dns: oklch(0.72 0.02 260);
+  --timing-dns: oklch(0.62 0.02 260);
   --timing-tcp: oklch(0.58 0.18 275);
   --timing-tls: oklch(0.55 0.22 290);
-  --timing-ttfb: oklch(0.78 0.14 85);
+  --timing-ttfb: oklch(0.62 0.14 75);
   --timing-download: oklch(0.62 0.17 155);
 }
 
@@ -228,25 +281,45 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.432 0.095 166.913);
-  --primary-foreground: oklch(0.979 0.021 166.113);
+  --primary: oklch(0.62 0.12 165);
+  --primary-foreground: oklch(0.16 0.03 166);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.274 0.006 286.033);
   --muted-foreground: oklch(0.705 0.015 286.067);
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --warning: oklch(0.82 0.15 80);
-  --warning-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.76 0.14 22.216);
+  --destructive-foreground: oklch(0.16 0.02 25);
+  --warning: oklch(0.74 0.15 70);
+  --warning-foreground: oklch(0.85 0.1 70);
+  --warning-subtle: oklch(0.28 0.06 70);
+  --success: oklch(0.74 0.15 155);
+  --success-foreground: oklch(0.85 0.1 155);
+  --success-subtle: oklch(0.28 0.06 155);
+  --info: oklch(0.74 0.15 250);
+  --info-foreground: oklch(0.85 0.1 250);
+  --info-subtle: oklch(0.28 0.06 250);
+  --danger: oklch(0.74 0.15 25);
+  --danger-foreground: oklch(0.85 0.1 25);
+  --danger-subtle: oklch(0.28 0.06 25);
+  --violet: oklch(0.74 0.15 295);
+  --violet-foreground: oklch(0.85 0.1 295);
+  --violet-subtle: oklch(0.28 0.06 295);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 36%);
   --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
+  --chart-1: oklch(0.72 0.15 163);
+  --chart-2: oklch(0.72 0.15 255);
+  --chart-3: oklch(0.78 0.14 80);
+  --chart-4: oklch(0.72 0.17 300);
+  --chart-5: oklch(0.72 0.16 25);
+  --method-accent-text: rgb(
+    var(--method-accent-r) var(--method-accent-g) var(--method-accent-b)
+  );
+  --theme-accent-text: rgb(
+    var(--theme-accent-r) var(--theme-accent-g) var(--theme-accent-b)
+  );
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.696 0.17 162.48);
@@ -266,7 +339,7 @@
   --chain-edge-neutral-label: oklch(0.68 0.02 260);
   --chain-canvas-bg: var(--background);
   --chain-canvas-dots-color: oklch(0.45 0.02 260);
-  --chain-minimap-idle: oklch(0.35 0.02 260);
+  --chain-minimap-idle: oklch(0.53 0.02 260);
   --chain-minimap-running: oklch(0.58 0.2 250);
   --chain-minimap-passed: oklch(0.65 0.19 155);
   --chain-minimap-failed: oklch(0.63 0.22 25);

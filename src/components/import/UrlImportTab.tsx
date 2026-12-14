@@ -40,7 +40,7 @@ export function UrlImportTab({
             className={cn(
               "h-4 w-4 transition-transform duration-300 motion-reduce:transition-none",
               isFetching
-                ? "scale-110 text-theme-accent motion-safe:animate-pulse"
+                ? "scale-110 text-theme-accent-text motion-safe:animate-pulse"
                 : "text-muted-foreground",
             )}
             aria-hidden
