@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ABSOLUTE_DATE_TIME_FORMAT } from "@/lib/formatEntityDate";
 
 type RelativeTimeProps = {
   /** Epoch milliseconds. */
@@ -19,12 +20,12 @@ type RelativeTimeProps = {
    */
   now?: number;
   className?: string;
+  /** Makes the trigger tabbable so the exact-date tooltip opens on keyboard focus. */
+  focusable?: boolean;
+  /** Tooltip placement; defaults to the shared tooltip default. */
+  side?: "top" | "bottom";
+  align?: "start" | "center" | "end";
 };
-
-const ABSOLUTE_FORMAT = {
-  dateStyle: "medium",
-  timeStyle: "medium",
-} as const satisfies Intl.DateTimeFormatOptions;
 
 type RelativeTimeViewProps = RelativeTimeProps & { now: number };
 
@@ -32,6 +33,9 @@ function RelativeTimeView({
   timestamp,
   now,
   className,
+  focusable,
+  side,
+  align,
 }: RelativeTimeViewProps) {
   const format = useFormatter();
   if (!Number.isFinite(timestamp)) return null;
@@ -43,13 +47,14 @@ function RelativeTimeView({
           <time
             dateTime={new Date(timestamp).toISOString()}
             className={className}
+            tabIndex={focusable ? 0 : undefined}
           />
         }
       >
         {format.relativeTime(timestamp, now)}
       </TooltipTrigger>
-      <TooltipContent>
-        {format.dateTime(timestamp, ABSOLUTE_FORMAT)}
+      <TooltipContent side={side} align={align}>
+        {format.dateTime(timestamp, ABSOLUTE_DATE_TIME_FORMAT)}
       </TooltipContent>
     </Tooltip>
   );

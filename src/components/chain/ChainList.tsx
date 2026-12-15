@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { ChainRowMeta } from "@/components/chain/ChainRowMeta";
+import { RelativeNowProvider } from "@/components/chain/RelativeNowProvider";
 import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
@@ -102,79 +104,84 @@ export function ChainList({ isCreating, onCreatingDone }: ChainListProps) {
           />
         </div>
       ) : (
-        <div className="space-y-0.5">
-          {chainList.map((chain) => (
-            <div
-              key={chain.id}
-              data-testid={`chain-list-item-${chain.id}`}
-              className="group flex items-center gap-1.5 rounded px-2 py-1.5 hover:bg-muted cursor-pointer"
-              onClick={() => {
-                if (editingId !== chain.id) router.push(`/chain/${chain.id}`);
-              }}
-            >
-              <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <RelativeNowProvider>
+          <div className="space-y-0.5">
+            {chainList.map((chain) => (
+              <div
+                key={chain.id}
+                data-testid={`chain-list-item-${chain.id}`}
+                className="group flex items-center gap-1.5 rounded px-2 py-1.5 hover:bg-muted cursor-pointer"
+                onClick={() => {
+                  if (editingId !== chain.id) router.push(`/chain/${chain.id}`);
+                }}
+              >
+                <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
 
-              {editingId === chain.id ? (
-                <Input
-                  autoFocus
-                  data-testid="chain-rename-input"
-                  className="h-5 py-0 text-xs flex-1"
-                  value={editName}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => setEditName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      renameChain(chain.id, editName.trim() || chain.name);
-                      setEditingId(null);
-                    }
-                    if (e.key === "Escape") setEditingId(null);
-                  }}
-                  onBlur={() => {
-                    renameChain(chain.id, editName.trim() || chain.name);
-                    setEditingId(null);
-                  }}
-                />
-              ) : (
-                <span className="flex-1 truncate text-sm">{chain.name}</span>
-              )}
+                <div className="min-w-0 flex-1">
+                  {editingId === chain.id ? (
+                    <Input
+                      autoFocus
+                      data-testid="chain-rename-input"
+                      className="h-5 py-0 text-xs flex-1"
+                      value={editName}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => setEditName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          renameChain(chain.id, editName.trim() || chain.name);
+                          setEditingId(null);
+                        }
+                        if (e.key === "Escape") setEditingId(null);
+                      }}
+                      onBlur={() => {
+                        renameChain(chain.id, editName.trim() || chain.name);
+                        setEditingId(null);
+                      }}
+                    />
+                  ) : (
+                    <span className="block truncate text-sm">{chain.name}</span>
+                  )}
+                  <ChainRowMeta chain={chain} />
+                </div>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  data-testid={`chain-list-more-btn-${chain.id}`}
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <MoreHorizontal className="h-3 w-3" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" finalFocus={false}>
-                  <DropdownMenuItem
-                    data-testid="chain-rename-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditName(chain.name);
-                      setEditingId(chain.id);
-                    }}
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    data-testid={`chain-list-more-btn-${chain.id}`}
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <Pencil className="mr-2 h-3.5 w-3.5" />
-                    {t("common.rename")}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    data-testid="chain-delete-btn"
-                    className="text-destructive focus:text-destructive"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setPendingDeleteId(chain.id);
-                    }}
-                  >
-                    <Trash2 className="mr-2 h-3.5 w-3.5" />
-                    {t("common.delete")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          ))}
-        </div>
+                    <MoreHorizontal className="h-3 w-3" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" finalFocus={false}>
+                    <DropdownMenuItem
+                      data-testid="chain-rename-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditName(chain.name);
+                        setEditingId(chain.id);
+                      }}
+                    >
+                      <Pencil className="mr-2 h-3.5 w-3.5" />
+                      {t("common.rename")}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      data-testid="chain-delete-btn"
+                      className="text-destructive focus:text-destructive"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPendingDeleteId(chain.id);
+                      }}
+                    >
+                      <Trash2 className="mr-2 h-3.5 w-3.5" />
+                      {t("common.delete")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            ))}
+          </div>
+        </RelativeNowProvider>
       )}
 
       <ConfirmDeleteDialog

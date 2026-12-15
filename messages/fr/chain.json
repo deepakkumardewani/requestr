@@ -559,5 +559,7 @@
   "connectionNotAllowed": "Cette connexion n'est pas autorisée",
   "missingRequestTitle": "Requête manquante",
   "missingRequestHint": "Cette requête a été supprimée ou n'a pas été restaurée. Retirez le bloc de la chaîne.",
-  "resolveMissingRequestToRun": "Retirez la requête manquante de la chaîne pour l'exécuter"
+  "resolveMissingRequestToRun": "Retirez la requête manquante de la chaîne pour l'exécuter",
+  "rowCreated": "Créée <time></time>",
+  "rowStepCount": "{count, plural, =0 {0 étape} one {# étape} other {# étapes}}"
 }

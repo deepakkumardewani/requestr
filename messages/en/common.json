@@ -158,5 +158,7 @@
   "envVar": {
     "missing": "{name} is not defined in the active environment",
     "empty": "{name} is defined but its value is empty"
-  }
+  },
+  "entityCreated": "Created {date}",
+  "entityUpdated": "Updated {date}"
 }

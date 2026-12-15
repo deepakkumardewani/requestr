@@ -46,6 +46,7 @@ import { useRevealedRow } from "@/stores/useSidebarRevealStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { CollectionRequestTree } from "./CollectionRequestTree";
+import { EntityMetaTooltip } from "./EntityMetaTooltip";
 
 /** The accordion item of one collection; marks itself and scrolls into view when Relay's Open reveals it. */
 function CollectionAccordionItem({
@@ -97,6 +98,7 @@ export function CollectionTree() {
   const [editName, setEditName] = useState("");
   const [newCollectionName, setNewCollectionName] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
   const newCollectionInputRef = useRef<HTMLInputElement>(null);
 
@@ -214,85 +216,107 @@ export function CollectionTree() {
               className="group/collection border-none"
               data-testid={`collection-item-${collection.id}`}
             >
-              <ContextMenu>
+              <ContextMenu
+                onOpenChange={(open) =>
+                  setMenuOpenId(open ? collection.id : null)
+                }
+              >
                 <ContextMenuTrigger>
-                  <AccordionTrigger
-                    chevronLeft
-                    className="flex-1 cursor-pointer rounded px-2 py-1.5 transition-colors hover:bg-muted hover:no-underline focus-visible:ring-2 focus-visible:ring-ring/50 aria-expanded:bg-muted/40 group-data-[selected]/collection:bg-accent [&>[data-slot=accordion-trigger]]:min-w-0"
-                    action={
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 pointer-events-none transition-opacity group-hover/accordion-header:opacity-100 group-hover/accordion-header:pointer-events-auto hover:bg-foreground/10 dark:hover:bg-white/20"
-                          onClick={(e) => e.stopPropagation()}
-                          data-testid={`collection-more-btn-${collection.id}`}
-                        >
-                          <MoreHorizontal className="h-3 w-3" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              const created = createFolder(collection.id);
-                              setRenamingFolderId(created.id);
-                            }}
-                          >
-                            <FolderPlus className="mr-2 h-3.5 w-3.5" />
-                            New Folder
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            data-testid="collection-rename-btn"
-                            onClick={() => {
-                              setEditName(collection.name);
-                              setEditingId(collection.id);
-                            }}
-                          >
-                            <Pencil className="mr-2 h-3.5 w-3.5" />
-                            Rename
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() =>
-                              downloadPostmanCollection(
-                                collection,
-                                collectionRequests,
-                                folders.filter(
-                                  (folder) =>
-                                    folder.collectionId === collection.id,
-                                ),
-                              )
+                  <EntityMetaTooltip
+                    createdAt={collection.createdAt}
+                    updatedAt={collection.updatedAt}
+                    suppressed={
+                      menuOpenId === collection.id ||
+                      editingId === collection.id
+                    }
+                    render={
+                      <AccordionTrigger
+                        chevronLeft
+                        className="flex-1 cursor-pointer rounded px-2 py-1.5 transition-colors hover:bg-muted hover:no-underline focus-visible:ring-2 focus-visible:ring-ring/50 aria-expanded:bg-muted/40 group-data-[selected]/collection:bg-accent [&>[data-slot=accordion-trigger]]:min-w-0"
+                        action={
+                          <DropdownMenu
+                            onOpenChange={(open) =>
+                              setMenuOpenId(open ? collection.id : null)
                             }
                           >
-                            <Download className="mr-2 h-3.5 w-3.5" />
-                            Export as Postman
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            role="menuitemcheckbox"
-                            aria-checked={groupedCollectionIds.includes(
-                              collection.id,
-                            )}
-                            onClick={() =>
-                              setGrouped(
-                                collection.id,
-                                !groupedCollectionIds.includes(collection.id),
-                              )
-                            }
-                            data-testid="collection-group-by-method"
-                          >
-                            <Layers className="mr-2 h-3.5 w-3.5" />
-                            {t("groupByMethod")}
-                            {groupedCollectionIds.includes(collection.id) && (
-                              <Check className="ml-auto h-3.5 w-3.5" />
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            data-testid="collection-delete-btn"
-                            onClick={() => setPendingDeleteId(collection.id)}
-                          >
-                            <Trash2 className="mr-2 h-3.5 w-3.5" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                            <DropdownMenuTrigger
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 pointer-events-none transition-opacity group-hover/accordion-header:opacity-100 group-hover/accordion-header:pointer-events-auto hover:bg-foreground/10 dark:hover:bg-white/20"
+                              onClick={(e) => e.stopPropagation()}
+                              data-testid={`collection-more-btn-${collection.id}`}
+                            >
+                              <MoreHorizontal className="h-3 w-3" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  const created = createFolder(collection.id);
+                                  setRenamingFolderId(created.id);
+                                }}
+                              >
+                                <FolderPlus className="mr-2 h-3.5 w-3.5" />
+                                New Folder
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                data-testid="collection-rename-btn"
+                                onClick={() => {
+                                  setEditName(collection.name);
+                                  setEditingId(collection.id);
+                                }}
+                              >
+                                <Pencil className="mr-2 h-3.5 w-3.5" />
+                                Rename
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  downloadPostmanCollection(
+                                    collection,
+                                    collectionRequests,
+                                    folders.filter(
+                                      (folder) =>
+                                        folder.collectionId === collection.id,
+                                    ),
+                                  )
+                                }
+                              >
+                                <Download className="mr-2 h-3.5 w-3.5" />
+                                Export as Postman
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                role="menuitemcheckbox"
+                                aria-checked={groupedCollectionIds.includes(
+                                  collection.id,
+                                )}
+                                onClick={() =>
+                                  setGrouped(
+                                    collection.id,
+                                    !groupedCollectionIds.includes(
+                                      collection.id,
+                                    ),
+                                  )
+                                }
+                                data-testid="collection-group-by-method"
+                              >
+                                <Layers className="mr-2 h-3.5 w-3.5" />
+                                {t("groupByMethod")}
+                                {groupedCollectionIds.includes(
+                                  collection.id,
+                                ) && <Check className="ml-auto h-3.5 w-3.5" />}
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                data-testid="collection-delete-btn"
+                                onClick={() =>
+                                  setPendingDeleteId(collection.id)
+                                }
+                              >
+                                <Trash2 className="mr-2 h-3.5 w-3.5" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        }
+                      />
                     }
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -339,7 +363,7 @@ export function CollectionTree() {
                         {collectionRequests.length}
                       </span>
                     </div>
-                  </AccordionTrigger>
+                  </EntityMetaTooltip>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
                   <ContextMenuItem

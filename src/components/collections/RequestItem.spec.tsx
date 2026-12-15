@@ -148,6 +148,33 @@ describe("RequestItem", () => {
     expect(useTabsStore.getState().activeTabId).toBe(existingTabId);
   });
 
+  it("keeps the created/updated tooltip closed while the more menu is open", async () => {
+    const user = userEvent.setup();
+    const req = minimalRequest({
+      createdAt: 1_700_000_000_000,
+      updatedAt: 1_700_100_000_000,
+    });
+    useCollectionsStore.setState({
+      collections: [{ id: "col-1", name: "API", createdAt: 1, updatedAt: 1 }],
+      requests: [req],
+    });
+
+    render(<RequestItem request={req} isActive={false} />);
+    const row = screen.getByTestId("request-item");
+
+    await user.hover(row);
+    expect(await screen.findByText(/^Created /)).toBeInTheDocument();
+
+    await user.click(screen.getByTestId("request-item-more-btn"));
+    await screen.findByTestId("request-rename-btn");
+
+    // Re-enter the row and wait well past the tooltip delay: it must stay shut.
+    await user.unhover(row);
+    await user.hover(row);
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(screen.queryByText(/^Created /)).not.toBeInTheDocument();
+  });
+
   it("starts inline rename from dropdown and commits on blur", async () => {
     const user = userEvent.setup();
     const req = minimalRequest({ name: "Old" });

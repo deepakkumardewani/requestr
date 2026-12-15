@@ -158,5 +158,7 @@
   "envVar": {
     "missing": "{name} はアクティブな環境で定義されていません",
     "empty": "{name} は定義されていますが、値が空です"
-  }
+  },
+  "entityCreated": "作成: {date}",
+  "entityUpdated": "更新: {date}"
 }

@@ -22,6 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TOUR_ANCHORS } from "@/lib/tour/tourAnchors";
+import { cn } from "@/lib/utils";
 import { useChainStore } from "@/stores/useChainStore";
 import { useCollectionsStore } from "@/stores/useCollectionsStore";
 import { useFolderExpandStore } from "@/stores/useFolderExpandStore";
@@ -68,6 +69,24 @@ function PinnedSection() {
   );
 }
 
+/** Header actions stay hidden until hover or keyboard focus reaches them. */
+function HeaderActionButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={cn(
+        "h-5 w-5 shrink-0 pointer-events-none opacity-0 transition-opacity group-hover/accordion-header:pointer-events-auto group-hover/accordion-header:opacity-100 group-focus-within/accordion-header:pointer-events-auto group-focus-within/accordion-header:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function CollectionsSectionActions() {
   const t = useTranslations("navigation");
   const setIsCreatingCollection = useUIStore((s) => s.setIsCreatingCollection);
@@ -86,13 +105,10 @@ function CollectionsSectionActions() {
           <Tooltip>
             <TooltipTrigger
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <HeaderActionButton
                   aria-label={
                     allExpanded ? "Collapse all folders" : "Expand all folders"
                   }
-                  className="h-5 w-5 shrink-0 pointer-events-none opacity-0 transition-opacity group-hover/accordion-header:pointer-events-auto group-hover/accordion-header:opacity-100"
                   data-testid="toggle-all-folders-btn"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -113,18 +129,15 @@ function CollectionsSectionActions() {
           </Tooltip>
         </TooltipProvider>
       )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      <HeaderActionButton
         aria-label={t("addCollection")}
-        className="h-5 w-5 shrink-0 pointer-events-none opacity-0 transition-opacity group-hover/accordion-header:pointer-events-auto group-hover/accordion-header:opacity-100"
         onClick={(e) => {
           e.stopPropagation();
           setIsCreatingCollection(true);
         }}
       >
         <Plus className="h-3.5 w-3.5" />
-      </Button>
+      </HeaderActionButton>
     </div>
   );
 }
@@ -246,18 +259,16 @@ export function SidebarMainTab({
             chevronLeft
             className="hover:no-underline"
             action={
-              <Button
-                variant="ghost"
-                size="icon-sm"
+              <HeaderActionButton
                 aria-label={t("newChainAria")}
-                className="ml-auto h-5 w-5 shrink-0 pointer-events-none opacity-0 transition-opacity group-hover/accordion-header:pointer-events-auto group-hover/accordion-header:opacity-100"
+                className="ml-auto"
                 onClick={(e) => {
                   e.stopPropagation();
                   onNewChain();
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
-              </Button>
+              </HeaderActionButton>
             }
           >
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

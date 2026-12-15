@@ -559,5 +559,7 @@
   "connectionNotAllowed": "この接続は許可されていません",
   "missingRequestTitle": "リクエストが見つかりません",
   "missingRequestHint": "このリクエストは削除されたか、復元されませんでした。チェーンからこのブロックを削除してください。",
-  "resolveMissingRequestToRun": "チェーンを実行するには、見つからないリクエストを削除してください"
+  "resolveMissingRequestToRun": "チェーンを実行するには、見つからないリクエストを削除してください",
+  "rowCreated": "<time></time>に作成",
+  "rowStepCount": "{count, plural, other {#ステップ}}"
 }

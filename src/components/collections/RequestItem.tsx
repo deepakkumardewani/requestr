@@ -14,6 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { memo, useState } from "react";
 import { toast } from "sonner";
+import { EntityMetaTooltip } from "@/components/collections/EntityMetaTooltip";
 import { HealthDot } from "@/components/collections/HealthDot";
 import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { MethodBadge } from "@/components/common/MethodBadge";
@@ -60,6 +61,9 @@ export const RequestItem = memo(function RequestItem({
   const [editName, setEditName] = useState(request.name);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [codeGenOpen, setCodeGenOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [healthHovered, setHealthHovered] = useState(false);
 
   const openTabForRequest = useTabsStore((s) =>
     s.tabs.find((t) => t.requestId === request.id),
@@ -232,21 +236,28 @@ export const RequestItem = memo(function RequestItem({
   );
 
   return (
-    <ContextMenu>
+    <ContextMenu onOpenChange={setMenuOpen}>
       <ContextMenuTrigger>
-        <div
-          role="button"
-          tabIndex={0}
-          data-testid="request-item"
-          className={`group flex items-center gap-2 rounded px-2 py-1.5 text-sm transition-colors cursor-pointer ${
-            isActive
-              ? "border-l-2 border-l-theme-accent bg-theme-accent/10 pl-[calc(0.5rem-2px)]"
-              : "hover:bg-muted"
-          }`}
-          onClick={handleOpen}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") handleOpen();
-          }}
+        <EntityMetaTooltip
+          createdAt={request.createdAt}
+          updatedAt={request.updatedAt}
+          suppressed={menuOpen || moreOpen || isEditing || healthHovered}
+          render={
+            <div
+              role="button"
+              tabIndex={0}
+              data-testid="request-item"
+              className={`group flex items-center gap-2 rounded px-2 py-1.5 text-sm transition-colors cursor-pointer ${
+                isActive
+                  ? "border-l-2 border-l-theme-accent bg-theme-accent/10 pl-[calc(0.5rem-2px)]"
+                  : "hover:bg-muted"
+              }`}
+              onClick={handleOpen}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") handleOpen();
+              }}
+            />
+          }
         >
           <MethodBadge method={request.method} />
 
@@ -268,7 +279,13 @@ export const RequestItem = memo(function RequestItem({
           )}
 
           {showHealthMonitor && request.url && (
-            <HealthDot method={request.method} url={request.url} />
+            <span
+              className="contents"
+              onPointerEnter={() => setHealthHovered(true)}
+              onPointerLeave={() => setHealthHovered(false)}
+            >
+              <HealthDot method={request.method} url={request.url} />
+            </span>
           )}
 
           {isPinned && (
@@ -278,7 +295,7 @@ export const RequestItem = memo(function RequestItem({
             />
           )}
 
-          <DropdownMenu>
+          <DropdownMenu onOpenChange={setMoreOpen}>
             <DropdownMenuTrigger
               className="flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-foreground/10 dark:hover:bg-white/20"
               onClick={(e) => e.stopPropagation()}
@@ -310,7 +327,7 @@ export const RequestItem = memo(function RequestItem({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+        </EntityMetaTooltip>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-48">
         <ContextMenuGroup>
