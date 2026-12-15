@@ -4,6 +4,8 @@ export const SECRET_MASK = "••••••";
 
 export type EnvironmentExportOptions = {
   includeSecrets: boolean;
+  /** Also hides variables whose name looks secret even when they are not flagged. */
+  isSecretKey?: (key: string) => boolean;
 };
 
 type ExportedVariable = {
@@ -23,12 +25,14 @@ const maskIfFilled = (value: string): string => (value ? SECRET_MASK : "");
 /** Serialize an environment for export; secret values are masked unless opted in. */
 export function serializeEnvironment(
   env: EnvironmentModel,
-  { includeSecrets }: EnvironmentExportOptions,
+  { includeSecrets, isSecretKey }: EnvironmentExportOptions,
 ): EnvironmentExport {
   return {
     name: env.name,
     variables: env.variables.map((variable) => {
-      const hide = variable.isSecret && !includeSecrets;
+      const secret =
+        variable.isSecret || (isSecretKey?.(variable.key) ?? false);
+      const hide = secret && !includeSecrets;
       return {
         key: variable.key,
         initialValue: hide

@@ -188,3 +188,19 @@ export function pruneRuns(runs: RunSummary[]): RunSummary[] {
 
   return sorted;
 }
+
+/** One run reduced to what a list needs: no step bodies, headers or extracted values. */
+export function toRunListItem(run: RunSummary) {
+  return {
+    runId: run.id,
+    status: run.status,
+    trigger: run.trigger,
+    startedAt: run.startedAt,
+    durationMs:
+      run.finishedAt === undefined
+        ? null
+        : Math.max(0, run.finishedAt - run.startedAt),
+    counts: run.counts,
+    stepCount: run.steps.length,
+  };
+}

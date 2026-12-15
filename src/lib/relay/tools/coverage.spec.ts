@@ -24,6 +24,7 @@ const NOT_UNDOABLE = new Set([
   "export_backup",
   "import_backup",
   "export_postman",
+  "export_environment",
   "set_active_environment",
 ]);
 const TEST_START = /\n\s*(?:it|test)(?:\.each\((?:.|\n)*?\))?\(\s*["'`]/;

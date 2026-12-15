@@ -59,3 +59,41 @@ export function getEntriesForKey(
 ): HistoryEntry[] {
   return entries.filter((e) => healthKey(e.method, e.url) === key);
 }
+
+export type LatencyTrend = "improving" | "degrading" | "stable";
+
+/** A change in median latency beyond this share counts as a trend. */
+const TREND_THRESHOLD = 0.2;
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return percentile(sorted, 50);
+}
+
+/**
+ * Compares the median latency of the newer half of the window with the older
+ * half. `entries` are newest-first, like `computeHealthMetrics`; fewer than
+ * `MIN_ENTRIES_FOR_METRICS` entries give null.
+ */
+export function computeLatencyTrend(entries: HistoryEntry[]): {
+  trend: LatencyTrend;
+  recentMedianMs: number;
+  earlierMedianMs: number;
+} | null {
+  if (entries.length < MIN_ENTRIES_FOR_METRICS) return null;
+  const window = entries.slice(0, HEALTH_WINDOW);
+  const split = Math.floor(window.length / 2);
+  const recentMedianMs = median(window.slice(0, split).map((e) => e.duration));
+  const earlierMedianMs = median(window.slice(split).map((e) => e.duration));
+  const change =
+    earlierMedianMs === 0
+      ? 0
+      : (recentMedianMs - earlierMedianMs) / earlierMedianMs;
+  const trend =
+    change > TREND_THRESHOLD
+      ? "degrading"
+      : change < -TREND_THRESHOLD
+        ? "improving"
+        : "stable";
+  return { trend, recentMedianMs, earlierMedianMs };
+}

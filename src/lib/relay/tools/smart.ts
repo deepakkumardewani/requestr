@@ -1,3 +1,9 @@
+import {
+  ASSERTION_TEXT_MAX_CHARS,
+  describeAssertion,
+} from "@/lib/chainAssertions";
+import { findUnsafeSchemaFeature } from "@/lib/schemaValidator";
+import { generateId } from "@/lib/utils";
 import { useHistoryStore } from "@/stores/useHistoryStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import type { HistoryEntry, HttpTab, ResponseData } from "@/types";
@@ -8,12 +14,14 @@ import { buildCollectionDocs } from "../collectionDocs";
 import { summarizeCollection } from "../collectionSummary";
 import { buildCurl, type CurlDraft, parseCurl, templateSecrets } from "../curl";
 import { fenceUntrustedBody } from "../fence";
+import { redactValue } from "../redact";
 import { diffResponses } from "../responseDiff";
 import type { StoreAccess } from "../storeAccess";
 import { requestNotFound } from "./notFound";
 import type { ToolContext, ToolImpl, ToolOutcome } from "./registry";
-import { requestWriteTools } from "./requestWrite";
+import { editRequest, requestWriteTools } from "./requestWrite";
 import type { RelayToolInput } from "./schemas";
+import { ASSERTIONS_PER_REQUEST_MAX } from "./schemas";
 import { UNTRUSTED_NOTICE } from "./workspaceRead";
 
 /**
@@ -189,6 +197,100 @@ const generateTests: ToolImpl<"generate_tests"> = {
   },
 };
 
+/* ------------------------------ assertion results ---------------------------- */
+
+const NO_OPEN_TAB =
+  "this request is not open in a tab, so there are no assertion results: ask the user whether to send it (results are not kept after a reload)";
+const NO_EVALUATION =
+  "this request's tab has no assertion results yet: it has not been sent since it was opened, or it has no assertions. Ask the user whether to send it";
+
+const getAssertionResults: ToolImpl<"get_assertion_results"> = {
+  name: "get_assertion_results",
+  refs: ({ requestId }) => [{ kind: "request", id: requestId }],
+  run: ({ requestId }, { store, redact }) => {
+    const request = store.requests().find((item) => item.id === requestId);
+    if (!request) return fail(requestNotFound(store, requestId));
+    const { hasTab, results } = store.assertionResultsFor(requestId);
+    if (!hasTab)
+      return ok({ requestId, evaluated: false, message: NO_OPEN_TAB });
+    if (!results)
+      return ok({ requestId, evaluated: false, message: NO_EVALUATION });
+    const names = new Map(
+      (request.assertions ?? []).map((a) => [a.id, describeAssertion(a)]),
+    );
+    const clip = (text: string | null) =>
+      text === null
+        ? null
+        : redactValue(text, redact).slice(0, ASSERTION_TEXT_MAX_CHARS);
+    return ok({
+      requestId,
+      evaluated: true,
+      passed: results.filter((r) => r.passed).length,
+      failed: results.filter((r) => !r.passed).length,
+      results: results.map((r) => ({
+        name: names.get(r.assertionId) ?? r.assertionId,
+        passed: r.passed,
+        actual: clip(r.actual),
+      })),
+    });
+  },
+};
+
+/* ----------------------------- persist assertions ---------------------------- */
+
+type AssertionInput =
+  RelayToolInput<"persist_assertions">["assertions"][number];
+
+function toChainAssertion(input: AssertionInput): ChainAssertion {
+  return {
+    id: generateId(),
+    source: input.source,
+    operator: input.operator,
+    enabled: true,
+    ...(input.sourcePath ? { sourcePath: input.sourcePath } : {}),
+    ...(input.expectedValue !== null
+      ? { expectedValue: input.expectedValue }
+      : {}),
+    ...(input.source === "schema" && input.schema
+      ? { schema: input.schema }
+      : {}),
+  };
+}
+
+/** Why an assertion cannot be saved, or null. */
+function assertionProblem(input: AssertionInput): string | null {
+  const needsPath = input.source === "jsonpath" || input.source === "header";
+  if (needsPath && !input.sourcePath) {
+    return `a ${input.source} assertion needs a sourcePath`;
+  }
+  if (input.source !== "schema") return null;
+  if (!input.schema) return "a schema assertion needs a schema";
+  return findUnsafeSchemaFeature(input.schema);
+}
+
+const persistAssertions: ToolImpl<"persist_assertions"> = {
+  name: "persist_assertions",
+  refs: ({ requestId }) => [{ kind: "request", id: requestId }],
+  run: async ({ requestId, assertions }, context) => {
+    const problem = assertions.map(assertionProblem).find(Boolean);
+    if (problem) return fail(problem);
+    return editRequest(
+      context,
+      requestId,
+      (request) => `Added assertions to "${request.name}"`,
+      (request) => {
+        const existing = request.assertions ?? [];
+        const added = newAssertions(existing, assertions.map(toChainAssertion));
+        if (added.length === 0) return NOTHING_NEW;
+        if (existing.length + added.length > ASSERTIONS_PER_REQUEST_MAX) {
+          return `a request holds at most ${ASSERTIONS_PER_REQUEST_MAX} assertions`;
+        }
+        return { assertions: [...existing, ...added] };
+      },
+    );
+  },
+};
+
 /* --------------------------------- docs -------------------------------------- */
 
 function requestsInCollection(store: StoreAccess, collectionId: string) {
@@ -221,5 +323,7 @@ export const smartTools = [
   exportCurl,
   diffResponsesTool,
   generateTests,
+  getAssertionResults,
+  persistAssertions,
   generateDocs,
 ] as const;

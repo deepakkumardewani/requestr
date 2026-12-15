@@ -180,9 +180,14 @@ type AwaitingDecision = { awaiting: boolean; mode: RelayPermissionMode };
 const awaitingDecisions = new Map<string, AwaitingDecision>();
 
 /** Records the decision for a new call under the current mode and returns it. */
-export function recordAwaiting(toolCall: ToolCallInfo): boolean {
+export function recordAwaiting(
+  toolCall: ToolCallInfo,
+  { skipCard = false }: { skipCard?: boolean } = {},
+): boolean {
   const mode = useRelayPermissionStore.getState().mode;
-  const awaiting = awaitsUser(toolCall.toolName, toolCall.input, mode);
+  // A call refused in code (the send cap) runs at once and fails; no card.
+  const awaiting =
+    !skipCard && awaitsUser(toolCall.toolName, toolCall.input, mode);
   awaitingDecisions.set(toolCall.toolCallId, { awaiting, mode });
   return awaiting;
 }

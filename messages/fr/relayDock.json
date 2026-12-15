@@ -34,7 +34,9 @@
     "folderIdRefused": "Cet identifiant correspond à un dossier, pas à une collection. Relay utilisera les outils de dossier.",
     "loadToolsFirst": "Relay doit d'abord charger ce groupe d'outils et va réessayer.",
     "catalogAlreadyImported": "Cette API est déjà importée.",
-    "catalogUnknownSlug": "Cette API ne figure pas dans le catalogue."
+    "catalogUnknownSlug": "Cette API ne figure pas dans le catalogue.",
+    "sendCapReached": "Relay limite le nombre de requêtes envoyées par tour, donc celle-ci n'a pas été envoyée. Envoyez-en moins à la fois, ou lancez une chaîne.",
+    "bulkSendDeclined": "Relay ne peut pas lancer toute une collection ou un dossier. Envoyez une requête, lancez une chaîne ou créez une chaîne à partir de quelques requêtes."
   },
   "threads": {
     "listLabel": "Conversations Relay",
@@ -400,6 +402,62 @@
     "load_tools": {
       "running": "Chargement des outils",
       "done": "Outils chargés"
+    },
+    "explain_response": {
+      "running": "Analyse de la réponse",
+      "done": "Réponse analysée"
+    },
+    "list_changes": {
+      "running": "Liste des modifications",
+      "done": "Modifications listées"
+    },
+    "undo_change": {
+      "running": "Annulation de la modification",
+      "done": "Modification annulée"
+    },
+    "import_collection": {
+      "running": "Import du fichier",
+      "done": "Fichier importé"
+    },
+    "get_assertion_results": {
+      "running": "Lecture des résultats des assertions",
+      "done": "Résultats des assertions lus"
+    },
+    "persist_assertions": {
+      "running": "Enregistrement des assertions",
+      "done": "Assertions enregistrées"
+    },
+    "generate_code": {
+      "running": "Génération du code",
+      "done": "Code généré"
+    },
+    "resolve_variables": {
+      "running": "Résolution des variables",
+      "done": "Variables résolues"
+    },
+    "validate_response_schema": {
+      "running": "Vérification du schéma de la réponse",
+      "done": "Schéma de la réponse vérifié"
+    },
+    "get_chain_run_history": {
+      "running": "Lecture de l'historique des exécutions",
+      "done": "Historique des exécutions lu"
+    },
+    "compare_requests": {
+      "running": "Comparaison des requêtes",
+      "done": "Requêtes comparées"
+    },
+    "get_endpoint_health": {
+      "running": "Vérification de l'état du point d'accès",
+      "done": "État du point d'accès vérifié"
+    },
+    "export_environment": {
+      "running": "Export de l'environnement",
+      "done": "Environnement exporté"
+    },
+    "create_chain_from_requests": {
+      "running": "Création de la chaîne",
+      "done": "Chaîne créée"
     }
   },
   "activity": {
@@ -484,7 +542,21 @@
       "import_api_catalog": "Import d'un catalogue d'API…",
       "list_api_catalog": "Parcours du catalogue d'API…",
       "list_history": "Lecture de l'historique…",
-      "load_tools": "Chargement des outils…"
+      "load_tools": "Chargement des outils…",
+      "explain_response": "Analyse de la réponse…",
+      "list_changes": "Liste des modifications…",
+      "undo_change": "Annulation de la modification…",
+      "import_collection": "Import du fichier…",
+      "get_assertion_results": "Lecture des résultats des assertions…",
+      "persist_assertions": "Enregistrement des assertions…",
+      "generate_code": "Génération du code…",
+      "resolve_variables": "Résolution des variables…",
+      "validate_response_schema": "Vérification du schéma de la réponse…",
+      "get_chain_run_history": "Lecture de l'historique des exécutions…",
+      "compare_requests": "Comparaison des requêtes…",
+      "get_endpoint_health": "Vérification de l'état du point d'accès…",
+      "export_environment": "Export de l'environnement…",
+      "create_chain_from_requests": "Création de la chaîne…"
     }
   },
   "context": {
@@ -560,6 +632,7 @@
     "sendTo": "« {name} » sera envoyée à {host}",
     "sendToUnknown": "« {name} » sera envoyée ; l'adresse n'a pas pu être résolue",
     "hostChanged": "Elle part maintenant vers {host}, et non {previous} comme avant.",
+    "runSteps": "{count, plural, one {# étape s'exécute à la suite} other {# étapes s'exécutent à la suite}}",
     "runFrom": "Démarre à l'étape « {node} »",
     "environment": "Environnement : {environment}",
     "noEnvironment": "Aucun environnement sélectionné",

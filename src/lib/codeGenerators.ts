@@ -1,3 +1,4 @@
+import { generateCurl } from "@/lib/curlGenerator";
 import { buildHeaders } from "@/lib/requestHeaders";
 import { buildFinalUrl } from "@/lib/utils";
 import type {
@@ -513,4 +514,39 @@ export function generateGo(tab: HttpTab): string {
   lines.push("}");
 
   return lines.join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Language dispatch
+// ---------------------------------------------------------------------------
+
+/** Mirrors `CODE_LANGUAGES` in the Relay tool schemas, which must stay free of imports like this one. */
+export type CodeLanguage =
+  | "curl"
+  | "fetch"
+  | "axios"
+  | "python"
+  | "go"
+  | "ruby"
+  | "java"
+  | "csharp"
+  | "php";
+
+const GENERATORS: Record<CodeLanguage, (tab: HttpTab) => string> = {
+  curl: (tab) => generateCurl(tab),
+  fetch: generateFetch,
+  axios: generateAxios,
+  python: generatePython,
+  go: generateGo,
+  ruby: generateRuby,
+  java: generateJava,
+  csharp: generateCSharp,
+  php: generatePHP,
+};
+
+/** `encodeURIComponent` in the URL builder turns `{{var}}` into `%7B%7Bvar%7D%7D`; this puts the reference back. */
+const ENCODED_VARIABLE = /%7B%7B(\w+)%7D%7D/gi;
+
+export function generateCode(tab: HttpTab, language: CodeLanguage): string {
+  return GENERATORS[language](tab).replace(ENCODED_VARIABLE, "{{$1}}");
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFakeWriteContext } from "../testing/changeLogTestKit";
 import { DEFAULT_REDACT_CONTEXT } from "../redact";
 import { environmentWriteTools } from "./environmentWrite";
@@ -201,5 +201,74 @@ describe("set_active_environment action (L-09)", () => {
     });
     expect((await log.undo(changeId)).ok).toBe(true);
     expect(state.activeEnvironmentId).toBeNull();
+  });
+});
+
+describe("export_environment", () => {
+  const sensitive = variable("db_password", "hunter2-value");
+
+  /** Captures the downloaded file: the browser download is the boundary, so the document is a minimal fake. */
+  function captureDownload() {
+    const blobs: Blob[] = [];
+    const anchors: string[] = [];
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return "blob:test";
+    });
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        download: "",
+        href: "",
+        click() {
+          anchors.push(this.download);
+        },
+        remove: () => undefined,
+      }),
+      body: { appendChild: () => undefined },
+    });
+    return { blobs, anchors };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("[success] downloads the file with secret values masked and reports counts without values", async () => {
+    const { blobs, anchors } = captureDownload();
+    const { run, data, state } = setup();
+    state.environments = state.environments.map((e) =>
+      e.id === "e1" ? { ...e, name: "Dev Env", variables: [...e.variables, sensitive] } : e,
+    );
+    const out = await run("export_environment", { id: "e1" });
+    expect(out.ok).toBe(true);
+    const result = data(out);
+    expect(result).toMatchObject({ fileName: "dev-env.env.json", variableCount: 3, secretValuesBlanked: 2 });
+    expect(JSON.stringify(result)).not.toMatch(/s3cret|hunter2-value|dev\.test/);
+    expect(anchors).toEqual(["dev-env.env.json"]);
+
+    const file = JSON.parse(await blobs[0].text()) as { variables: { key: string; currentValue: string }[] };
+    const valueOf = (key: string) => file.variables.find((v) => v.key === key)?.currentValue;
+    expect(valueOf("baseUrl")).toBe("https://dev.test");
+    expect(valueOf("API_TOKEN")).not.toContain("s3cret");
+    expect(valueOf("db_password")).not.toContain("hunter2-value");
+    // Exporting masks the file only; the stored variable keeps its value.
+    expect(state.environments[0].variables[1].currentValue).toBe("s3cret");
+  });
+
+  it("[invalid] reports an unknown environment and downloads nothing", async () => {
+    const { blobs } = captureDownload();
+    const { run } = setup();
+    const out = (await run("export_environment", { id: "nope" })) as { ok: boolean; error: string };
+    expect(out.ok).toBe(false);
+    expect(blobs).toHaveLength(0);
+  });
+
+  it("[invalid] refuses when no document is available to download from", async () => {
+    vi.stubGlobal("document", undefined);
+    const { run } = setup();
+    const out = (await run("export_environment", { id: "e1" })) as { error: string };
+    expect(out.error).toBe("a file cannot be downloaded here");
   });
 });

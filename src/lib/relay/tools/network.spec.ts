@@ -11,6 +11,8 @@ import type { Chain } from "@/types/chain";
 import type { ResponseData } from "@/types";
 import { DEFAULT_REDACT_CONTEXT } from "../redact";
 import { JWT_SECRET } from "../redact.corpus";
+import { RELAY_MAX_SENDS_PER_TURN } from "../constants";
+import { RELAY_PERMISSION_MODES } from "../permission";
 import { createFakeStoreAccess } from "../storeAccess";
 import { MAX_TOOL_RESULT_CHARS } from "../tokenBudget";
 import {
@@ -27,6 +29,10 @@ import {
   networkTools,
   type SendOutcome,
   resolveSendTarget,
+  reserveSendSlot,
+  SEND_CAP_REACHED_CODE,
+  SEND_CAP_REACHED_ERROR,
+  type SendSlots,
 } from "./network";
 import { UNTRUSTED_BODY_CLOSE, UNTRUSTED_BODY_OPEN } from "./workspaceRead";
 
@@ -189,6 +195,72 @@ describe("send_request", () => {
     expect(text.startsWith(UNTRUSTED_BODY_OPEN)).toBe(true);
     expect(text.endsWith(UNTRUSTED_BODY_CLOSE)).toBe(true);
     expect(text).toContain(attack);
+  });
+
+  it("[success] reports pass and fail per assertion with counts and drops internal ids", async () => {
+    const port = fakePort({
+      send: vi.fn(async () => ({
+        ...sent(),
+        assertions: {
+          results: [],
+          skipped: 3,
+          entries: [
+            { id: "a1", name: "status eq", passed: true, expected: "200", actual: "200" },
+            { id: "a2", name: "jsonpath $.id eq", passed: false, expected: "7", actual: "42" },
+            { id: "a3", name: "schema exists", passed: false, expected: null, actual: null, error: "not evaluated" },
+          ],
+        },
+      })),
+    });
+    const out = (await setup(port).run("send_request", { requestId: "r1" })) as {
+      data: { assertions: unknown };
+    };
+    expect(out.data.assertions).toEqual({
+      configured: true,
+      passed: 1,
+      failed: 2,
+      skipped: 3,
+      results: [
+        { name: "status eq", passed: true, expected: "200", actual: "200" },
+        { name: "jsonpath $.id eq", passed: false, expected: "7", actual: "42" },
+        { name: "schema exists", passed: false, expected: null, actual: null, error: "not evaluated" },
+      ],
+    });
+  });
+
+  it("[success] redacts secrets in assertion expected and actual values", async () => {
+    const port = fakePort({
+      send: vi.fn(async () => ({
+        ...sent(),
+        assertions: {
+          results: [],
+          skipped: 0,
+          entries: [{ id: "a1", name: "jsonpath $.token eq", passed: false, expected: JWT_SECRET, actual: JWT_SECRET }],
+        },
+      })),
+    });
+    const out = await setup(port).run("send_request", { requestId: "r1" });
+    expect(JSON.stringify(out)).not.toContain(JWT_SECRET);
+  });
+
+  it("[empty] says no assertions are configured when the request has none", async () => {
+    const out = (await setup().run("send_request", { requestId: "r1" })) as {
+      data: { assertions: unknown };
+    };
+    expect(out.data.assertions).toEqual({
+      configured: false,
+      message: "this request has no assertions configured",
+    });
+  });
+
+  it("[empty] treats an empty assertion report like none configured", async () => {
+    const port = fakePort({
+      send: vi.fn(async () => ({ ...sent(), assertions: { results: [], entries: [], skipped: 0 } })),
+    });
+    const out = (await setup(port).run("send_request", { requestId: "r1" })) as {
+      data: { assertions: { configured: boolean } };
+    };
+    expect(out.data.assertions.configured).toBe(false);
   });
 
   it("[invalid] reports a network failure and a stop distinctly", async () => {
@@ -389,6 +461,7 @@ describe("run_chain", () => {
       severity: "caution",
       targets: ["Nightly"],
       count: 1,
+      stepCount: 2,
       environment: "Staging",
       fromNode: "Request r2",
     });
@@ -445,6 +518,47 @@ describe("browser network port", () => {
     expect(tab).toBeDefined();
     expect(useResponseStore.getState().responses[tab?.tabId ?? ""]).toMatchObject({ status: 200 });
     expect(runRequestMock.mock.calls[0][0]).toMatchObject({ method: "POST", url: "https://api.test/orders" });
+  });
+
+  describe("saved assertions", () => {
+    const withAssertions = (assertions: unknown[]) =>
+      useCollectionsStore.setState({
+        requests: [{ ...request("r1", "https://api.test/orders"), assertions } as never],
+      });
+    const assertion = (id: string, over: Record<string, unknown> = {}) => ({
+      id,
+      source: "status",
+      operator: "eq",
+      expectedValue: "200",
+      enabled: true,
+      ...over,
+    });
+
+    it("[success] evaluates the response, returns the report and stores results on the tab", async () => {
+      withAssertions([
+        assertion("a1"),
+        assertion("a2", { source: "jsonpath", sourcePath: "$.ok", expectedValue: "false" }),
+        assertion("a3", { enabled: false }),
+      ]);
+      runRequestMock.mockResolvedValue(response());
+      const outcome = await createBrowserNetworkPort().send("r1");
+      expect(outcome.assertions?.entries.map(({ id, passed }) => ({ id, passed }))).toEqual([
+        { id: "a1", passed: true },
+        { id: "a2", passed: false },
+      ]);
+      const tab = useTabsStore.getState().tabs.find((t) => t.type === "http" && t.requestId === "r1");
+      expect(useResponseStore.getState().assertionResults[tab?.tabId ?? ""]).toEqual([
+        { assertionId: "a1", passed: true, actual: "200" },
+        { assertionId: "a2", passed: false, actual: "true" },
+      ]);
+    });
+
+    it("[empty] leaves the report absent when the request has no assertions", async () => {
+      withAssertions([]);
+      runRequestMock.mockResolvedValue(response());
+      const outcome = await createBrowserNetworkPort().send("r1");
+      expect(outcome.assertions).toBeUndefined();
+    });
   });
 
   it("[invalid] refuses to send while a variable is unresolved", async () => {
@@ -700,5 +814,84 @@ describe("resolveSendTarget (HH-M05)", () => {
     });
     expect(out.ok).toBe(true);
     expect(port.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("send_request per-turn cap", () => {
+  const send = (over: { capped: boolean; approved?: boolean; mode?: (typeof RELAY_PERMISSION_MODES)[number] }) => {
+    const { store, port } = setup();
+    const out = executeTool(registry, "send_request", { requestId: "r1" }, {
+      store,
+      redact: DEFAULT_REDACT_CONTEXT,
+      network: port,
+      sendCapReached: over.capped,
+      permissionMode: over.mode,
+      approval: over.approved === false ? undefined : grantApproval(),
+    });
+    return { out, port };
+  };
+
+  it("[success] the cap is three sends per turn", () => {
+    expect(RELAY_MAX_SENDS_PER_TURN).toBe(3);
+  });
+
+  it("[success] reserves slots up to the cap, then refuses, and the refused call takes none", () => {
+    const slots: SendSlots = { turnId: "u1", used: 0 };
+    const results = Array.from({ length: RELAY_MAX_SENDS_PER_TURN + 2 }, () => reserveSendSlot(slots, "u1"));
+    expect(results).toEqual([true, true, true, false, false]);
+    expect(slots.used).toBe(RELAY_MAX_SENDS_PER_TURN);
+  });
+
+  it("[success] parallel calls in one step cannot all see a free slot", () => {
+    const slots: SendSlots = { turnId: "u1", used: 0 };
+    // The reservation is synchronous, so five calls dispatched in one tick split 3 / 2.
+    const granted = ["a", "b", "c", "d", "e"].map(() => reserveSendSlot(slots, "u1")).filter(Boolean);
+    expect(granted).toHaveLength(RELAY_MAX_SENDS_PER_TURN);
+  });
+
+  it("[success] a new turn starts the count over", () => {
+    const slots: SendSlots = { turnId: "u1", used: 0 };
+    for (let i = 0; i < RELAY_MAX_SENDS_PER_TURN; i += 1) reserveSendSlot(slots, "u1");
+    expect(reserveSendSlot(slots, "u1")).toBe(false);
+    expect(reserveSendSlot(slots, "u2")).toBe(true);
+    expect(slots).toEqual({ turnId: "u2", used: 1 });
+  });
+
+  it.each(RELAY_PERMISSION_MODES)("[invalid] a send over the cap returns send_cap_reached with no network call in %s mode", async (mode) => {
+    const { out, port } = send({ capped: true, mode });
+    expect(await out).toEqual({ ok: false, error: SEND_CAP_REACHED_ERROR });
+    expect(SEND_CAP_REACHED_ERROR.startsWith(`${SEND_CAP_REACHED_CODE}:`)).toBe(true);
+    expect(port.send).not.toHaveBeenCalled();
+  });
+
+  it("[invalid] a send over the cap never asks for approval, so no card can show", async () => {
+    const { out, port } = send({ capped: true, approved: false });
+    expect(await out).toEqual({ ok: false, error: SEND_CAP_REACHED_ERROR });
+    expect(port.send).not.toHaveBeenCalled();
+  });
+
+  it("[success] the error steers to the allowed alternatives and forbids retrying", () => {
+    expect(SEND_CAP_REACHED_ERROR).toContain(String(RELAY_MAX_SENDS_PER_TURN));
+    expect(SEND_CAP_REACHED_ERROR).toMatch(/existing chain/);
+    expect(SEND_CAP_REACHED_ERROR).toMatch(/Do not retry/);
+  });
+
+  it.each(RELAY_PERMISSION_MODES)("[success] a send under the cap is unchanged in %s mode", async (mode) => {
+    const { out, port } = send({ capped: false, mode });
+    expect((await out).ok).toBe(true);
+    expect(port.send).toHaveBeenCalledOnce();
+  });
+
+  it("[success] run_chain is not limited by the send cap", async () => {
+    const { store, port } = setup();
+    const out = await executeTool(registry, "run_chain", { chainId: "ch1", fromNodeId: null }, {
+      store,
+      redact: DEFAULT_REDACT_CONTEXT,
+      network: port,
+      sendCapReached: true,
+      approval: grantApproval(),
+    });
+    expect(out.ok).toBe(true);
+    expect(port.runChain).toHaveBeenCalledOnce();
   });
 });

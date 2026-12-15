@@ -27,6 +27,7 @@ import { deriveActivity } from "@/lib/relay/activity";
 import { RELAY_VIRTUALIZE_THRESHOLD } from "@/lib/relay/constants";
 import { deriveFollowUps } from "@/lib/relay/followUps";
 import { messageText } from "@/lib/relay/messageText";
+import { latestUserMessageText } from "@/lib/relay/tools/importTools";
 import { useRelayStore } from "@/stores/useRelayStore";
 import { UserMessageBody } from "./AttachmentPillRow";
 import { EmptyState } from "./EmptyState";
@@ -91,6 +92,7 @@ function isLastPartLiveReasoning(message: UIMessage): boolean {
 type MessageItemProps = {
   message: UIMessage;
   turnId: string;
+  turnUserText: string;
   isLast: boolean;
   isLastUser: boolean;
   status: RelayChatStatus;
@@ -103,6 +105,7 @@ type MessageItemProps = {
 function MessageItem({
   message,
   turnId,
+  turnUserText,
   isLast,
   isLastUser,
   status,
@@ -130,6 +133,7 @@ function MessageItem({
           <MessageParts
             message={message}
             turnId={turnId}
+            turnUserText={turnUserText}
             settled={settled}
             onResolveTool={onResolveTool}
           />
@@ -165,6 +169,15 @@ function turnIdsFor(messages: UIMessage[]): string[] {
   return messages.map((message) => {
     if (message.role === "user") current = message.id;
     return current || message.id;
+  });
+}
+
+/** Text of the user message that opened each message's turn, the text an import reads. */
+function turnUserTexts(messages: UIMessage[]): string[] {
+  let current = "";
+  return messages.map((message) => {
+    if (message.role === "user") current = latestUserMessageText([message]);
+    return current;
   });
 }
 
@@ -219,6 +232,7 @@ export function RelayConversation({
   const lastUserId = messages.findLast((m) => m.role === "user")?.id;
   const generating = status === "submitted" || status === "streaming";
   const turnIds = turnIdsFor(messages);
+  const userTexts = turnUserTexts(messages);
   const activity = deriveActivity(messages, status);
   // Set for the whole turn, including while a card waits and the chat reads "ready".
   const turnInFlight = useRelayStore((s) => s.liveTurn !== null);
@@ -232,6 +246,7 @@ export function RelayConversation({
         key={message.id}
         message={message}
         turnId={turnIds[index]}
+        turnUserText={userTexts[index]}
         isLast={message.id === lastId}
         isLastUser={message.id === lastUserId}
         status={status}

@@ -967,3 +967,67 @@ describe("connect_chain_nodes remove of a missing wire", () => {
     expect(JSON.stringify(result)).toContain("r1 -> r2");
   });
 });
+
+describe("create_chain_from_requests", () => {
+  const created = (state: { chains: readonly Chain[] }) => state.chains.find((c) => c.id !== "ch1");
+
+  it("[success] creates a standalone chain running the requests in the given order", async () => {
+    const { run, data, state } = setup();
+    const out = await run("create_chain_from_requests", { name: "  Smoke  ", requestIds: ["r2", "r1"] });
+    expect(out.ok).toBe(true);
+    const chain = created(state)!;
+    expect(chain).toMatchObject({ scope: "standalone", name: "Smoke", nodeIds: ["r2", "r1"] });
+    expect(chain.edges).toHaveLength(1);
+    expect(chain.edges[0]).toMatchObject({ sourceRequestId: "r2", targetRequestId: "r1" });
+    expect(Object.keys(chain.nodePositions).sort()).toEqual(["r1", "r2"]);
+    expect(data(out)).toMatchObject({ chainId: chain.id, name: "Smoke", steps: 2, createdIds: [chain.id] });
+  });
+
+  it("[success] a single request makes a chain with no edges", async () => {
+    const { run, state } = setup();
+    await run("create_chain_from_requests", { name: "One", requestIds: ["r1"] });
+    expect(created(state)).toMatchObject({ nodeIds: ["r1"], edges: [] });
+  });
+
+  it("[success] numbers the name when a chain already has it", async () => {
+    const { run, data, state } = setup();
+    const out = await run("create_chain_from_requests", { name: "Login flow", requestIds: ["r1"] });
+    expect((data(out) as { name: string }).name).toBe("Login flow (2)");
+    expect(created(state)!.name).toBe("Login flow (2)");
+    expect(state.chains.find((c) => c.id === "ch1")!.name).toBe("Login flow");
+  });
+
+  it("[success][undo] undo removes the created chain and leaves the others", async () => {
+    const { run, data, state, log } = setup();
+    const out = await run("create_chain_from_requests", { name: "Smoke", requestIds: ["r1", "r2"] });
+    expect(state.chains).toHaveLength(2);
+    expect((await log.undo((data(out) as { changeId: string }).changeId)).ok).toBe(true);
+    expect(state.chains.map((c) => c.id)).toEqual(["ch1"]);
+  });
+
+  it("[invalid] refuses a blank name and creates nothing", async () => {
+    const { run, state } = setup();
+    expect((await run("create_chain_from_requests", { name: "   ", requestIds: ["r1"] })).ok).toBe(false);
+    expect(state.chains).toHaveLength(1);
+  });
+
+  it("[invalid] refuses an empty request list", async () => {
+    const { run, state } = setup();
+    expect((await run("create_chain_from_requests", { name: "X", requestIds: [] })).ok).toBe(false);
+    expect(state.chains).toHaveLength(1);
+  });
+
+  it("[invalid] an unknown request id fails with nothing created", async () => {
+    const { run, state } = setup();
+    const out = (await run("create_chain_from_requests", { name: "X", requestIds: ["r1", "ghost"] })) as { error: string };
+    expect(out.error).toContain("ghost");
+    expect(state.chains).toHaveLength(1);
+  });
+
+  it("[invalid] a repeated request id fails with nothing created", async () => {
+    const { run, state } = setup();
+    const out = (await run("create_chain_from_requests", { name: "X", requestIds: ["r1", "r2", "r1"] })) as { error: string };
+    expect(out.error).toBe("a request can appear once in a chain; repeated: r1");
+    expect(state.chains).toHaveLength(1);
+  });
+});

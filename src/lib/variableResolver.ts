@@ -58,3 +58,8 @@ export function tokenizeVariables(
 
   return tokens;
 }
+
+/** Distinct `{{name}}` references in `text`, in first-seen order. */
+export function extractVariableNames(text: string): string[] {
+  return [...new Set(Array.from(text.matchAll(VARIABLE_REGEX), (m) => m[1]))];
+}

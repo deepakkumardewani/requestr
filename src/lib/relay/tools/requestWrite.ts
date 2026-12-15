@@ -189,7 +189,7 @@ function findRequest(store: StoreAccess, id: string): RequestModel | undefined {
 }
 
 /** Runs a change on one existing request through the log. */
-async function editRequest(
+export async function editRequest(
   { store, write, selection }: ToolContext,
   requestId: string,
   summary: (request: RequestModel) => string,

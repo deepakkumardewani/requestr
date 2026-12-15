@@ -9,6 +9,15 @@ export const UNMOCKED_599_CONSOLE = new RegExp(
 );
 
 /** Scoped allowlist for expected console.error patterns, keyed by Page instance. */
+const BROWSER_502_LOG =
+  /^Failed to load resource: the server responded with a status of 502/;
+const upstream502Allowed = new WeakSet<import("@playwright/test").Page>();
+
+/** For a test that sends to an unreachable host: the proxy route answers 502 and the browser logs it. */
+export function allowUpstream502Log(page: import("@playwright/test").Page) {
+  upstream502Allowed.add(page);
+}
+
 const pageAllowlist = new WeakMap<import("@playwright/test").Page, RegExp[]>();
 
 /**
@@ -72,7 +81,9 @@ export const test = base.extend<QaFixtures>({
           const allowed = pageAllowlist.get(page) ?? [];
           const isUnmocked599 = text.startsWith(UNMOCKED_CONSOLE_MSG_PREFIX);
           const allowed599 = isUnmocked599 && allowed.some((p) => p.test(text));
-          if (!allowed599) {
+          const allowed502 =
+            upstream502Allowed.has(page) && BROWSER_502_LOG.test(text);
+          if (!allowed599 && !allowed502) {
             consoleErrors.push(text);
           }
         }
@@ -91,7 +102,9 @@ export const test = base.extend<QaFixtures>({
       ];
       expect(
         issues,
-        `Expected zero console errors/warnings/page errors, got ${issues.length}:\n${issues.join("\n")}`,
+        `Expected zero console errors/warnings/page errors, got ${
+          issues.length
+        }:\n${issues.join("\n")}`,
       ).toHaveLength(0);
     },
     { auto: true },

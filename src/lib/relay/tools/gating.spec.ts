@@ -34,6 +34,7 @@ const VALID_INPUT: Partial<Record<RelayToolName, unknown>> = {
   delete_folder: { id: "f1" },
   import_backup: {},
   import_api_catalog: { slug: "stripe" },
+  import_collection: { format: "postman", source: "message", url: null },
   export_backup: {
     sections: ["collections"],
     collectionIds: null,

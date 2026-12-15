@@ -18,8 +18,13 @@ import {
   markToolRunning,
   settleStoredToolOutput,
 } from "@/lib/relay/threadDb";
+import { latestUserMessageText } from "@/lib/relay/tools/importTools";
 import { enabledToolNames } from "@/lib/relay/tools/loadTools";
-import { createBrowserNetworkPort } from "@/lib/relay/tools/network";
+import {
+  createBrowserNetworkPort,
+  reserveSendSlot,
+  type SendSlots,
+} from "@/lib/relay/tools/network";
 import {
   executeTool,
   grantApproval,
@@ -40,6 +45,8 @@ import {
   type ToolCallInfo,
   type ToolResolution,
 } from "./relayTurnHelpers";
+
+const SEND_REQUEST_TOOL = "send_request";
 
 export type AddToolOutput = ReturnType<typeof useChat>["addToolOutput"];
 
@@ -65,6 +72,10 @@ export type ToolBinding = {
   addToolOutput: AddToolOutput;
   /** Aborted by Stop; the tool's signal. */
   controller: AbortController;
+  /** Text of the latest user message, captured at dispatch so a later message cannot change what is imported. */
+  latestUserText: string;
+  /** This `send_request` is past the turn's send limit; it fails with no card and no send. */
+  sendCapReached: boolean;
 };
 
 type ToolQueueDeps = {
@@ -114,6 +125,8 @@ function createBinding(
     enabledTools: enabledToolsFor(messages, toolCallId),
     addToolOutput,
     controller: new AbortController(),
+    latestUserText: latestUserMessageText(messages),
+    sendCapReached: false,
   };
 }
 
@@ -167,6 +180,8 @@ async function runBoundTool({
     navigate,
     attached: binding.attachments,
     enabledTools: binding.enabledTools,
+    latestUserText: binding.latestUserText,
+    sendCapReached: binding.sendCapReached,
     // The mode the call was decided under, so a flip while it queues cannot re-gate it.
     permissionMode:
       decidedMode(toolCall.toolCallId) ??
@@ -223,6 +238,7 @@ export function useToolQueue(deps: ToolQueueDeps): ToolQueue {
   /** Outputs handed to a chat but not yet recorded in it. */
   const deliveriesRef = useRef<Set<Promise<void>>>(new Set());
   const [running, setRunning] = useState<readonly RunningCall[]>([]);
+  const sendSlotsRef = useRef<SendSlots>({ turnId: "", used: 0 });
   const depsRef = useRef(deps);
   depsRef.current = deps;
 
@@ -304,9 +320,14 @@ export function useToolQueue(deps: ToolQueueDeps): ToolQueue {
     (toolCall: ToolCallInfo) => {
       const binding = createBinding(toolCall.toolCallId, depsRef.current);
       if (!binding) return;
+      binding.sendCapReached =
+        toolCall.toolName === SEND_REQUEST_TOOL &&
+        !reserveSendSlot(sendSlotsRef.current, binding.turnId);
       bindingsRef.current.set(toolCall.toolCallId, binding);
       // A card waits for the user; its result comes from `resolve`.
-      if (recordAwaiting(toolCall)) return;
+      if (recordAwaiting(toolCall, { skipCard: binding.sendCapReached })) {
+        return;
+      }
       enqueue(toolCall, binding);
     },
     [enqueue],
@@ -320,10 +341,16 @@ export function useToolQueue(deps: ToolQueueDeps): ToolQueue {
         runningRef.current,
       ).find((item) => item.toolCallId === toolCallId);
       if (!call) return;
-      const binding =
-        bindingsRef.current.get(toolCallId) ??
-        createBinding(toolCallId, depsRef.current);
+      const known = bindingsRef.current.get(toolCallId);
+      const binding = known ?? createBinding(toolCallId, depsRef.current);
       if (!binding) return;
+      // A card restored from storage never passed dispatch, so it takes its slot now.
+      if (!known && call.toolName === SEND_REQUEST_TOOL) {
+        binding.sendCapReached = !reserveSendSlot(
+          sendSlotsRef.current,
+          binding.turnId,
+        );
+      }
       if (resolution.kind === "decline") {
         forgetAwaiting(toolCallId);
         bindingsRef.current.delete(toolCallId);

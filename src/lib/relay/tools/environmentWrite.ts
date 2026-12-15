@@ -1,3 +1,7 @@
+import {
+  downloadEnvironment,
+  environmentExportFileName,
+} from "@/lib/environmentExport";
 import { generateId } from "@/lib/utils";
 import type { EnvironmentModel, EnvVariable } from "@/types";
 import { commitChange } from "../changeLog";
@@ -227,9 +231,39 @@ const setActiveEnvironment: ToolImpl<"set_active_environment"> = {
   },
 };
 
+const NO_DOWNLOAD = "a file cannot be downloaded here";
+
+/** Downloads one environment with secret values blanked; the result names the file, never a value. */
+const exportEnvironment: ToolImpl<"export_environment"> = {
+  name: "export_environment",
+  refs: ({ id }) => [{ kind: "environment", id }],
+  run: ({ id }, { store }) => {
+    const environment = store.environments().find((item) => item.id === id);
+    if (!environment) return fail(`environment not found: ${id}`);
+    if (typeof document === "undefined") return fail(NO_DOWNLOAD);
+    downloadEnvironment(environment, {
+      includeSecrets: false,
+      isSecretKey: isSensitiveName,
+    });
+    const blanked = environment.variables.filter(
+      (variable) => variable.isSecret || isSensitiveName(variable.key),
+    ).length;
+    return {
+      ok: true,
+      data: {
+        fileName: environmentExportFileName(environment),
+        variableCount: environment.variables.length,
+        secretValuesBlanked: blanked,
+        note: "secret values are blanked in the file; the user fills them in after importing it",
+      },
+    };
+  },
+};
+
 export const environmentWriteTools = [
   createEnvironment,
   setEnvVariables,
   renameEnvironment,
   setActiveEnvironment,
+  exportEnvironment,
 ] as const;

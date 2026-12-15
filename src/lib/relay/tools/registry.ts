@@ -1,6 +1,12 @@
 import type { z } from "zod";
+import { useRelayStore } from "@/stores/useRelayStore";
 import { loadToolsFirstError } from "../capabilities";
-import type { WriteContext } from "../changeLog";
+import {
+  getRelayChangeLog,
+  latestPriorTurn,
+  undoRemovalCount,
+  type WriteContext,
+} from "../changeLog";
 import type { ContextChip } from "../chips";
 import type { RelayPermissionMode } from "../permission";
 import {
@@ -20,19 +26,24 @@ import { backupTools } from "./backupTools";
 import { requestsMatchingSelector } from "./bulkSelector";
 import { catalogTools } from "./catalogTools";
 import { chainWriteTools } from "./chainWrite";
+import { changeTools } from "./changeTools";
 import { collectionWriteTools } from "./collectionWrite";
+import { compareTools } from "./compareTools";
 import { describeGeneric } from "./describeGeneric";
 import { destructiveTools } from "./destructive";
 import { duplicateTools } from "./duplicateTools";
 import { environmentWriteTools } from "./environmentWrite";
+import { explainResponseTools } from "./explainResponse";
 import { folderTools } from "./folderTools";
 import { historyTools } from "./history";
+import { importTools } from "./importTools";
 import { loadToolsTools } from "./loadTools";
 import { navigationTools } from "./navigationTools";
 import type { NetworkPort } from "./network";
 import { networkTools } from "./network";
 import { chainNotFound, requestNotFound, resolveRequestId } from "./notFound";
 import { queryDataTools } from "./queryData";
+import { readHelperTools } from "./readHelpers";
 import { requestWriteTools } from "./requestWrite";
 import {
   approvalNeeded,
@@ -43,6 +54,7 @@ import {
   type RelayToolName,
   registerCallCheck,
   registerSelectorCounter,
+  registerUndoCounter,
 } from "./schemas";
 import { settingsWriteTools } from "./settingsWrite";
 import { smartTools } from "./smart";
@@ -98,6 +110,10 @@ export type ToolContext = {
    * present, a call outside it fails with `load_tools_first` (HH-M03).
    */
   enabledTools?: ReadonlySet<RelayToolName>;
+  /** Text of the user's latest message, captured when the call arrived; `import_collection` reads its spec from here. */
+  latestUserText?: string;
+  /** Set when this `send_request` is past the per-turn send limit; it then fails without a card or a send. */
+  sendCapReached?: boolean;
   /** Client-side navigation to an app route; absent where there is no router (tests, server). */
   navigate?: (href: string) => void;
 };
@@ -127,12 +143,22 @@ export type ConfirmPreview = {
   environment?: string | null;
   /** Start node name for a partial chain run. */
   fromNode?: string;
+  /** Steps the chain will run one after another. */
+  stepCount?: number;
   /** Open tabs with unsaved edits that a delete would close (FR-133). */
   dirtyTabs?: DirtyTab[];
   /** Shown instead of names when a tool has no existing target to resolve. */
   stepLabel?: StepLabel;
   /** Full text the user must read before approving, shown verbatim (a script body). */
   detail?: string;
+  /** The preview could not be built, so the card offers no Approve; `detail` says why. */
+  blocked?: boolean;
+};
+
+/** What a card knows about the turn it belongs to, read from the stored thread so a reload shows what Approve will do. */
+export type PreviewTurn = {
+  /** Text of the user message that opened the turn. */
+  userText?: string;
 };
 
 /** An id a tool input points at; rechecked against live state before the tool runs (FR-43). */
@@ -152,7 +178,11 @@ export type ToolImpl<N extends RelayToolName> = {
     context: ToolContext,
   ) => string | null | Promise<string | null>;
   /** The Confirmation Card payload; required for every tool that needs Approve. */
-  describe?: (input: RelayToolInput<N>, store: StoreAccess) => ConfirmPreview;
+  describe?: (
+    input: RelayToolInput<N>,
+    store: StoreAccess,
+    turn?: PreviewTurn,
+  ) => ConfirmPreview;
   run: (
     input: RelayToolInput<N>,
     context: ToolContext,
@@ -170,7 +200,11 @@ export type RegisteredTool = {
     input: unknown,
     context: ToolContext,
   ) => string | null | Promise<string | null>;
-  describe?: (input: unknown, store: StoreAccess) => ConfirmPreview;
+  describe?: (
+    input: unknown,
+    store: StoreAccess,
+    turn?: PreviewTurn,
+  ) => ConfirmPreview;
   run: (
     input: unknown,
     context: ToolContext,
@@ -199,12 +233,12 @@ export function createRegistry(impls: readonly AnyToolImpl[]): ToolRegistry {
               )(input as never, context)
           : undefined,
         describe: impl.describe
-          ? (input, store) =>
+          ? (input, store, turn) =>
               (
                 impl.describe as NonNullable<
                   ToolImpl<RelayToolName>["describe"]
                 >
-              )(input as never, store)
+              )(input as never, store, turn)
           : undefined,
         run: (input, context) =>
           (impl.run as ToolImpl<RelayToolName>["run"])(input as never, context),
@@ -343,12 +377,13 @@ export function previewConfirmation(
   name: string,
   rawInput: unknown,
   store: StoreAccess,
+  turn?: PreviewTurn,
 ): ConfirmPreview | null {
   const tool = isRelayToolName(name) ? registry.get(name) : undefined;
   const parsed = tool?.schema.safeParse(rawInput);
   if (!tool || !parsed?.success) return null;
   if (findMissingRef(tool.refs(parsed.data), store)) return null;
-  if (tool.describe) return tool.describe(parsed.data, store);
+  if (tool.describe) return tool.describe(parsed.data, store, turn);
   return tool.kind === "auto"
     ? describeGeneric(tool, parsed.data, store)
     : null;
@@ -375,7 +410,12 @@ export const relayToolRegistry: ToolRegistry = createRegistry([
   ...historyTools,
   ...loadToolsTools,
   ...networkTools,
+  ...explainResponseTools,
+  ...changeTools,
+  ...importTools,
   ...smartTools,
+  ...readHelperTools,
+  ...compareTools,
 ]);
 
 /** A selector's size decides the over-threshold approval, so it is read from live state. */
@@ -383,6 +423,31 @@ registerSelectorCounter(
   (selector) =>
     requestsMatchingSelector(createZustandStoreAccess(), selector).length,
 );
+
+/**
+ * An undo's size decides the over-threshold approval, so it is read from the
+ * cached log of the active thread. The call's own turn is unknown here, so the
+ * larger of the two newest turns is counted (safe side); an empty cache is
+ * unknown and asks.
+ */
+registerUndoCounter((changeId) => {
+  const threadId = useRelayStore.getState().activeThreadId;
+  const cached = getRelayChangeLog()
+    .cachedViews()
+    .filter((view) => view.threadId === threadId)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (cached.length === 0) return Number.POSITIVE_INFINITY;
+  if (changeId) {
+    const view = cached.find((item) => item.id === changeId);
+    return view ? undoRemovalCount([view]) : Number.POSITIVE_INFINITY;
+  }
+  const newest = latestPriorTurn(cached, null);
+  const previous = latestPriorTurn(cached, newest?.turnId ?? null);
+  return Math.max(
+    undoRemovalCount(newest?.changes ?? []),
+    undoRemovalCount(previous?.changes ?? []),
+  );
+});
 
 /** The card for a call is skipped when its ids are unknown or its sync check fails (L-06). */
 registerCallCheck((name, input) => {

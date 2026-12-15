@@ -34,7 +34,9 @@
     "folderIdRefused": "That ID is a folder, not a collection. Relay will use the folder tools instead.",
     "loadToolsFirst": "Relay needs to load that tool group first and will retry.",
     "catalogAlreadyImported": "That API is already imported.",
-    "catalogUnknownSlug": "That API isn't in the catalog."
+    "catalogUnknownSlug": "That API isn't in the catalog.",
+    "sendCapReached": "Relay limits how many requests it sends per turn, so that one wasn't sent. Send fewer at a time, or run a chain.",
+    "bulkSendDeclined": "Relay can't run a whole collection or folder. Send one request, run a chain, or build a chain from a few requests."
   },
   "threads": {
     "listLabel": "Relay conversations",
@@ -400,6 +402,62 @@
     "load_tools": {
       "running": "Loading tools",
       "done": "Loaded tools"
+    },
+    "explain_response": {
+      "running": "Explaining response",
+      "done": "Explained response"
+    },
+    "list_changes": {
+      "running": "Listing changes",
+      "done": "Listed changes"
+    },
+    "undo_change": {
+      "running": "Undoing change",
+      "done": "Undid change"
+    },
+    "import_collection": {
+      "running": "Importing file",
+      "done": "Imported file"
+    },
+    "get_assertion_results": {
+      "running": "Reading assertion results",
+      "done": "Read assertion results"
+    },
+    "persist_assertions": {
+      "running": "Saving assertions",
+      "done": "Saved assertions"
+    },
+    "generate_code": {
+      "running": "Generating code",
+      "done": "Generated code"
+    },
+    "resolve_variables": {
+      "running": "Resolving variables",
+      "done": "Resolved variables"
+    },
+    "validate_response_schema": {
+      "running": "Checking response schema",
+      "done": "Checked response schema"
+    },
+    "get_chain_run_history": {
+      "running": "Reading chain run history",
+      "done": "Read chain run history"
+    },
+    "compare_requests": {
+      "running": "Comparing requests",
+      "done": "Compared requests"
+    },
+    "get_endpoint_health": {
+      "running": "Checking endpoint health",
+      "done": "Checked endpoint health"
+    },
+    "export_environment": {
+      "running": "Exporting environment",
+      "done": "Exported environment"
+    },
+    "create_chain_from_requests": {
+      "running": "Creating chain",
+      "done": "Created chain"
     }
   },
   "activity": {
@@ -484,7 +542,21 @@
       "import_api_catalog": "Importing an API catalog…",
       "list_api_catalog": "Browsing the API catalog…",
       "list_history": "Reading history…",
-      "load_tools": "Loading tools…"
+      "load_tools": "Loading tools…",
+      "explain_response": "Explaining response…",
+      "list_changes": "Listing changes…",
+      "undo_change": "Undoing change…",
+      "import_collection": "Importing file…",
+      "get_assertion_results": "Reading assertion results…",
+      "persist_assertions": "Saving assertions…",
+      "generate_code": "Generating code…",
+      "resolve_variables": "Resolving variables…",
+      "validate_response_schema": "Checking response schema…",
+      "get_chain_run_history": "Reading chain run history…",
+      "compare_requests": "Comparing requests…",
+      "get_endpoint_health": "Checking endpoint health…",
+      "export_environment": "Exporting environment…",
+      "create_chain_from_requests": "Creating chain…"
     }
   },
   "context": {
@@ -560,6 +632,7 @@
     "sendTo": "\"{name}\" will be sent to {host}",
     "sendToUnknown": "\"{name}\" will be sent; the address could not be resolved",
     "hostChanged": "This now goes to {host}, not {previous} as before.",
+    "runSteps": "{count, plural, one {# step runs one after another} other {# steps run one after another}}",
     "runFrom": "Starts at step \"{node}\"",
     "environment": "Environment: {environment}",
     "noEnvironment": "No environment selected",

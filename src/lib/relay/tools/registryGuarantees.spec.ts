@@ -1,9 +1,11 @@
 /** @vitest-environment node */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_REDACT_CONTEXT } from "../redact";
+import { createFakeWriteContext } from "../testing/changeLogTestKit";
 import { CAPABILITY_CATEGORY_BY_TOOL } from "../capabilities";
-import { createRegistry, executeTool, previewConfirmation, relayToolRegistry } from "./registry";
+import { createRegistry, executeTool, grantApproval, previewConfirmation, relayToolRegistry } from "./registry";
 import {
   IMPORT_CANCELLED_ERROR,
   RELAY_TOOL_SCHEMAS,
@@ -20,6 +22,9 @@ const NAMESPACES = ["relayDock", "relay"] as const;
 /** Operations that remove everything at once; none may exist as a tool. */
 const WIPE_ALL = /wipe|purge|reset|clear_all|delete_all|erase|factory/i;
 const PERMISSION_MODE = /permission|approval_mode/i;
+/** Names that would send or run many requests at once, bypassing the per-turn send cap. */
+const BULK_SEND =
+  /(run|send|fire|execute|blast|batch|replay)_?(all|every|many|bulk|batch|collection|folder|requests|each)|(all|bulk|batch|many)_?(send|run|fire|execute)|(collection|folder)_?(run|send)/i;
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
@@ -65,6 +70,31 @@ describe("registry-wide guarantees", () => {
           ).some((key) => PERMISSION_MODE.test(key)),
       );
       expect(offenders).toEqual([]);
+    });
+
+    it("[invalid] no tool name runs or sends a collection, folder or many requests at once", () => {
+      expect(toolNames.filter((name) => BULK_SEND.test(name))).toEqual([]);
+    });
+
+    it.each(["run_collection", "send_all_requests", "bulk_send", "send_many", "run_folder", "send_requests", "execute_all"])(
+      "[invalid] the bulk-send guard flags %s, so a registered tool of that name would fail it",
+      (name) => {
+        expect(BULK_SEND.test(name)).toBe(true);
+      },
+    );
+
+    it.each(["send_request", "run_chain", "bulk_update_requests", "update_request", "create_chain_from_requests"])(
+      "[success] the bulk-send guard allows the legitimate tool %s",
+      (name) => {
+        expect(BULK_SEND.test(name)).toBe(false);
+      },
+    );
+
+    it("[invalid] only send_request sends a single request, and no tool takes a list of request ids to send", () => {
+      const sendLike = toolNames.filter((name) => /^send/.test(name));
+      expect(sendLike).toEqual(["send_request"]);
+      const shape = (RELAY_TOOL_SCHEMAS.send_request.inputSchema as unknown as { shape: Record<string, unknown> }).shape;
+      expect(Object.keys(shape)).toEqual(["requestId"]);
     });
 
     it("[invalid] no tool name is a wipe-all operation", () => {
@@ -114,6 +144,54 @@ describe("registry-wide guarantees", () => {
         return values.some((value) => pattern.test(value));
       });
       expect(leaks).toEqual([]);
+    });
+  });
+
+  describe("bulk tools never send", () => {
+    const baseRequest = (id: string) => ({
+      id,
+      collectionId: "c1",
+      folderId: null,
+      name: `Request ${id}`,
+      method: "GET" as const,
+      url: "https://api.test/x",
+      params: [],
+      headers: [],
+      auth: { type: "none" as const },
+      body: { type: "none" as const, content: "" },
+      preScript: "",
+      postScript: "",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const op = { method: "PUT", urlReplace: null, upsertHeaders: null, removeHeaders: null };
+
+    it.each([
+      ["ids", (ids: string[]) => ({ ids, op })],
+      ["selector", () => ({ selector: { collectionId: "c1", folderId: null, method: null }, op })],
+    ])("[success] bulk_update_requests by %s edits requests and sends nothing", async (_label, build) => {
+      const requests = Array.from({ length: 12 }, (_, i) => baseRequest(`r${i}`));
+      const fake = createFakeWriteContext({
+        collections: [{ id: "c1", name: "Orders", createdAt: 1, updatedAt: 1 }],
+        requests,
+      } as never);
+      const network = { send: vi.fn(), runChain: vi.fn() };
+      const out = await executeTool(
+        relayToolRegistry,
+        "bulk_update_requests",
+        build(requests.map((r) => r.id)),
+        { store: fake.store, redact: DEFAULT_REDACT_CONTEXT, write: fake.write, network, approval: grantApproval() },
+      );
+      expect(out.ok).toBe(true);
+      expect(network.send).not.toHaveBeenCalled();
+      expect(network.runChain).not.toHaveBeenCalled();
+    });
+
+    it("[invalid] bulk_update_requests has no field that could ask for a send", () => {
+      const keys = JSON.stringify(Object.keys(
+        (RELAY_TOOL_SCHEMAS.bulk_update_requests.inputSchema as unknown as { shape: object }).shape,
+      ));
+      expect(keys).not.toMatch(/send|run|fire/i);
     });
   });
 

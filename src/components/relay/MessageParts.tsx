@@ -1,7 +1,7 @@
 "use client";
 
 import type { UIMessage } from "ai";
-import { memo } from "react";
+import { createContext, memo, useContext } from "react";
 import { isToolAwaiting, type ToolResolution } from "@/hooks/useRelayChat";
 import { askStateFromPart } from "@/lib/relay/askUserState";
 import {
@@ -19,6 +19,7 @@ import {
   type TurnTiming,
 } from "@/lib/relay/timing";
 import {
+  type PreviewTurn,
   previewConfirmation,
   relayToolRegistry,
 } from "@/lib/relay/tools/registry";
@@ -59,6 +60,9 @@ function callIdOf(part: ToolRowPart): string | undefined {
 
 const TOOL_PART_PREFIX = "tool-";
 
+/** The user text a card previews against: the stored turn's, never a live module value. */
+const TurnUserTextContext = createContext<string>("");
+
 type ToolOutput = {
   ok?: unknown;
   error?: unknown;
@@ -76,7 +80,12 @@ function outputOf(part: ToolRowPart): ToolOutput {
  * The card for a call that waits on, or was answered by, the user; null for
  * every other tool, which renders as a row or a Change Card.
  */
-function promptCard(part: ToolRowPart, callId: string, onResolve: ResolveTool) {
+function promptCard(
+  part: ToolRowPart,
+  callId: string,
+  onResolve: ResolveTool,
+  turn: PreviewTurn,
+) {
   const name = part.type.slice(TOOL_PART_PREFIX.length);
   const output = outputOf(part);
   if (
@@ -123,6 +132,7 @@ function promptCard(part: ToolRowPart, callId: string, onResolve: ResolveTool) {
     name,
     part.input,
     createZustandStoreAccess(),
+    turn,
   );
   if (!preview) return null;
   if (preview.dirtyTabs?.length) {
@@ -169,6 +179,7 @@ function promptCard(part: ToolRowPart, callId: string, onResolve: ResolveTool) {
   return (
     <ConfirmCard
       preview={preview}
+      approveDisabled={preview.blocked}
       risk={confirmRiskFor(name, part.input, preview)}
       onApprove={onApprove}
       onDecline={onDecline}
@@ -209,7 +220,8 @@ function ToolPart({
   changesAnchor,
 }: ToolPartProps) {
   const callId = callIdOf(part) ?? "";
-  const prompt = promptCard(part, callId, onResolve);
+  const userText = useContext(TurnUserTextContext);
+  const prompt = promptCard(part, callId, onResolve, { userText });
   if (prompt) return <div data-testid="relay-prompt-card">{prompt}</div>;
   const change = readChangeOutput(part);
   if (!change) {
@@ -325,6 +337,8 @@ const CHANGES_ANCHOR_PREFIX = "relay-turn-changes-";
 type MessagePartsProps = {
   message: UIMessage;
   turnId: string;
+  /** Text of the user message that opened this turn; import cards preview it. */
+  turnUserText?: string;
   /** False while this message is still being generated. */
   settled: boolean;
   onResolveTool: ResolveTool;
@@ -487,7 +501,9 @@ export const MessageParts = memo(function MessageParts(
 ) {
   return (
     <ResponseBodiesProvider parts={props.message.parts}>
-      <MessagePartsContent {...props} />
+      <TurnUserTextContext.Provider value={props.turnUserText ?? ""}>
+        <MessagePartsContent {...props} />
+      </TurnUserTextContext.Provider>
     </ResponseBodiesProvider>
   );
 });

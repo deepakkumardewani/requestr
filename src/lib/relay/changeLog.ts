@@ -893,6 +893,8 @@ export type ChangeLog = {
   getView(changeId: string): ChangeView | null;
   /** Every change applied or loaded in this session (the same cache `getView` reads). */
   cachedViews(): ChangeView[];
+  /** Every change of one thread, oldest first, read from storage and cached so later sync reads see them. */
+  listThread(threadId: string): Promise<ChangeView[]>;
   subscribe(listener: () => void): () => void;
 };
 
@@ -1093,6 +1095,18 @@ export function createChangeLog({
     load,
     getView: (changeId) => views.get(changeId) ?? null,
     cachedViews: () => [...views.values()],
+    async listThread(threadId) {
+      const rows = (await storage.all()).filter(
+        (row) => row.threadId === threadId,
+      );
+      for (const row of rows) {
+        if (!views.has(row.id)) views.set(row.id, row);
+      }
+      notify();
+      return rows
+        .map((row) => views.get(row.id) ?? row)
+        .sort((a, b) => (a.id < b.id ? -1 : 1));
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -1100,6 +1114,40 @@ export function createChangeLog({
       };
     },
   };
+}
+
+/* ------------------------- undo scope and size (tools) ------------------------ */
+
+/** The newest turn of `changes` (oldest first) other than `exceptTurnId`; it never reaches past it to an older turn. */
+export function latestPriorTurn(
+  changes: readonly ChangeView[],
+  exceptTurnId: string | null,
+): { turnId: string; changes: ChangeView[] } | null {
+  const prior = changes.filter((change) => change.turnId !== exceptTurnId);
+  const newest = prior.at(-1);
+  if (!newest) return null;
+  return {
+    turnId: newest.turnId,
+    changes: prior.filter((change) => change.turnId === newest.turnId),
+  };
+}
+
+/** What a tree or backup change holds beyond its own row, so undoing an import counts every entity it adds. */
+function entitiesAddedBy(view: ChangeView): number {
+  if (view.entity === "backup") {
+    return (view.before as BackupSnapshot | null)?.added?.length ?? 1;
+  }
+  if (view.before !== null) return 0;
+  if (view.entity !== "tree") return 1;
+  const tree = view.after as TreeSnapshot | null;
+  return tree ? 1 + tree.folders.length + tree.requests.length : 1;
+}
+
+/** How many entities undoing these changes removes; changes already undone remove nothing. */
+export function undoRemovalCount(changes: readonly ChangeView[]): number {
+  return changes
+    .filter((change) => change.status === "applied")
+    .reduce((total, change) => total + entitiesAddedBy(change), 0);
 }
 
 /* --------------------------------- tool glue -------------------------------- */

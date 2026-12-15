@@ -169,6 +169,11 @@ function Details({
           })}
         </p>
       ) : null}
+      {preview.stepCount !== undefined ? (
+        <p data-testid="relay-confirm-steps">
+          {t("runSteps", { count: preview.stepCount })}
+        </p>
+      ) : null}
       {preview.fromNode ? (
         <p data-testid="relay-confirm-from">
           {t("runFrom", { node: preview.fromNode })}

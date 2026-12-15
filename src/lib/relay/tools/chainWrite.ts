@@ -222,6 +222,8 @@ const getChainRun: ToolImpl<"get_chain_run"> = {
 /* --------------------------------- writes ---------------------------------- */
 
 const NAME_REQUIRED = "name must not be empty";
+const NO_REQUESTS = "give at least one request id";
+const MAX_LISTED_IDS = 5;
 const SCHEMA_NOT_OBJECT = "schema must be a JSON object, as text";
 const NODE_X_STEP = 280;
 const NODE_Y_STEP = 140;
@@ -544,6 +546,93 @@ const createChain: ToolImpl<"create_chain"> = {
   },
 };
 
+/** `name`, or `name (2)`, `name (3)`... when a chain already has it. */
+function uniqueChainName(store: StoreAccess, name: string): string {
+  const taken = new Set(store.chains().map((chain) => chain.name));
+  if (!taken.has(name)) return name;
+  let suffix = 2;
+  while (taken.has(`${name} (${suffix})`)) suffix += 1;
+  return `${name} (${suffix})`;
+}
+
+/** Why the request list cannot become a chain, or null. Nothing is created on a problem. */
+function requestListProblem(
+  requestIds: readonly string[],
+  store: StoreAccess,
+): string | null {
+  const unknown = requestIds.filter((id) => !store.exists("request", id));
+  if (unknown.length > 0) {
+    return `request not found: ${unknown.slice(0, MAX_LISTED_IDS).join(", ")}`;
+  }
+  const duplicates = requestIds.filter((id, i) => requestIds.indexOf(id) !== i);
+  if (duplicates.length > 0) {
+    return `a request can appear once in a chain; repeated: ${[...new Set(duplicates)].slice(0, MAX_LISTED_IDS).join(", ")}`;
+  }
+  return null;
+}
+
+/** One request node after the previous one, wired from its default output. */
+function appendRequestNode(chain: Chain, requestId: string): Chain {
+  const last = chain.nodeIds.at(-1) ?? null;
+  const source = last ? resolveSourceHandle(chain, last, null) : null;
+  const edge =
+    last && source && "handle" in source
+      ? buildEdgeForNewNode(chain, requestId, "api", {
+          nodeId: last,
+          handleId: source.handle,
+        })
+      : null;
+  return {
+    ...chain,
+    nodeIds: [...chain.nodeIds, requestId],
+    edges: edge ? [...chain.edges, edge] : chain.edges,
+    nodePositions: {
+      ...chain.nodePositions,
+      [requestId]: placeNode(chain, last),
+    },
+  };
+}
+
+const createChainFromRequests: ToolImpl<"create_chain_from_requests"> = {
+  name: "create_chain_from_requests",
+  refs: ({ requestIds }) =>
+    requestIds.map((id) => ({ kind: "request" as const, id })),
+  run: async ({ name, requestIds }, { store, write }) => {
+    const label = name.trim();
+    if (!label) return fail(NAME_REQUIRED);
+    if (requestIds.length === 0) return fail(NO_REQUESTS);
+    const problem = requestListProblem(requestIds, store);
+    if (problem) return fail(problem);
+
+    const id = generateId();
+    const empty = createEmptyChain(
+      id,
+      "standalone",
+      uniqueChainName(store, label),
+    );
+    const chain = requestIds.reduce(
+      (current, requestId) => appendRequestNode(current, requestId),
+      empty,
+    );
+    return commitChange(
+      write,
+      {
+        entity: "chain",
+        entityId: id,
+        summary: `Created chain "${chain.name}" with ${requestIds.length} step${requestIds.length === 1 ? "" : "s"}`,
+        before: null,
+        mutate: () => write?.writer.put("chain", chain),
+      },
+      {
+        chainId: id,
+        name: chain.name,
+        steps: requestIds.length,
+        createdIds: [id],
+      },
+    );
+  },
+};
+
 const renameChain: ToolImpl<"rename_chain"> = {
   name: "rename_chain",
   refs: ({ id }) => [{ kind: "chain", id }],
@@ -848,6 +937,7 @@ export const chainWriteTools = [
   getChain,
   getChainRun,
   createChain,
+  createChainFromRequests,
   renameChain,
   addChainNode,
   updateChainNode,

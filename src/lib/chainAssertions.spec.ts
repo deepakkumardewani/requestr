@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { ResponseData } from "@/types";
 import type { ChainAssertion } from "@/types/chain";
 import {
+  ASSERTION_TEXT_MAX_CHARS,
+  MAX_ASSERTIONS_EVALUATED,
+  MAX_SCHEMA_ASSERTIONS_EVALUATED,
   assertionsSummary,
+  describeAssertion,
   evaluateAllAssertions,
+  evaluateAssertionsForReport,
   evaluateAssertion,
   evaluateSchemaAssertion,
   getOperatorsForSource,
@@ -312,5 +317,178 @@ describe("assertionsSummary", () => {
         { assertionId: "c", passed: true, actual: "x" },
       ]),
     ).toEqual({ passed: 2, failed: 1, total: 3 });
+  });
+});
+
+describe("describeAssertion", () => {
+  it("[success] joins source, path and operator, skipping an absent path", () => {
+    expect(
+      describeAssertion(assert({ id: "a", operator: "exists", source: "jsonpath", sourcePath: "$.id" })),
+    ).toBe("jsonpath $.id exists");
+    expect(describeAssertion(assert({ id: "b", operator: "eq" }))).toBe("status eq");
+  });
+});
+
+describe("evaluateAssertionsForReport", () => {
+  it("[success] reports a pass and a fail per assertion with expected and actual", async () => {
+    const report = await evaluateAssertionsForReport(
+      [
+        assert({ id: "ok", operator: "eq", expectedValue: "200" }),
+        assert({ id: "bad", operator: "eq", source: "jsonpath", sourcePath: "$.name", expectedValue: "Bob" }),
+      ],
+      response(),
+    );
+    expect(report.entries).toEqual([
+      { id: "ok", name: "status eq", passed: true, expected: "200", actual: "200" },
+      { id: "bad", name: "jsonpath $.name eq", passed: false, expected: "Bob", actual: "Ada" },
+    ]);
+    expect(report.results).toEqual([
+      { assertionId: "ok", passed: true, actual: "200" },
+      { assertionId: "bad", passed: false, actual: "Ada" },
+    ]);
+    expect(report.skipped).toBe(0);
+  });
+
+  it("[empty] returns an empty report for no assertions", async () => {
+    expect(await evaluateAssertionsForReport([], response())).toEqual({
+      results: [],
+      entries: [],
+      skipped: 0,
+    });
+  });
+
+  it("[success] leaves disabled assertions out and reports a null expected value", async () => {
+    const report = await evaluateAssertionsForReport(
+      [
+        assert({ id: "off", operator: "eq", expectedValue: "500", enabled: false }),
+        assert({ id: "on", operator: "exists" }),
+      ],
+      response(),
+    );
+    expect(report.entries).toEqual([
+      { id: "on", name: "status exists", passed: true, expected: null, actual: "200" },
+    ]);
+    expect(report.skipped).toBe(0);
+  });
+
+  it("[success] evaluates a schema assertion against the body", async () => {
+    const report = await evaluateAssertionsForReport(
+      [
+        assert({ id: "s1", operator: "exists", source: "schema", schema: '{"type":"object","required":["id"]}' }),
+        assert({ id: "s2", operator: "exists", source: "schema", schema: '{"type":"array"}' }),
+      ],
+      response(),
+    );
+    expect(report.entries.map(({ id, passed, actual }) => ({ id, passed, actual }))).toEqual([
+      { id: "s1", passed: true, actual: "valid" },
+      { id: "s2", passed: false, actual: expect.not.stringMatching(/^valid$/) },
+    ]);
+    expect(report.entries.every((entry) => entry.error === undefined)).toBe(true);
+  });
+
+  it("[invalid] turns an oversized schema into an error entry", async () => {
+    const big = JSON.stringify({ description: "x".repeat(50_001) });
+    const report = await evaluateAssertionsForReport(
+      [assert({ id: "big", operator: "exists", source: "schema", schema: big })],
+      response(),
+    );
+    expect(report.entries[0]).toMatchObject({ passed: false, actual: null, error: "schema is too large" });
+  });
+
+  it("[invalid] turns a schema with a remote $ref into an error entry", async () => {
+    const report = await evaluateAssertionsForReport(
+      [
+        assert({
+          id: "ref",
+          operator: "exists",
+          source: "schema",
+          schema: '{"$ref":"https://evil.test/schema.json"}',
+        }),
+      ],
+      response(),
+    );
+    expect(report.entries[0]).toMatchObject({ passed: false, actual: null });
+    expect(report.entries[0].error).toBeTruthy();
+    expect(report.entries[0].error).not.toBe("schema is too large");
+  });
+
+  it("[invalid] turns a throwing assertion into an error entry and keeps evaluating", async () => {
+    const throwing = {
+      ...assert({ id: "boom", operator: "exists", source: "schema" }),
+      get schema(): string {
+        throw new Error("schema getter exploded");
+      },
+    } as ChainAssertion;
+    const report = await evaluateAssertionsForReport(
+      [throwing, assert({ id: "after", operator: "eq", expectedValue: "200" })],
+      response(),
+    );
+    expect(report.entries[0]).toMatchObject({
+      id: "boom",
+      passed: false,
+      actual: null,
+      error: "schema getter exploded",
+    });
+    expect(report.entries[1]).toMatchObject({ id: "after", passed: true });
+  });
+
+  it("[invalid] uses a generic message when a non-Error is thrown", async () => {
+    const throwing = {
+      ...assert({ id: "boom", operator: "exists", source: "schema" }),
+      get schema(): string {
+        throw "plain string";
+      },
+    } as ChainAssertion;
+    const report = await evaluateAssertionsForReport([throwing], response());
+    expect(report.entries[0]).toMatchObject({ passed: false, error: "evaluation failed" });
+  });
+
+  it("[boundary] evaluates at most the cap and reports the rest as skipped", async () => {
+    const total = MAX_ASSERTIONS_EVALUATED + 7;
+    const many = Array.from({ length: total }, (_, i) =>
+      assert({ id: `a${i}`, operator: "eq", expectedValue: "200" }),
+    );
+    const report = await evaluateAssertionsForReport(many, response());
+    expect(report.entries).toHaveLength(MAX_ASSERTIONS_EVALUATED);
+    expect(report.results).toHaveLength(MAX_ASSERTIONS_EVALUATED);
+    expect(report.skipped).toBe(7);
+  });
+
+  it("[boundary] does not count disabled assertions toward skipped", async () => {
+    const many = Array.from({ length: MAX_ASSERTIONS_EVALUATED }, (_, i) =>
+      assert({ id: `a${i}`, operator: "eq", expectedValue: "200" }),
+    );
+    const report = await evaluateAssertionsForReport(
+      [...many, assert({ id: "off", operator: "eq", enabled: false })],
+      response(),
+    );
+    expect(report.skipped).toBe(0);
+  });
+
+  it("[boundary] marks schema assertions beyond the schema cap as not evaluated", async () => {
+    const schemas = Array.from({ length: MAX_SCHEMA_ASSERTIONS_EVALUATED + 2 }, (_, i) =>
+      assert({ id: `s${i}`, operator: "exists", source: "schema", schema: '{"type":"object"}' }),
+    );
+    const report = await evaluateAssertionsForReport(schemas, response());
+    const evaluated = report.entries.slice(0, MAX_SCHEMA_ASSERTIONS_EVALUATED);
+    const over = report.entries.slice(MAX_SCHEMA_ASSERTIONS_EVALUATED);
+    expect(evaluated.every((entry) => entry.passed && entry.error === undefined)).toBe(true);
+    expect(over).toHaveLength(2);
+    expect(over.every((entry) => !entry.passed && entry.actual === null && entry.error === "not evaluated")).toBe(true);
+  });
+
+  it("[boundary] clips long expected and actual text and leaves text at the limit alone", async () => {
+    const longValue = "y".repeat(ASSERTION_TEXT_MAX_CHARS + 50);
+    const exact = "z".repeat(ASSERTION_TEXT_MAX_CHARS);
+    const report = await evaluateAssertionsForReport(
+      [
+        assert({ id: "long", operator: "eq", source: "header", sourcePath: "x-long", expectedValue: longValue }),
+        assert({ id: "exact", operator: "eq", source: "header", sourcePath: "x-exact", expectedValue: exact }),
+      ],
+      response({ headers: { "X-Long": longValue, "X-Exact": exact } }),
+    );
+    const clipped = `${"y".repeat(ASSERTION_TEXT_MAX_CHARS)}…`;
+    expect(report.entries[0]).toMatchObject({ passed: true, expected: clipped, actual: clipped });
+    expect(report.entries[1]).toMatchObject({ passed: true, expected: exact, actual: exact });
   });
 });

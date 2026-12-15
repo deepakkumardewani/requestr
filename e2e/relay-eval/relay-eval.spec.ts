@@ -14,7 +14,7 @@ import {
   RELAY_RATE_LIMIT_WINDOW_SEC,
 } from "../../src/lib/relay/constants";
 import { RELAY_TOOL_SCHEMAS } from "../../src/lib/relay/tools/schemas";
-import { expect, test } from "../fixtures/qa";
+import { allowUpstream502Log, expect, test } from "../fixtures/qa";
 import { openRelay, sendMessage } from "../fixtures/relayE2eHelpers";
 import { seedQaData } from "../fixtures/qaSeed";
 import {
@@ -56,7 +56,7 @@ const TURN_GAP_MS =
 const PACER_FILE = path.join(tmpdir(), "relay-eval-pacer.json");
 
 const WRITE_TOOL =
-  /^(set_|update_|create_|delete_|rename_|move_|add_|connect_|bulk_|duplicate_|import_|clear_|generate_tests|run_chain)/;
+  /^(set_|update_|create_|delete_|rename_|move_|add_|connect_|bulk_|duplicate_|import_|clear_|generate_tests|run_chain|undo_change|persist_assertions|export_environment)/;
 const KNOWN_TOOLS = new Set(Object.keys(RELAY_TOOL_SCHEMAS));
 
 type StepMetrics = {
@@ -187,7 +187,14 @@ function trackTurn(page: Page) {
   }, APPROVE_POLL_MS);
   return {
     steps,
-    done: () => steps.length > 0 && steps.at(-1)?.tools.length === 0,
+    done: () => {
+      const last = steps.at(-1);
+      if (!last) return false;
+      // ask_user parks the turn until a human answers, so it ends the turn too.
+      return (
+        last.tools.length === 0 || last.tools.every((t) => t === "ask_user")
+      );
+    },
     finishedAt: () => lastFinishedAt,
     stop: () => clearInterval(approver),
   };
@@ -214,6 +221,7 @@ function httpProblems(steps: StepMetrics[]): string[] {
 
 async function runCase(page: Page, evalCase: EvalCase, preset: string) {
   await paceTurn();
+  if (evalCase.expectsUpstream502) allowUpstream502Log(page);
   const turn = trackTurn(page);
   const startedAt = Date.now();
   await sendMessage(page, evalCase.prompt);
@@ -234,8 +242,9 @@ async function runCase(page: Page, evalCase: EvalCase, preset: string) {
   const problems = httpProblems(turn.steps);
   if (unfinished)
     problems.push(`turn did not finish within ${budgetMs / SECOND_MS}s`);
+  // A text-only or ask_user-only turn has no worked tool steps, so no "Worked for" group.
   const ui =
-    problems.length === 0
+    problems.length === 0 && tools.some((tool) => tool !== "ask_user")
       ? await readTimingLabels(page)
       : { worked: "", thoughts: [] };
   const { loadToolsSteps, budgeted: budgetedSteps } = stepCounts(turn.steps);

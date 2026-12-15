@@ -376,7 +376,205 @@ describe("smart tool kinds", () => {
       ["export_curl", "read"],
       ["diff_responses", "read"],
       ["generate_tests", "auto"],
+      ["get_assertion_results", "read"],
+      ["persist_assertions", "auto"],
       ["generate_docs", "read"],
     ]);
+  });
+});
+
+describe("get_assertion_results", () => {
+  const saved = [
+    { id: "a1", source: "status", operator: "eq", expectedValue: "200", enabled: true },
+    { id: "a2", source: "jsonpath", sourcePath: "$.name", operator: "eq", expectedValue: "b", enabled: true },
+  ];
+  const withAssertions = (seed: object = {}) =>
+    setup({ requests: [request("r1", { assertions: saved }), request("r2")], ...seed });
+  const openTab = { tabs: [httpTab()] };
+
+  it("[success] counts passes and failures and names each assertion", async () => {
+    const { run } = withAssertions({
+      ...openTab,
+      assertionResults: {
+        t1: [
+          { assertionId: "a1", passed: true, actual: "200" },
+          { assertionId: "a2", passed: false, actual: "a" },
+        ],
+      },
+    });
+    const out = (await run("get_assertion_results", { requestId: "r1" })) as { ok: boolean; data: unknown };
+    expect(out.ok).toBe(true);
+    expect(out.data).toEqual({
+      requestId: "r1",
+      evaluated: true,
+      passed: 1,
+      failed: 1,
+      results: [
+        { name: "status eq", passed: true, actual: "200" },
+        { name: "jsonpath $.name eq", passed: false, actual: "a" },
+      ],
+    });
+  });
+
+  it("[success] falls back to the assertion id for a result whose assertion was removed, and keeps a null actual", async () => {
+    const { run } = withAssertions({
+      ...openTab,
+      assertionResults: { t1: [{ assertionId: "gone", passed: false, actual: null }] },
+    });
+    const out = (await run("get_assertion_results", { requestId: "r1" })) as { data: { results: unknown[] } };
+    expect(out.data.results).toEqual([{ name: "gone", passed: false, actual: null }]);
+  });
+
+  it("[success] masks a secret in the actual value and clips a long one", async () => {
+    const secret = "Bearer abcdefghijklmnop1234567890";
+    const { run } = withAssertions({
+      ...openTab,
+      assertionResults: {
+        t1: [
+          { assertionId: "a1", passed: false, actual: secret },
+          { assertionId: "a2", passed: false, actual: "x".repeat(5000) },
+        ],
+      },
+    });
+    const out = (await run("get_assertion_results", { requestId: "r1" })) as {
+      data: { results: { actual: string }[] };
+    };
+    expect(JSON.stringify(out)).not.toContain("abcdefghijklmnop1234567890");
+    expect(out.data.results[1].actual.length).toBeLessThan(5000);
+  });
+
+  it("[success] says so when the request has no open tab", async () => {
+    const { run } = withAssertions();
+    const out = (await run("get_assertion_results", { requestId: "r1" })) as {
+      data: { evaluated: boolean; message: string };
+    };
+    expect(out.data.evaluated).toBe(false);
+    expect(out.data.message).toContain("not open in a tab");
+  });
+
+  it("[success] says so when the open tab has not been evaluated", async () => {
+    const { run } = withAssertions(openTab);
+    const out = (await run("get_assertion_results", { requestId: "r1" })) as {
+      data: { evaluated: boolean; message: string };
+    };
+    expect(out.data.evaluated).toBe(false);
+    expect(out.data.message).toContain("no assertion results yet");
+  });
+
+  it("[invalid] reports an unknown request", async () => {
+    const { run } = withAssertions();
+    expect((await run("get_assertion_results", { requestId: "nope" })).ok).toBe(false);
+  });
+});
+
+describe("persist_assertions", () => {
+  const assertion = (over: object = {}) => ({
+    source: "status",
+    sourcePath: null,
+    operator: "eq",
+    expectedValue: "200",
+    schema: null,
+    ...over,
+  });
+  const saved = (state: { requests: readonly { id: string; assertions?: unknown[] }[] }, id = "r1") =>
+    state.requests.find((r) => r.id === id)!.assertions ?? [];
+
+  it("[success] saves the assertions on the request, enabled, with only the fields given", async () => {
+    const { run, state } = setup();
+    const out = await run("persist_assertions", {
+      requestId: "r1",
+      assertions: [
+        assertion(),
+        assertion({ source: "jsonpath", sourcePath: "$.id", operator: "exists", expectedValue: null }),
+        assertion({ source: "schema", operator: "eq", expectedValue: null, schema: '{"type":"object"}' }),
+      ],
+    });
+    expect(out.ok).toBe(true);
+    expect(saved(state)).toEqual([
+      { id: expect.any(String), source: "status", operator: "eq", enabled: true, expectedValue: "200" },
+      { id: expect.any(String), source: "jsonpath", sourcePath: "$.id", operator: "exists", enabled: true },
+      { id: expect.any(String), source: "schema", operator: "eq", enabled: true, schema: '{"type":"object"}' },
+    ]);
+    expect(state.requests.find((r) => r.id === "r2")!.assertions ?? []).toEqual([]);
+  });
+
+  it("[success] merges with existing assertions and skips duplicates", async () => {
+    const existing = { id: "a1", source: "status", operator: "eq", expectedValue: "200", enabled: true };
+    const { run, state } = setup({ requests: [request("r1", { assertions: [existing] })] });
+    const out = await run("persist_assertions", {
+      requestId: "r1",
+      assertions: [assertion(), assertion({ expectedValue: "404" })],
+    });
+    expect(out.ok).toBe(true);
+    expect(saved(state)).toHaveLength(2);
+    expect(saved(state)[0]).toEqual(existing);
+    expect(saved(state)[1]).toMatchObject({ expectedValue: "404" });
+  });
+
+  it("[success][undo] undo restores the assertions the request had before", async () => {
+    const { run, state, log } = setup();
+    const out = (await run("persist_assertions", { requestId: "r1", assertions: [assertion()] })) as {
+      data: { changeId: string };
+    };
+    expect(saved(state)).toHaveLength(1);
+    expect((await log.undo(out.data.changeId)).ok).toBe(true);
+    expect(saved(state)).toEqual([]);
+  });
+
+  it("[invalid] a jsonpath or header assertion needs a sourcePath", async () => {
+    const { run, state } = setup();
+    for (const source of ["jsonpath", "header"]) {
+      const out = (await run("persist_assertions", {
+        requestId: "r1",
+        assertions: [assertion({ source })],
+      })) as { error: string };
+      expect(out.error).toBe(`a ${source} assertion needs a sourcePath`);
+    }
+    expect(saved(state)).toEqual([]);
+  });
+
+  it("[invalid] a schema assertion needs a usable schema without a remote $ref", async () => {
+    const { run, state } = setup();
+    const missing = (await run("persist_assertions", {
+      requestId: "r1",
+      assertions: [assertion({ source: "schema" })],
+    })) as { error: string };
+    expect(missing.error).toBe("a schema assertion needs a schema");
+    const remote = await run("persist_assertions", {
+      requestId: "r1",
+      assertions: [assertion({ source: "schema", schema: '{"$ref":"https://evil.test/s.json"}' })],
+    });
+    expect(remote.ok).toBe(false);
+    expect(saved(state)).toEqual([]);
+  });
+
+  it("[invalid] refuses when every assertion is already saved", async () => {
+    const existing = { id: "a1", source: "status", operator: "eq", expectedValue: "200", enabled: true };
+    const { run } = setup({ requests: [request("r1", { assertions: [existing] })] });
+    const out = (await run("persist_assertions", { requestId: "r1", assertions: [assertion()] })) as { error: string };
+    expect(out.error).toBe("the request already has these assertions");
+  });
+
+  it("[invalid] refuses to go over 50 assertions on one request", async () => {
+    const existing = Array.from({ length: 50 }, (_, n) => ({
+      id: `a${n}`,
+      source: "status",
+      operator: "eq",
+      expectedValue: String(n),
+      enabled: true,
+    }));
+    const { run, state } = setup({ requests: [request("r1", { assertions: existing })] });
+    const out = (await run("persist_assertions", {
+      requestId: "r1",
+      assertions: [assertion({ expectedValue: "999" })],
+    })) as { error: string };
+    expect(out.error).toBe("a request holds at most 50 assertions");
+    expect(saved(state)).toHaveLength(50);
+  });
+
+  it("[invalid] rejects an empty list and an unknown request", async () => {
+    const { run } = setup();
+    expect((await run("persist_assertions", { requestId: "r1", assertions: [] })).ok).toBe(false);
+    expect((await run("persist_assertions", { requestId: "nope", assertions: [assertion()] })).ok).toBe(false);
   });
 });

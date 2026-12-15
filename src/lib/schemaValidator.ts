@@ -253,3 +253,98 @@ export async function validateSchema(
   if (validator(data)) return { valid: true, errors: [] };
   return { valid: false, errors: collectErrors(validator) };
 }
+
+// ── Safety checks and inference (used by Relay's read-only tools) ────────────
+
+/** Longest `pattern` / `patternProperties` regex accepted: longer ones risk catastrophic backtracking on the main thread. */
+export const MAX_SCHEMA_PATTERN_CHARS = 200;
+/** Most schema nodes walked before the schema is refused as too large. */
+const MAX_SCHEMA_NODES = 5_000;
+const MAX_INFER_DEPTH = 8;
+const MAX_INFER_PROPERTIES = 50;
+
+type SchemaWalk = { nodes: number; problem: string | null };
+
+function visitSchemaNode(value: unknown, walk: SchemaWalk): void {
+  if (walk.problem || value === null || typeof value !== "object") return;
+  walk.nodes += 1;
+  if (walk.nodes > MAX_SCHEMA_NODES) {
+    walk.problem = "the schema is too large to check";
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) visitSchemaNode(item, walk);
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  const ref = record.$ref;
+  if (typeof ref === "string" && !ref.startsWith("#")) {
+    walk.problem = `remote $ref is not allowed (${ref.slice(0, 80)}): only local "#/..." references work`;
+    return;
+  }
+  if (
+    typeof record.pattern === "string" &&
+    record.pattern.length > MAX_SCHEMA_PATTERN_CHARS
+  ) {
+    walk.problem = `a pattern is longer than ${MAX_SCHEMA_PATTERN_CHARS} characters, which risks catastrophic backtracking`;
+    return;
+  }
+  const patternProps = record.patternProperties;
+  if (patternProps && typeof patternProps === "object") {
+    const tooLong = Object.keys(patternProps).some(
+      (key) => key.length > MAX_SCHEMA_PATTERN_CHARS,
+    );
+    if (tooLong) {
+      walk.problem = `a patternProperties regex is longer than ${MAX_SCHEMA_PATTERN_CHARS} characters, which risks catastrophic backtracking`;
+      return;
+    }
+  }
+  for (const child of Object.values(record)) visitSchemaNode(child, walk);
+}
+
+/**
+ * Why a schema must not be compiled (remote `$ref`, over-long regex, too many
+ * nodes), or null when it is fine. An unparseable schema returns null: the
+ * validator reports that itself.
+ */
+export function findUnsafeSchemaFeature(
+  schema: JsonSchema | string,
+): string | null {
+  const parsed = parseSchemaInput(schema);
+  if (!parsed.ok) return null;
+  const walk: SchemaWalk = { nodes: 0, problem: null };
+  visitSchemaNode(parsed.parsed, walk);
+  return walk.problem;
+}
+
+function inferType(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "integer" : "number";
+  }
+  return typeof value;
+}
+
+/** A draft-07 schema describing `value`: types, object keys (all required) and the first array item. */
+export function inferSchema(value: unknown, depth = 0): JsonSchema {
+  const type = inferType(value);
+  if (depth >= MAX_INFER_DEPTH) return { type };
+  if (Array.isArray(value)) {
+    return value.length === 0
+      ? { type }
+      : { type, items: inferSchema(value[0], depth + 1) };
+  }
+  if (value !== null && typeof value === "object") {
+    const keys = Object.keys(value).slice(0, MAX_INFER_PROPERTIES);
+    const record = value as Record<string, unknown>;
+    return {
+      type,
+      properties: Object.fromEntries(
+        keys.map((key) => [key, inferSchema(record[key], depth + 1)]),
+      ),
+      required: keys,
+    };
+  }
+  return { type };
+}

@@ -361,6 +361,126 @@ describe("useToolQueue", () => {
     });
   });
 
+  describe("per-turn send cap", () => {
+    const sendInput = { requestId: "r1" };
+    const SEND_IDS = ["s1", "s2", "s3", "s4", "s5"];
+    const sendCall = (toolCallId: string) => ({ toolName: "send_request", toolCallId, input: sendInput });
+    const withSends = (ids: string[], turn = "u1") =>
+      setup([userMsg(turn), assistantWith(...ids.map((id) => openCall(id, "send_request", sendInput)))]);
+    /** [toolCallId, sendCapReached] of every call that reached the registry, in order. */
+    const reached = () =>
+      executeMock.mock.calls.map(([, , , ctx]) => [ctx.write?.origin.toolCallId, ctx.sendCapReached]);
+
+    afterEach(() => {
+      for (const id of SEND_IDS) forgetAwaiting(id);
+    });
+
+    it.each(["review", "always-ask"] as const)(
+      "the 4th of four parallel sends gets no card and is refused in %s mode",
+      async (mode) => {
+        useRelayPermissionStore.setState({ mode });
+        const s = withSends(["s1", "s2", "s3", "s4"]);
+
+        act(() => {
+          for (const id of ["s1", "s2", "s3", "s4"]) s.result.current.handleToolCall(sendCall(id));
+        });
+        await act(() => s.result.current.whenIdle());
+
+        // Only the refused call ran; the first three wait for their cards.
+        expect(reached()).toEqual([["s4", true]]);
+        act(() => s.result.current.resolve("s1", { kind: "approve" }));
+        await act(() => s.result.current.whenIdle());
+        expect(reached().at(-1)).toEqual(["s1", false]);
+      },
+    );
+
+    it("skip mode runs the first three and refuses the 4th and 5th", async () => {
+      useRelayPermissionStore.setState({ mode: "skip" });
+      const s = withSends(SEND_IDS);
+
+      act(() => {
+        for (const id of SEND_IDS) s.result.current.handleToolCall(sendCall(id));
+      });
+      await act(() => s.result.current.whenIdle());
+
+      expect(reached()).toEqual([
+        ["s1", false],
+        ["s2", false],
+        ["s3", false],
+        ["s4", true],
+        ["s5", true],
+      ]);
+    });
+
+    it("a rejected, an errored and a stopped send each still use their slot", async () => {
+      executeMock.mockResolvedValueOnce({ ok: false, error: "connection refused" });
+      const s = withSends(["s1", "s2", "s3", "s4"]);
+      act(() => {
+        for (const id of ["s1", "s2", "s3"]) s.result.current.handleToolCall(sendCall(id));
+      });
+
+      act(() => s.result.current.resolve("s1", { kind: "decline" }));
+      act(() => s.result.current.resolve("s2", { kind: "approve" }));
+      await act(() => s.result.current.whenIdle());
+      await act(async () => s.result.current.abortAll());
+      executeMock.mockClear();
+      act(() => s.result.current.handleToolCall(sendCall("s4")));
+      await act(() => s.result.current.whenIdle());
+
+      expect(reached()).toEqual([["s4", true]]);
+    });
+
+    it("the next user turn can send again", async () => {
+      useRelayPermissionStore.setState({ mode: "skip" });
+      const s = withSends(["s1", "s2", "s3", "s4"]);
+      act(() => {
+        for (const id of ["s1", "s2", "s3", "s4"]) s.result.current.handleToolCall(sendCall(id));
+      });
+      await act(() => s.result.current.whenIdle());
+      expect(reached().at(-1)).toEqual(["s4", true]);
+      executeMock.mockClear();
+
+      s.deps.messagesRef.current = [userMsg("u1"), userMsg("u2"), assistantWith(openCall("s5", "send_request", sendInput))];
+      act(() => s.result.current.handleToolCall(sendCall("s5")));
+      await act(() => s.result.current.whenIdle());
+
+      expect(reached()).toEqual([["s5", false]]);
+    });
+
+    it("run_chain and other tools do not use a send slot", async () => {
+      useRelayPermissionStore.setState({ mode: "skip" });
+      const s = withSends(["s1", "s2", "s3"]);
+      act(() => {
+        for (let i = 0; i < 5; i += 1) {
+          s.result.current.handleToolCall({ toolName: "run_chain", toolCallId: `x${i}`, input: { chainId: "ch1", fromNodeId: null } });
+          s.result.current.handleToolCall({ toolName: "get_request", toolCallId: `g${i}`, input: sendInput });
+        }
+        for (const id of ["s1", "s2", "s3"]) s.result.current.handleToolCall(sendCall(id));
+      });
+      await act(() => s.result.current.whenIdle());
+
+      const sends = reached().filter(([id]) => String(id).startsWith("s"));
+      expect(sends).toEqual([
+        ["s1", false],
+        ["s2", false],
+        ["s3", false],
+      ]);
+      expect(reached().filter(([, capped]) => capped)).toEqual([]);
+    });
+
+    it("a card restored from storage takes its slot when answered, and is refused over the cap", async () => {
+      const s = withSends(["s1", "s2", "s3", "s4"]);
+      act(() => {
+        for (const id of ["s1", "s2", "s3"]) s.result.current.handleToolCall(sendCall(id));
+      });
+
+      act(() => s.result.current.resolve("s4", { kind: "approve" }));
+      await act(() => s.result.current.whenIdle());
+
+      expect(reached()).toEqual([["s4", true]]);
+    });
+  });
+
   describe("Stop (HH-H01, HH-M01)", () => {
     it("abortAll reaches the signal of a running tool", async () => {
       const run = deferredRun();

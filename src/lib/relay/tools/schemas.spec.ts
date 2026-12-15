@@ -22,8 +22,8 @@ describe("relay tool schemas", () => {
   it("defines read, auto-applied, confirm and question tools", () => {
     const ofKind = (kind: string) =>
       names.filter((name) => RELAY_TOOL_SCHEMAS[name].kind === kind);
-    expect(ofKind("read")).toHaveLength(19);
-    expect(ofKind("auto")).toHaveLength(45);
+    expect(ofKind("read")).toHaveLength(28);
+    expect(ofKind("auto")).toHaveLength(49);
     expect(ofKind("confirm").sort()).toEqual([
       "clear_history",
       "delete_chain",
@@ -36,11 +36,12 @@ describe("relay tool schemas", () => {
       "export_backup",
       "import_api_catalog",
       "import_backup",
+      "import_collection",
       "run_chain",
       "send_request",
     ]);
     expect(ofKind("ui")).toEqual(["ask_user"]);
-    expect(names).toHaveLength(78);
+    expect(names).toHaveLength(92);
   });
 
   it("makes the user answer confirm tools, questions and large bulk edits", () => {

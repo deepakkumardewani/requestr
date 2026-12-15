@@ -269,3 +269,15 @@ export const STT_LEVEL_BARS = 5;
 export const STT_SAMPLE_RATE = 16_000;
 export const STT_WORKLET_URL = "/relay-stt-worklet.js";
 export const STT_WORKLET_NAME = "relay-stt-capture";
+
+/**
+ * Most `send_request` calls one user turn may make, however they are issued.
+ * Bounds fan-out and rate-limit exposure in code, whatever the prompt says.
+ */
+export const RELAY_MAX_SENDS_PER_TURN = 3;
+
+/** Most requests one `import_collection` may add; above it the user is pointed to Sidebar > Import. */
+export const RELAY_IMPORT_MAX_REQUESTS = 300;
+
+/** Largest pasted spec `import_collection` will parse from a chat message. */
+export const RELAY_IMPORT_MAX_MESSAGE_BYTES = 500_000;

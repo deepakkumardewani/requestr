@@ -34,7 +34,9 @@
     "folderIdRefused": "このIDはコレクションではなくフォルダです。Relayはフォルダ用のツールを使用します。",
     "loadToolsFirst": "Relayはまずそのツールグループを読み込み、再試行します。",
     "catalogAlreadyImported": "このAPIはすでにインポート済みです。",
-    "catalogUnknownSlug": "このAPIはカタログにありません。"
+    "catalogUnknownSlug": "このAPIはカタログにありません。",
+    "sendCapReached": "Relayは1ターンに送信できるリクエスト数を制限しているため、このリクエストは送信されませんでした。件数を減らすか、チェーンを実行してください。",
+    "bulkSendDeclined": "Relayはコレクションやフォルダ全体を実行できません。リクエストを1件送信するか、チェーンを実行するか、数件のリクエストからチェーンを作成してください。"
   },
   "threads": {
     "listLabel": "Relayの会話",
@@ -400,6 +402,62 @@
     "load_tools": {
       "running": "ツールを読み込み中",
       "done": "ツールを読み込みました"
+    },
+    "explain_response": {
+      "running": "レスポンスを解説中",
+      "done": "レスポンスを解説しました"
+    },
+    "list_changes": {
+      "running": "変更を一覧表示中",
+      "done": "変更を一覧表示しました"
+    },
+    "undo_change": {
+      "running": "変更を元に戻し中",
+      "done": "変更を元に戻しました"
+    },
+    "import_collection": {
+      "running": "ファイルをインポート中",
+      "done": "ファイルをインポートしました"
+    },
+    "get_assertion_results": {
+      "running": "アサーション結果を確認中",
+      "done": "アサーション結果を確認しました"
+    },
+    "persist_assertions": {
+      "running": "アサーションを保存中",
+      "done": "アサーションを保存しました"
+    },
+    "generate_code": {
+      "running": "コードを生成中",
+      "done": "コードを生成しました"
+    },
+    "resolve_variables": {
+      "running": "変数を解決中",
+      "done": "変数を解決しました"
+    },
+    "validate_response_schema": {
+      "running": "レスポンススキーマを検証中",
+      "done": "レスポンススキーマを検証しました"
+    },
+    "get_chain_run_history": {
+      "running": "チェーンの実行履歴を確認中",
+      "done": "チェーンの実行履歴を確認しました"
+    },
+    "compare_requests": {
+      "running": "リクエストを比較中",
+      "done": "リクエストを比較しました"
+    },
+    "get_endpoint_health": {
+      "running": "エンドポイントの状態を確認中",
+      "done": "エンドポイントの状態を確認しました"
+    },
+    "export_environment": {
+      "running": "環境をエクスポート中",
+      "done": "環境をエクスポートしました"
+    },
+    "create_chain_from_requests": {
+      "running": "チェーンを作成中",
+      "done": "チェーンを作成しました"
     }
   },
   "activity": {
@@ -484,7 +542,21 @@
       "import_api_catalog": "API カタログをインポート中…",
       "list_api_catalog": "APIカタログを閲覧中…",
       "list_history": "履歴を読み取り中…",
-      "load_tools": "ツールを読み込み中…"
+      "load_tools": "ツールを読み込み中…",
+      "explain_response": "レスポンスを解説中…",
+      "list_changes": "変更を一覧表示中…",
+      "undo_change": "変更を元に戻し中…",
+      "import_collection": "ファイルをインポート中…",
+      "get_assertion_results": "アサーション結果を確認中…",
+      "persist_assertions": "アサーションを保存中…",
+      "generate_code": "コードを生成中…",
+      "resolve_variables": "変数を解決中…",
+      "validate_response_schema": "レスポンススキーマを検証中…",
+      "get_chain_run_history": "チェーンの実行履歴を確認中…",
+      "compare_requests": "リクエストを比較中…",
+      "get_endpoint_health": "エンドポイントの状態を確認中…",
+      "export_environment": "環境をエクスポート中…",
+      "create_chain_from_requests": "チェーンを作成中…"
     }
   },
   "context": {
@@ -560,6 +632,7 @@
     "sendTo": "「{name}」を {host} に送信します",
     "sendToUnknown": "「{name}」を送信します（宛先を解決できませんでした）",
     "hostChanged": "送信先は以前の {previous} ではなく {host} になります。",
+    "runSteps": "{count}ステップを順に実行します",
     "runFrom": "ステップ「{node}」から開始",
     "environment": "環境: {environment}",
     "noEnvironment": "環境が未選択です",

@@ -1,4 +1,8 @@
 import { buildActiveEnvVars } from "@/lib/activeEnvVars";
+import {
+  type AssertionReport,
+  evaluateAssertionsForReport,
+} from "@/lib/chainAssertions";
 import type { RunCounts, RunStatus } from "@/lib/chainRunHistory";
 import { buildExecutionOrder, runChain } from "@/lib/chainRunner";
 import type { ReferencedChainGraph } from "@/lib/chainRunner/executors/subchain";
@@ -43,8 +47,13 @@ import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useTabsStore } from "@/stores/useTabsStore";
 import { useUIStore } from "@/stores/useUIStore";
 import type { RequestModel, ResponseData } from "@/types";
-import type { ChainNodeState, ChainRunState } from "@/types/chain";
+import type {
+  AssertionResult,
+  ChainNodeState,
+  ChainRunState,
+} from "@/types/chain";
 import { createZustandWorkspaceWriter } from "../changeLog";
+import { RELAY_MAX_SENDS_PER_TURN } from "../constants";
 import { focusRequestTab, showChainRun } from "../openEntity";
 import {
   buildRedactContext,
@@ -74,6 +83,27 @@ const FAILED_STEPS_MAX = 5;
 const STEP_ERROR_CHARS = 200;
 const NETWORK_UNAVAILABLE = "the network is not available right now";
 const STOPPED = "stopped by the user";
+/** Code the model reads when the per-turn send limit is hit; the text steers it to the allowed alternatives. */
+export const SEND_CAP_REACHED_CODE = "send_cap_reached";
+export const SEND_CAP_REACHED_ERROR = `${SEND_CAP_REACHED_CODE}: Relay sends at most ${RELAY_MAX_SENDS_PER_TURN} requests per turn (rate limits and safety), so this one was not sent. Tell the user, and offer to send one request per turn, run an existing chain, or build a chain from a few chosen requests. Do not retry.`;
+/** Sends reserved so far in one turn; a new turn id starts the count over. */
+export type SendSlots = { turnId: string; used: number };
+
+/**
+ * Reserves one send for the turn, synchronously at dispatch and before any
+ * card, so parallel calls in one step cannot all see a free slot. A reserved
+ * slot stays used whatever the user or the send does next. False over the cap.
+ */
+export function reserveSendSlot(slots: SendSlots, turnId: string): boolean {
+  if (slots.turnId !== turnId) {
+    slots.turnId = turnId;
+    slots.used = 0;
+  }
+  if (slots.used >= RELAY_MAX_SENDS_PER_TURN) return false;
+  slots.used += 1;
+  return true;
+}
+
 const UNRESOLVED_VARIABLES_PREFIX = "unresolved variables: ";
 const NOTHING_SENT_SUFFIX =
   " (no value in the active environment; nothing was sent)";
@@ -108,6 +138,8 @@ export type SendScriptsReport = {
 export type SendOutcome = {
   response: ResponseData;
   scripts: SendScriptsReport;
+  /** Pass or fail of the saved request's assertions; absent when it has none. */
+  assertions?: AssertionReport;
 };
 
 export interface NetworkPort {
@@ -227,12 +259,37 @@ function unresolvedBeforeSend(
   return unresolvedVars;
 }
 
+const NO_ASSERTIONS = "this request has no assertions configured";
+
+/** The assertion part of a send result; expected and actual values are response content, so they are redacted. */
+export function describeAssertionReport(
+  report: AssertionReport | undefined,
+  redact: RedactContext,
+) {
+  if (!report || report.entries.length === 0) {
+    return { configured: false, message: NO_ASSERTIONS };
+  }
+  const passed = report.entries.filter((entry) => entry.passed).length;
+  return {
+    configured: true,
+    passed,
+    failed: report.entries.length - passed,
+    skipped: report.skipped,
+    results: report.entries.map(({ id: _id, ...entry }) => ({
+      ...entry,
+      expected: entry.expected && redactValue(entry.expected, redact),
+      actual: entry.actual && redactValue(entry.actual, redact),
+    })),
+  };
+}
+
 const sendRequest: ToolImpl<"send_request"> = {
   name: "send_request",
   refs: ({ requestId }) => [{ kind: "request", id: requestId }],
   // Refuse before the Approve card: approving a send that cannot resolve wastes
   // the user's click and only then reports the missing variable.
-  validate: ({ requestId }, { store }) => {
+  validate: ({ requestId }, { store, sendCapReached }) => {
+    if (sendCapReached) return SEND_CAP_REACHED_ERROR;
     const request = store.requests().find((item) => item.id === requestId);
     const missing = request ? unresolvedBeforeSend(request, store) : [];
     return missing.length > 0
@@ -272,7 +329,10 @@ const sendRequest: ToolImpl<"send_request"> = {
     if (target && !target.ok) return fail(target.error);
     if (saved) focusRequestTab(write?.writer, saved, navigate);
     try {
-      const { response, scripts } = await network.send(requestId, signal);
+      const { response, scripts, assertions } = await network.send(
+        requestId,
+        signal,
+      );
       return {
         ok: true,
         data: {
@@ -282,6 +342,7 @@ const sendRequest: ToolImpl<"send_request"> = {
           ...describeResponseSummary(response, redact),
           body: describeBody(response, redact, requestId),
           scripts: redactScriptsReport(scripts, store, redact),
+          assertions: describeAssertionReport(assertions, redact),
         },
       };
     } catch (error) {
@@ -318,6 +379,7 @@ const runChainTool: ToolImpl<"run_chain"> = {
       severity: "caution",
       targets: chain ? [chain.name] : [],
       count: chain ? 1 : 0,
+      ...(chain ? { stepCount: chain.nodeIds.length } : {}),
       environment: activeEnvironmentName(store),
       ...(fromNodeId ? { fromNode: chainNodeName(store, fromNodeId) } : {}),
     };
@@ -431,14 +493,19 @@ async function sendSavedRequest(
   const consoleLines = [preResult, postResult].flatMap((result) =>
     result ? scriptConsoleLines(result) : [],
   );
+  const assertions = request.assertions?.length
+    ? await evaluateAssertionsForReport(request.assertions, response)
+    : undefined;
   recordSentResponse({
     request,
     url: resolvedRequest.url,
     response,
     scriptLogs: consoleLines,
+    assertionResults: assertions?.results,
   });
   return {
     response,
+    assertions,
     scripts: {
       ...(preResult ? { pre: toScriptPhaseReport(preResult) } : {}),
       ...(postResult ? { post: toScriptPhaseReport(postResult) } : {}),
@@ -452,16 +519,19 @@ function recordSentResponse({
   url,
   response,
   scriptLogs,
+  assertionResults,
 }: {
   request: RequestModel;
   url: string;
   response: ResponseData;
   scriptLogs: string[];
+  assertionResults?: AssertionResult[];
 }): void {
   const tabId = createZustandWorkspaceWriter().openRequest(request);
   const responses = useResponseStore.getState();
   responses.setResponse(tabId, response);
   responses.setScriptLogs(tabId, scriptLogs);
+  if (assertionResults) responses.setAssertionResults(tabId, assertionResults);
   const tab = useTabsStore
     .getState()
     .tabs.find((item) => item.tabId === tabId && item.type === "http");

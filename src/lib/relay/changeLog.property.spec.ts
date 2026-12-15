@@ -208,6 +208,11 @@ const CASES: Record<string, unknown> = {
   delete_environment: { id: "e1" },
   delete_chain: { id: "ch1" },
   delete_chain_node: { chainId: "ch1", nodeId: "ch1-d1" },
+  create_chain_from_requests: { name: "From requests", requestIds: ["r1", "r2"] },
+  persist_assertions: {
+    requestId: "r1",
+    assertions: [{ source: "status", sourcePath: null, operator: "eq", expectedValue: "200", schema: null }],
+  },
 };
 
 /**
@@ -239,6 +244,9 @@ const EXEMPT: Record<string, string> = {
   clear_history: "irreversible by design, records no change",
   send_request: "sends a request, records no change",
   run_chain: "runs a chain, records no change",
+  export_environment: "exports a file, records no change",
+  undo_change: "reverts earlier changes and records none of its own, so an undo is never undone; proven in changeTools.spec.ts",
+  import_collection: "reads the spec from the user's message; its one-group undo is proven in importTools.spec.ts",
 };
 
 describe("write -> undo property", () => {

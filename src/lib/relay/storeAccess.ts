@@ -14,7 +14,7 @@ import type {
   ResponseData,
   TabState,
 } from "@/types";
-import type { Chain, ChainRunState } from "@/types/chain";
+import type { AssertionResult, Chain, ChainRunState } from "@/types/chain";
 
 export type EntityKind =
   | "request"
@@ -37,6 +37,16 @@ export interface StoreAccess {
   activeTab(): TabState | null;
   /** Latest response for a saved request: its open tab first, then history. */
   lastResponseFor(requestId: string): ResponseData | null;
+  /** History entries for a saved request, newest first. */
+  historyFor(requestId: string): readonly HistoryEntry[];
+  /**
+   * Last assertion results of the request's open tabs. `hasTab` is false when
+   * none is open; `results` is null when no evaluation has run since it opened.
+   */
+  assertionResultsFor(requestId: string): {
+    hasTab: boolean;
+    results: AssertionResult[] | null;
+  };
   chainRunState(chainId: string): ChainRunState | undefined;
   /** Live check against current store state (FR-43). */
   exists(kind: EntityKind, id: string): boolean;
@@ -55,6 +65,8 @@ export type StoreSource = {
   tabs: readonly TabState[];
   activeTabId: string | null;
   responses: Readonly<Record<string, ResponseData | null>>;
+  /** Last assertion results per tab; absent in sources that never evaluated any. */
+  assertionResults?: Readonly<Record<string, AssertionResult[]>>;
   history: readonly HistoryEntry[];
   chainRunState: Readonly<Record<string, ChainRunState>>;
 };
@@ -87,6 +99,15 @@ export function hashEntity(entity: unknown): string {
   return (hash >>> 0).toString(HEX_RADIX).padStart(HASH_HEX_LENGTH, "0");
 }
 
+function historyOf(
+  history: readonly HistoryEntry[],
+  requestId: string,
+): HistoryEntry[] {
+  return history
+    .filter((entry) => entry.request.requestId === requestId)
+    .toSorted((a, b) => b.timestamp - a.timestamp);
+}
+
 function latestHistoryResponse(
   history: readonly HistoryEntry[],
   requestId: string,
@@ -113,6 +134,14 @@ function tabResponse(source: StoreSource, requestId: string) {
           : best,
       null,
     );
+}
+
+function assertionResultsIn(source: StoreSource, requestId: string) {
+  const tabs = source.tabs.filter((tab) => tab.requestId === requestId);
+  const evaluated = tabs
+    .map((tab) => source.assertionResults?.[tab.tabId])
+    .find((results) => results !== undefined && results.length > 0);
+  return { hasTab: tabs.length > 0, results: evaluated ?? null };
 }
 
 function existsIn(source: StoreSource, kind: EntityKind, id: string): boolean {
@@ -146,6 +175,9 @@ export function createStoreAccess(getSource: () => StoreSource): StoreAccess {
         latestHistoryResponse(source.history, requestId)
       );
     },
+    historyFor: (requestId) => historyOf(getSource().history, requestId),
+    assertionResultsFor: (requestId) =>
+      assertionResultsIn(getSource(), requestId),
     chainRunState: (chainId) => getSource().chainRunState[chainId],
     exists: (kind, id) => existsIn(getSource(), kind, id),
     hash: hashEntity,
@@ -166,6 +198,7 @@ function readZustandSource(): StoreSource {
     tabs: tabs.tabs,
     activeTabId: tabs.activeTabId,
     responses: useResponseStore.getState().responses,
+    assertionResults: useResponseStore.getState().assertionResults,
     history: useHistoryStore.getState().entries,
     chainRunState: useChainRunStore.getState().runState,
   };
